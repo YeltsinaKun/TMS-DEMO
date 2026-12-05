@@ -1,9 +1,24 @@
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+exclude = [
+    "**/migrations/**",
+    ".venv",
+    "venv",
+    "node_modules",
+    # This standalone AI-generated data builder and its samples are outside the Django app.
+    "gen_tms_data.py",
+    "data_small",
+]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "F", "I", "UP", "B", "DJ", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"core/tests.py" = ["S101", "S105", "S106"]
+"**/tests.py" = ["S101", "S105", "S106"]
+"**/tests/**" = ["S101", "S105", "S106"]
+"**/test_*.py" = ["S101", "S105", "S106"]
 
 [tool.ruff.format]
 quote-style = "double"
