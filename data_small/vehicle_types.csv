@@ -1,0 +1,7 @@
+﻿id,name,payload_kg,fuel_l_per_100km_loaded,fuel_l_per_100km_empty
+1,"Xe tải 1,5 tấn",1500,11.0,8.5
+2,"Xe tải 3,5 tấn",3500,14.5,11.0
+3,Xe tải 8 tấn,8000,20.0,15.0
+4,Xe tải 15 tấn,15000,26.5,19.5
+5,Xe container 40ft,28000,34.0,24.0
+6,Xe đầu kéo moóc sàn,32000,36.0,25.5

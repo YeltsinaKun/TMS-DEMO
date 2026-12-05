@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "css:build": "tailwindcss -i assets/css/input.css -o static/css/app.css --minify",
+    "assets:build": "npm run css:build && node scripts/copy-htmx.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.0",
+    "htmx.org": "2.0.11",
+    "tailwindcss": "^4.3.0"
+  }
+}

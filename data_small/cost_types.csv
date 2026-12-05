@@ -1,0 +1,9 @@
+﻿id,code,name_vi
+1,fuel,Nhiên liệu (dầu diesel)
+2,toll,Phí cầu đường / BOT
+3,driver_allowance,Phụ cấp / công tác phí tài xế
+4,loading,Chi phí bốc xếp / nâng hạ
+5,parking,Phí bến bãi / lưu ca
+6,repair,Sửa chữa / vá vỏ dọc đường
+7,fine,Phạt vi phạm / quá tải
+8,other,Chi phí khác

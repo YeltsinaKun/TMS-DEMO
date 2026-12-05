@@ -1,0 +1,32 @@
+{
+  "dump_orders_messy.xlsx": {
+    "header_row": 4,
+    "summary_row_marker": "TỔNG CỘNG",
+    "column_mapping": {
+      "Mã đơn": "orders.order_code",
+      "Khách hàng": "customers.name",
+      "Tên KH": "customers.name (cột trùng nghĩa - dùng để đối chiếu nếu cột Khách hàng trống)",
+      "Điểm lấy": "locations.name -> orders.pickup_location_id",
+      "Điểm giao": "locations.name -> orders.delivery_location_id",
+      "Trọng lượng (kg)": "orders.weight_kg",
+      "Ngày giao": "orders.requested_delivery_at",
+      "Ngày giao thực tế": "orders.actual_delivery_at",
+      "Doanh thu": "orders.revenue_vnd",
+      "Trạng thái": "orders.status",
+      "Mã chuyến": "trips.trip_code -> orders.trip_id"
+    }
+  },
+  "dump_trip_costs_messy.xlsx": {
+    "header_row": 4,
+    "summary_row_marker": "TỔNG CỘNG",
+    "column_mapping": {
+      "Mã chuyến": "trips.trip_code -> trip_costs.trip_id",
+      "Biển số xe": "vehicles.plate_number (tham khảo đối chiếu)",
+      "Loại chi phí": "cost_types.code / cost_types.name_vi -> trip_costs.cost_type",
+      "Số tiền (VND)": "trip_costs.amount_vnd",
+      "Ngày phát sinh": "trip_costs.incurred_at",
+      "Ngày nhập sổ": "trip_costs.entered_at",
+      "Ghi chú": "trip_costs.note"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Tổng quan · TMS Demo{% endblock %}
+
+{% block content %}
+  <main class="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+    <section class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-sm font-medium text-teal-700">Workspace demo · Dữ liệu mẫu</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Tổng quan vận tải</h1>
+        <p class="mt-2 text-sm text-slate-600">Theo dõi trạng thái vận đơn và hoạt động gần đây.</p>
+      </div>
+      <span class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+        <span class="size-1.5 rounded-full bg-amber-500"></span>
+        Dữ liệu minh họa
+      </span>
+    </section>
+
+    <section aria-label="Chỉ số vận tải" class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
+        <p class="text-sm font-medium text-slate-500">Vận đơn đang chạy</p>
+        <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-950">128</p>
+        <p class="mt-2 text-xs text-slate-500">Trong tháng này</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
+        <p class="text-sm font-medium text-slate-500">Chờ lấy hàng</p>
+        <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-950">16</p>
+        <p class="mt-2 text-xs text-slate-500">Cần được điều phối</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
+        <p class="text-sm font-medium text-slate-500">Đã giao hôm nay</p>
+        <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-950">42</p>
+        <p class="mt-2 text-xs text-slate-500">Trên 48 vận đơn</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
+        <p class="text-sm font-medium text-slate-500">Tỉ lệ đúng hẹn</p>
+        <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-950">96.4%</p>
+        <p class="mt-2 text-xs text-slate-500">Trong 30 ngày qua</p>
+      </article>
+    </section>
+
+    <section class="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,0.9fr)]">
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.02]">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <div>
+            <h2 class="font-semibold text-slate-950">Vận đơn gần đây</h2>
+            <p class="mt-1 text-xs text-slate-500">Một vài chuyến hàng mẫu trong hệ thống</p>
+          </div>
+          <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">3 mẫu</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[42rem] text-left text-sm">
+            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th scope="col" class="px-6 py-3 font-medium">Mã vận đơn</th>
+                <th scope="col" class="px-6 py-3 font-medium">Tuyến đường</th>
+                <th scope="col" class="px-6 py-3 font-medium">Trạng thái</th>
+                <th scope="col" class="px-6 py-3 font-medium">Dự kiến</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for shipment in shipments %}
+                <tr class="transition hover:bg-slate-50/70">
+                  <td class="px-6 py-4">
+                    <span class="font-semibold text-slate-800">{{ shipment.reference }}</span>
+                    <span class="mt-1 block text-xs text-slate-500">{{ shipment.carrier }}</span>
+                  </td>
+                  <td class="px-6 py-4 text-slate-600">{{ shipment.route }}</td>
+                  <td class="px-6 py-4">
+                    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{{ shipment.status }}</span>
+                  </td>
+                  <td class="px-6 py-4 text-slate-600">{{ shipment.eta }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% include "core/partials/activity.html" %}
+    </section>
+    <p class="mt-6 text-xs text-slate-400">Cập nhật lần cuối lúc {{ updated_at|date:"H:i" }} · Múi giờ Việt Nam</p>
+  </main>
+{% endblock %}

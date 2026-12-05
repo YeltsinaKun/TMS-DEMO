@@ -1,0 +1,61 @@
+﻿id,code,name,address,province,lat,lng,location_type
+1,LOC-HCM-01,Kho Tổng Tân Tạo,"Lô 12 Đường số 7, KCN Tân Tạo, Bình Tân",TP. Hồ Chí Minh,10.7435,106.5922,warehouse
+2,LOC-HCM-02,Cảng Cát Lái,"Đường Nguyễn Thị Định, Cát Lái, TP. Thủ Đức",TP. Hồ Chí Minh,10.7612,106.7918,port
+3,LOC-HCM-03,Cảng Hiệp Phước,"KCN Hiệp Phước, Nhà Bè",TP. Hồ Chí Minh,10.6358,106.7465,port
+4,LOC-HCM-04,Kho KCN Tân Bình,"Đường CN1, KCN Tân Bình, Tân Phú",TP. Hồ Chí Minh,10.8165,106.6152,warehouse
+5,LOC-HCM-05,Bãi xe An Sương,"Quốc lộ 1A, Bà Điểm, Hóc Môn",TP. Hồ Chí Minh,10.8442,106.6128,depot
+6,LOC-HCM-06,Kho KCX Linh Trung 1,"Quốc lộ 1A, Linh Trung, TP. Thủ Đức",TP. Hồ Chí Minh,10.8695,106.7745,warehouse
+7,LOC-HCM-07,Nhà máy KCN Vĩnh Lộc,"Đường số 2, KCN Vĩnh Lộc, Bình Chánh",TP. Hồ Chí Minh,10.8214,106.5841,customer_site
+8,LOC-HCM-08,Kho KCN Tây Bắc Củ Chi,"Quốc lộ 22, Tân An Hội, Củ Chi",TP. Hồ Chí Minh,10.9712,106.4895,customer_site
+9,LOC-HCM-09,Cảng ICD Phước Long,"Xa lộ Hà Nội, Trường Thọ, TP. Thủ Đức",TP. Hồ Chí Minh,10.8275,106.7591,port
+10,LOC-HCM-10,Bãi xe Miền Đông Mới,"Đường Hoàng Hữu Nam, Long Bình, TP. Thủ Đức",TP. Hồ Chí Minh,10.8805,106.8142,depot
+11,LOC-BD-01,Kho VSIP 1 Thuận An,"Đại lộ Hữu Nghị, KCN VSIP 1, Thuận An",Bình Dương,10.9355,106.7128,warehouse
+12,LOC-BD-02,Bãi xe Sóng Thần,"KCN Sóng Thần 1, Dĩ An",Bình Dương,10.8924,106.7485,depot
+13,LOC-BD-03,Nhà máy KCN Mỹ Phước 3,"Đại lộ Bình Dương, Bến Cát",Bình Dương,11.1165,106.6052,customer_site
+14,LOC-BD-04,Kho KCN Nam Tân Uyên,"Đường ĐT746, Khánh Bình, Tân Uyên",Bình Dương,11.0312,106.7685,warehouse
+15,LOC-BD-05,Cảng ICD Tân Cảng Sóng Thần,"Đường ĐT743, Bình Hòa, Thuận An",Bình Dương,10.9015,106.7392,port
+16,LOC-BD-06,Nhà máy KCN Bàu Bàng,"Quốc lộ 13, Lai Uyên, Bàu Bàng",Bình Dương,11.2485,106.6215,customer_site
+17,LOC-DN-01,Kho KCN Amata Biên Hòa,"Đường Amata, Long Bình, Biên Hòa",Đồng Nai,10.9312,106.8795,warehouse
+18,LOC-DN-02,Nhà máy KCN Biên Hòa 2,"Đường số 3A, An Bình, Biên Hòa",Đồng Nai,10.9185,106.8512,customer_site
+19,LOC-DN-03,Bãi xe KCN Long Thành,"Quốc lộ 51, Tam An, Long Thành",Đồng Nai,10.7852,106.9541,depot
+20,LOC-DN-04,Nhà máy KCN Nhơn Trạch 3,"Đường 25B, Hiệp Phước, Nhơn Trạch",Đồng Nai,10.7155,106.9125,customer_site
+21,LOC-DN-05,Kho KCN Giang Điền,"Xã Giang Điền, Trảng Bom",Đồng Nai,10.9285,106.9924,warehouse
+22,LOC-VT-01,Cảng Cái Mép - Thị Vải,"Phường Tân Phước, TX. Phú Mỹ",Bà Rịa - Vũng Tàu,10.5215,107.0185,port
+23,LOC-VT-02,Kho KCN Phú Mỹ 1,"Quốc lộ 51, Phú Mỹ",Bà Rịa - Vũng Tàu,10.5842,107.0492,warehouse
+24,LOC-VT-03,Nhà máy KCN Đông Xuyên,"Phường Rạch Dừa, TP. Vũng Tàu",Bà Rịa - Vũng Tàu,10.3915,107.1124,customer_site
+25,LOC-LA-01,Kho KCN Tân Đức,"Xã Đức Hòa Hạ, Đức Hòa",Long An,10.8012,106.4725,warehouse
+26,LOC-LA-02,Nhà máy KCN Long Hậu,"Xã Long Hậu, Cần Giuộc",Long An,10.6425,106.7185,customer_site
+27,LOC-LA-03,Cảng Quốc tế Long An,"Xã Tân Tập, Cần Giuộc",Long An,10.5625,106.7512,port
+28,LOC-CT-01,Kho KCN Trà Nóc 1,"Phường Trà Nóc, Bình Thủy",Cần Thơ,10.0985,105.7025,warehouse
+29,LOC-CT-02,Cảng Cái Cui,"Phường Tân Phú, Cái Răng",Cần Thơ,9.9925,105.8124,port
+30,LOC-CT-03,Bãi xe Hưng Phú,"Khu đô thị Hưng Phú, Cái Răng",Cần Thơ,10.0155,105.7892,depot
+31,LOC-CT-04,Nhà máy KCN Thốt Nốt,"Phường Thới Thuận, Thốt Nốt",Cần Thơ,10.2712,105.5345,customer_site
+32,LOC-HN-01,Kho Tổng Long Biên,"Đường Nguyễn Văn Linh, Sài Đồng, Long Biên",Hà Nội,21.0315,105.9085,warehouse
+33,LOC-HN-02,Kho KCN Bắc Thăng Long,"Xã Kim Chung, Đông Anh",Hà Nội,21.1325,105.7785,warehouse
+34,LOC-HN-03,Nhà máy KCN Quang Minh,"Thị trấn Quang Minh, Mê Linh",Hà Nội,21.1925,105.7642,customer_site
+35,LOC-HN-04,Bãi xe Ngọc Hồi,"Km 14 Quốc lộ 1A, Ngọc Hồi, Thanh Trì",Hà Nội,20.9215,105.8452,depot
+36,LOC-HN-05,Cảng ICD Mỹ Đình,"Đường Tôn Thất Thuyết, Nam Từ Liêm",Hà Nội,21.0285,105.7812,port
+37,LOC-HN-06,Nhà máy KCN Nội Bài,"Xã Quang Tiến, Sóc Sơn",Hà Nội,21.2245,105.7895,customer_site
+38,LOC-HN-07,Kho KCN Phú Nghĩa,"Quốc lộ 6, Phú Nghĩa, Chương Mỹ",Hà Nội,20.9145,105.6892,warehouse
+39,LOC-HN-08,Bãi xe Yên Sở,"Phường Yên Sở, Hoàng Mai",Hà Nội,20.9685,105.8645,depot
+40,LOC-HP-01,Cảng Đình Vũ - Hải Phòng,"Phường Đông Hải 2, Hải An",Hải Phòng,20.8425,106.7585,port
+41,LOC-HP-02,Cảng Lạch Huyện,"Đảo Cát Hải, Cát Hải",Hải Phòng,20.8115,106.8925,port
+42,LOC-HP-03,Kho KCN VSIP Hải Phòng,"Xã An Lư, Thủy Nguyên",Hải Phòng,20.9125,106.6892,warehouse
+43,LOC-HP-04,Nhà máy KCN Tràng Duệ,"Xã Lê Lợi, An Dương",Hải Phòng,20.8215,106.5642,customer_site
+44,LOC-BN-01,Kho KCN Yên Phong,"Xã Long Châu, Yên Phong",Bắc Ninh,21.1955,105.9785,warehouse
+45,LOC-BN-02,Nhà máy KCN Quế Võ,"Phường Vân Dương, TP. Bắc Ninh",Bắc Ninh,21.1485,106.1052,customer_site
+46,LOC-BN-03,Kho KCN Tiên Sơn,"Xã Hoàn Sơn, Tiên Du",Bắc Ninh,21.1125,105.9985,warehouse
+47,LOC-NA-01,Kho KCN Bắc Vinh,"Xã Hưng Đông, TP. Vinh",Nghệ An,18.7185,105.6642,warehouse
+48,LOC-NA-02,Cảng Cửa Lò,"Phường Nghi Tân, TX. Cửa Lò",Nghệ An,18.8215,105.7142,port
+49,LOC-NA-03,Nhà máy KCN VSIP Nghệ An,"Xã Hưng Tây, Hưng Nguyên",Nghệ An,18.6915,105.6125,customer_site
+50,LOC-HUE-01,Kho KCN Phú Bài,"Phường Phú Bài, TX. Hương Thủy",Thừa Thiên Huế,16.3985,107.6925,warehouse
+51,LOC-HUE-02,Cảng Chân Mây,"Xã Lộc Vĩnh, Phú Lộc",Thừa Thiên Huế,16.3315,107.9985,port
+52,LOC-HUE-03,Nhà máy KCN Phong Điền,"Thị trấn Phong Điền, Phong Điền",Thừa Thiên Huế,16.5825,107.3585,customer_site
+53,LOC-DAD-01,Kho KCN Hòa Khánh,"Phường Hòa Khánh Bắc, Liên Chiểu",Đà Nẵng,16.0825,108.1385,warehouse
+54,LOC-DAD-02,Cảng Tiên Sa,"Phường Thọ Quang, Sơn Trà",Đà Nẵng,16.1215,108.2185,port
+55,LOC-DAD-03,Bãi xe Hòa Cầm,"Phường Hòa Thọ Tây, Cẩm Lệ",Đà Nẵng,16.0085,108.1792,depot
+56,LOC-DAD-04,Nhà máy KCN Đà Nẵng,"Phường An Hải Bắc, Sơn Trà",Đà Nẵng,16.0715,108.2345,customer_site
+57,LOC-BDH-01,Cảng Quy Nhơn,"Phường Hải Cảng, TP. Quy Nhơn",Bình Định,13.7755,109.2485,port
+58,LOC-BDH-02,Kho KCN Phú Tài,"Phường Trần Quang Diệu, TP. Quy Nhơn",Bình Định,13.7685,109.1525,warehouse
+59,LOC-KH-01,Kho KCN Suối Dầu,"Xã Suối Tân, Cam Lâm",Khánh Hòa,12.1525,109.1185,warehouse
+60,LOC-KH-02,Cảng Nha Trang,"Phường Vĩnh Nguyên, TP. Nha Trang",Khánh Hòa,12.2045,109.2145,port

@@ -1,0 +1,43 @@
+﻿id,code,name,tax_code,phone,email,address,province,payment_terms_days,is_active
+1,KH-0001,Cty ABC,0312456789,029233698379,ketoan1@khachhang1.vn,"Số 34/233 2 Tháng 9, TP. Hồ Chí Minh",TP. Hồ Chí Minh,30,true
+2,KH-0002,Công ty TNHH ABC,0312456790,023630109031,ketoan2@khachhang2.vn,"1 đường số 9, TP. Hồ Chí Minh",TP. Hồ Chí Minh,15,true
+3,KH-0003,Công ty CP Vận Tải & Thương Mại ABC Miền Nam,0312456791,029235708456,ketoan3@khachhang3.vn,"Số 88/563 đường số 66, Bình Dương",Bình Dương,30,true
+4,KH-0004,Cty Minh Phát,0105678123,02433612365,ketoan4@khachhang4.vn,"Số 25 Khóm 61 Phố Nguyễn Văn Cừ, Hà Nội",Hà Nội,30,true
+5,KH-0005,Công ty TNHH Sản xuất Thương mại Minh Phát,0105678124,02831556017,ketoan5@khachhang5.vn,"Số 9/51 Hẻm 11 Điện Biên Phủ, Hà Nội",Hà Nội,30,true
+6,KH-0006,Công ty Cổ phần Thương mại Dịch vụ Xuất nhập khẩu Nông sản Thực phẩm Đắk Lắk – Chi nhánh Thành phố Hồ Chí Minh,6000123456-001,02836022674,ketoan6@khachhang6.vn,"Số 71 Khóm 35 Phố Lý Chính Thắng, TP. Hồ Chí Minh",TP. Hồ Chí Minh,30,true
+7,KH-0007,Công ty TNHH Một thành viên Chế biến Thủy hải sản và Kho vận Đồng bằng Sông Cửu Long,1801234567,023630728977,ketoan7@khachhang7.vn,"Số 3/82/783 Hẻm 15 Đường 56, Cần Thơ",Cần Thơ,45,true
+8,KH-0008,Công ty TNHH Logistics Trần John,1849593103,0982338687,logistics8@hoang8.com.vn,"Số 37/567 Hẻm 98 phố Đồng Khởi, Khánh Hòa",Khánh Hòa,7,true
+9,KH-0009,Công ty TNHH Logistics Đặng John,4752553419,0919961380,logistics9@le9.com.vn,"Số 2 Hẻm 26 phố Huỳnh Văn Bánh, Đồng Nai",Đồng Nai,60,true
+10,KH-0010,Công ty CP Dệt may Mai Jane,6483503056,0982110460,logistics10@mai10.com.vn,"Số 28/545 đường Huỳnh Tấn Phát, Bắc Ninh",Bắc Ninh,7,true
+11,KH-0011,Cty TNHH SX-TM Thép Nguyễn Jane,7672423884,0978187926,logistics11@mai11.com.vn,"Số 44/389 đường 2 Tháng 9, Nghệ An",Nghệ An,45,true
+12,KH-0012,Cty TNHH SX-TM Thép Mai John,2871012269,0907455324,logistics12@hoang12.com.vn,"2 Khu 13 Đường số 8, Hải Phòng",Hải Phòng,30,true
+13,KH-0013,Doanh nghiệp Tư nhân Nhựa Trần John,4801845146,0918612220,logistics13@le13.com.vn,"Số 789 Hẻm 74 Alexandre de Rhodes, Nghệ An",Nghệ An,0,true
+14,KH-0014,Cty TNHH SX-TM Nhựa Dương Jane,2814893252,0979897858,logistics14@tran14.com.vn,"Số 6 đường số 13, Thừa Thiên Huế",Thừa Thiên Huế,0,true
+15,KH-0015,Cty TNHH SX-TM Dệt may Trần John,0154303911,0932161193,logistics15@pham15.com.vn,"Số 418 phố Hai Bà Trưng, Nghệ An",Nghệ An,45,true
+16,KH-0016,Công ty CP Bao bì Mai John,7824896383,0987693979,logistics16@hoang16.com.vn,"Số 4/26 Khóm 75 phố Nguyễn Chí Thanh, Đà Nẵng",Đà Nẵng,60,true
+17,KH-0017,Cty TNHH SX-TM Dệt may Trần John,8713315098,0914694634,logistics17@bui17.com.vn,"Số 43 Hẻm 36 phố Nam Kỳ Khởi Nghĩa, TP. Hồ Chí Minh",TP. Hồ Chí Minh,0,true
+18,KH-0018,Công ty TNHH Thép Trần Jane,1051834738,0918930103,logistics18@mai18.com.vn,"Số 48/301 phố Trường Chinh, Bình Dương",Bình Dương,7,true
+19,KH-0019,Doanh nghiệp Tư nhân Logistics Phạm Jane,3116566701,0907754864,logistics19@nguyen19.com.vn,"7 phố Phan Đình Phùng, Đà Nẵng",Đà Nẵng,60,true
+20,KH-0020,Công ty TNHH Thép Bùi Jane,3387262473,0908434500,logistics20@le20.com.vn,"90 Phố số 1, Hà Nội",Hà Nội,45,true
+21,KH-0021,Công ty TNHH Điện máy Hoàng Jane,8013267736,0903762152,logistics21@mai21.com.vn,"Số 2/41/721 đường số 19, Bình Dương",Bình Dương,30,true
+22,KH-0022,Doanh nghiệp Tư nhân Nông sản Hoàng John,7468723430,0972022698,logistics22@bui22.com.vn,"45 Khóm 52 Phố Nguyễn Văn Linh, Bà Rịa - Vũng Tàu",Bà Rịa - Vũng Tàu,60,true
+23,KH-0023,Công ty TNHH Thực phẩm Nguyễn Jane,9788208121,0972140194,logistics23@hoang23.com.vn,"Số 3/63/284 Phố 82, Hà Nội",Hà Nội,60,true
+24,KH-0024,Công ty CP Logistics Mai Jane,1939909169,0979770838,logistics24@hoang24.com.vn,"21/224 3 Tháng 2, Đồng Nai",Đồng Nai,15,true
+25,KH-0025,Công ty CP Điện máy Lê Jane,5346247510,0932677407,logistics25@vu25.com.vn,"94 Phố Nguyễn Chí Thanh, Cần Thơ",Cần Thơ,0,true
+26,KH-0026,Công ty CP Nhựa Trần Jane,4251354278,0989874152,logistics26@vu26.com.vn,"Số 324 Phạm Hùng, Long An",Long An,0,true
+27,KH-0027,Cty TNHH SX-TM Điện máy Mai Jane,1241182449,0916752576,logistics27@mai27.com.vn,"Số 3 Nguyễn Thị Minh Khai, TP. Hồ Chí Minh",TP. Hồ Chí Minh,7,true
+28,KH-0028,Cty TNHH SX-TM Nhựa Đặng John,7401640052,0983710895,logistics28@bui28.com.vn,"Số 650 đường số 61, TP. Hồ Chí Minh",TP. Hồ Chí Minh,60,true
+29,KH-0029,Doanh nghiệp Tư nhân Nhựa Mai Jane,0112805982,0933138181,logistics29@hoang29.com.vn,"Số 72 đường số 75, Khánh Hòa",Khánh Hòa,0,true
+30,KH-0030,Cty TNHH SX-TM Thực phẩm Phạm Jane,5331586923,0913970445,logistics30@le30.com.vn,"8 đường 55, Cần Thơ",Cần Thơ,30,true
+31,KH-0031,Công ty CP Thương mại Phạm John,5634216073,0918722606,logistics31@nguyen31.com.vn,"541 phố 30 Tháng 4, Bà Rịa - Vũng Tàu",Bà Rịa - Vũng Tàu,15,true
+32,KH-0032,Công ty CP Thép Đặng John,0365414586,0976555772,logistics32@tran32.com.vn,"Số 7/64/601 Ngõ 46 Đường Phạm Ngũ Lão, Cần Thơ",Cần Thơ,0,true
+33,KH-0033,Cty TNHH SX-TM Bao bì Nguyễn John,9401965569,0972940214,logistics33@dang33.com.vn,"Số 25/595 Khóm 75 Phan Chu Trinh, Bình Dương",Bình Dương,30,true
+34,KH-0034,Công ty CP Nông sản Mai John,0608835615,0976266630,logistics34@pham34.com.vn,"52/799 Khu 44 Phố Huỳnh Văn Bánh, Nghệ An",Nghệ An,60,true
+35,KH-0035,Công ty TNHH Thương mại Dương Jane,4846564823,0937361002,logistics35@pham35.com.vn,"Số 61/248 Khu 43 Đường số 4, Đồng Nai",Đồng Nai,60,true
+36,KH-0036,Công ty CP Cơ khí Dương John,9468044369,0976406444,logistics36@duong36.com.vn,"Số 46/376 Ngõ 46 phố số 9, Thừa Thiên Huế",Thừa Thiên Huế,30,true
+37,KH-0037,Doanh nghiệp Tư nhân Điện máy Phạm John,3872148951,0916207974,logistics37@duong37.com.vn,"68/889 Độc Lập, Khánh Hòa",Khánh Hòa,7,true
+38,KH-0038,Công ty CP Bao bì Bùi Jane,0037917693,0939294272,logistics38@le38.com.vn,"934 Hẻm 84 Phố số 5, Đà Nẵng",Đà Nẵng,30,true
+39,KH-0039,Công ty CP Điện máy Đặng Jane,0163287083,0908658158,logistics39@mai39.com.vn,"Số 73 Lê Thánh Tôn, Bắc Ninh",Bắc Ninh,7,true
+40,KH-0040,Doanh nghiệp Tư nhân Điện máy Phạm John,8895798687,0918963715,logistics40@bui40.com.vn,"4/77/760 Khóm 17 Phố Quang Trung, Đà Nẵng",Đà Nẵng,30,true
+41,KH-0041,Công ty CP Điện máy Bùi John,4873471434,0986363836,logistics41@duong41.com.vn,"1/77 phố Lê Văn Việt, Cần Thơ",Cần Thơ,45,false
+42,KH-0042,Công ty CP Bao bì Dương John,3623166587,0932044645,logistics42@hoang42.com.vn,"7/39/801 Đường 66, Bình Dương",Bình Dương,7,false

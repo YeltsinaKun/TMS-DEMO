@@ -1,0 +1,289 @@
+[
+  {
+    "case_id": "GOLDEN-01",
+    "scenario": "Chuyến lãi bình thường",
+    "trip": {
+      "trip_code": "CH-GOLD-001",
+      "route": "HCM - Cần Thơ (170 km)",
+      "is_empty_return": false,
+      "status": "closed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-001",
+        "weight_kg": 8000,
+        "revenue_vnd": 2560000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 750000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 140000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 300000
+      }
+    ],
+    "expected_profit_vnd": 1370000,
+    "explain": "Tổng doanh thu 2.560.000 - Tổng chi phí (750.000 + 140.000 + 300.000 = 1.190.000) = 1.370.000 VND."
+  },
+  {
+    "case_id": "GOLDEN-02",
+    "scenario": "Chuyến lỗ do sửa chữa phát sinh",
+    "trip": {
+      "trip_code": "CH-GOLD-002",
+      "route": "Hà Nội - Vinh (300 km)",
+      "is_empty_return": false,
+      "status": "closed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-002",
+        "weight_kg": 5000,
+        "revenue_vnd": 2400000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 1200000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 280000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 350000
+      },
+      {
+        "cost_type": "repair",
+        "amount_vnd": 1100000
+      }
+    ],
+    "expected_profit_vnd": -530000,
+    "explain": "Tổng doanh thu 2.400.000 - Tổng chi phí (1.200.000 + 280.000 + 350.000 + 1.100.000 = 2.930.000) = -530.000 VND (Lỗ)."
+  },
+  {
+    "case_id": "GOLDEN-03",
+    "scenario": "Chuyến hòa vốn",
+    "trip": {
+      "trip_code": "CH-GOLD-003",
+      "route": "HCM - Biên Hòa (35 km)",
+      "is_empty_return": false,
+      "status": "completed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-003",
+        "weight_kg": 4000,
+        "revenue_vnd": 600000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 200000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 35000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 250000
+      },
+      {
+        "cost_type": "loading",
+        "amount_vnd": 115000
+      }
+    ],
+    "expected_profit_vnd": 0,
+    "explain": "Tổng doanh thu 600.000 - Tổng chi phí (200.000 + 35.000 + 250.000 + 115.000 = 600.000) = 0 VND (Hòa vốn)."
+  },
+  {
+    "case_id": "GOLDEN-04",
+    "scenario": "Chuyến về rỗng (doanh thu 0, có chi phí)",
+    "trip": {
+      "trip_code": "CH-GOLD-004",
+      "route": "Đà Nẵng - Huế (105 km)",
+      "is_empty_return": true,
+      "status": "closed"
+    },
+    "orders": [],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 350000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 110000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 250000
+      }
+    ],
+    "expected_profit_vnd": -710000,
+    "explain": "Chuyến về rỗng doanh thu = 0 - Tổng chi phí (350.000 + 110.000 + 250.000 = 710.000) = -710.000 VND."
+  },
+  {
+    "case_id": "GOLDEN-05",
+    "scenario": "Chuyến nhiều đơn ghép cùng tuyến",
+    "trip": {
+      "trip_code": "CH-GOLD-005",
+      "route": "HCM - Đà Nẵng (960 km)",
+      "is_empty_return": false,
+      "status": "closed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-005A",
+        "weight_kg": 6000,
+        "revenue_vnd": 6900000
+      },
+      {
+        "order_code": "DH-GOLD-005B",
+        "weight_kg": 4500,
+        "revenue_vnd": 5175000
+      },
+      {
+        "order_code": "DH-GOLD-005C",
+        "weight_kg": 3000,
+        "revenue_vnd": 3450000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 5400000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 820000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 900000
+      },
+      {
+        "cost_type": "loading",
+        "amount_vnd": 450000
+      }
+    ],
+    "expected_profit_vnd": 7955000,
+    "explain": "Tổng doanh thu 3 đơn (6.900.000 + 5.175.000 + 3.450.000 = 15.525.000) - Tổng chi phí (5.400.000 + 820.000 + 900.000 + 450.000 = 7.570.000) = 7.955.000 VND."
+  },
+  {
+    "case_id": "GOLDEN-06",
+    "scenario": "Chuyến thiếu chi phí (chưa nhập xăng dầu)",
+    "trip": {
+      "trip_code": "CH-GOLD-006",
+      "route": "Hà Nội - Hải Phòng (120 km)",
+      "is_empty_return": false,
+      "status": "completed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-006",
+        "weight_kg": 10000,
+        "revenue_vnd": 2600000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "toll",
+        "amount_vnd": 210000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 300000
+      }
+    ],
+    "expected_profit_vnd": 2090000,
+    "explain": "Doanh thu 2.600.000 - Chi phí đã ghi nhận (210.000 + 300.000 = 510.000; thiếu fuel) = 2.090.000 VND."
+  },
+  {
+    "case_id": "GOLDEN-07",
+    "scenario": "Chuyến có khoản chi âm (hoàn tiền vé BOT)",
+    "trip": {
+      "trip_code": "CH-GOLD-007",
+      "route": "HCM - Nha Trang (430 km)",
+      "is_empty_return": false,
+      "status": "closed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-007",
+        "weight_kg": 12000,
+        "revenue_vnd": 7440000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 2300000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 380000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": -120000,
+        "note": "Hoàn tiền trạm thu phí"
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 600000
+      }
+    ],
+    "expected_profit_vnd": 4280000,
+    "explain": "Doanh thu 7.440.000 - Tổng chi phí (2.300.000 + 380.000 - 120.000 + 600.000 = 3.160.000) = 4.280.000 VND."
+  },
+  {
+    "case_id": "GOLDEN-08",
+    "scenario": "Đơn lớn tách nhiều chuyến (tính lãi trên chuyến thứ 1 theo doanh thu phân bổ)",
+    "trip": {
+      "trip_code": "CH-GOLD-008A",
+      "route": "HCM - Hà Nội (1.710 km)",
+      "is_empty_return": false,
+      "status": "closed"
+    },
+    "orders": [
+      {
+        "order_code": "DH-GOLD-008",
+        "total_order_weight_kg": 36000,
+        "total_order_revenue_vnd": 66600000,
+        "allocated_weight_kg": 20000,
+        "revenue_vnd_allocated": 37000000
+      }
+    ],
+    "trip_costs": [
+      {
+        "cost_type": "fuel",
+        "amount_vnd": 12500000
+      },
+      {
+        "cost_type": "toll",
+        "amount_vnd": 1450000
+      },
+      {
+        "cost_type": "driver_allowance",
+        "amount_vnd": 1500000
+      },
+      {
+        "cost_type": "loading",
+        "amount_vnd": 550000
+      }
+    ],
+    "expected_profit_vnd": 21000000,
+    "explain": "Đơn DH-GOLD-008 (66.600.000) tách 2 chuyến; chuyến CH-GOLD-008A được phân bổ 37.000.000 - Tổng chi phí (12.500.000 + 1.450.000 + 1.500.000 + 550.000 = 16.000.000) = 21.000.000 VND."
+  }
+]
