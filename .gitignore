@@ -10,3 +10,4 @@ db.sqlite3
 static/css/app.css
 static/vendor/htmx.min.js
 docx_qa_render/
+~$*
