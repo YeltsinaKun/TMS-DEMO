@@ -1,15 +1,39 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-before-deploy")
-DEBUG = os.environ.get("DJANGO_DEBUG", "1").lower() in {"1", "true", "yes"}
+if os.environ.get("DJANGO_SKIP_DOTENV") != "1":
+    load_dotenv(BASE_DIR / ".env", override=False)
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "0").strip().lower() in {"1", "true", "yes"}
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if DEBUG:
+        # This fixed key is only for local development and must never be used in production.
+        SECRET_KEY = "tms-demo-local-development-key"  # noqa: S105
+    else:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set to a non-empty value when DJANGO_DEBUG is disabled."
+        )
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG
+# Increase this gradually after HTTPS has been confirmed stable.
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+# Keep subdomain HSTS/preload off until every subdomain is confirmed HTTPS-only.
+SECURE_CONTENT_TYPE_NOSNIFF = not DEBUG
+# Configure SECURE_PROXY_SSL_HEADER only after confirming the trusted deployment proxy.
 
 INSTALLED_APPS = [
     "django.contrib.admin",

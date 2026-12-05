@@ -15,6 +15,7 @@ Mở PowerShell tại thư mục dự án, chạy:
 
 ~~~powershell
 py -m venv .venv
+Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm install
 npm run assets:build
