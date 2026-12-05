@@ -41,3 +41,28 @@ class DashboardTests(TestCase):
 
         self.assertContains(response, 'id="activity-panel"')
         self.assertContains(response, "Hoạt động gần đây")
+
+    def test_invalid_password_does_not_create_a_session(self):
+        response = self.client.post(
+            reverse("login"),
+            {
+                "username": "demo",
+                "password": "incorrect-password",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_anonymous_htmx_activity_request_redirects_to_login(self):
+        response = self.client.get(
+            reverse("dashboard_activity"),
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response["Location"],
+            f"{reverse('login')}?next={reverse('dashboard_activity')}",
+        )
