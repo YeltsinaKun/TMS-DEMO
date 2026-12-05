@@ -1,0 +1,52 @@
+name: Django checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Fake CI value only; this is not a secret or deployment key.
+      DJANGO_SECRET_KEY: ci-fake-only-for-tests-8xK2-vP7-qR4-mN9-tZ6-dW3-hJ5
+      DJANGO_DEBUG: "0"
+      DJANGO_SKIP_DOTENV: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Check migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      # Django's test client uses HTTP; run tests with DEBUG enabled to avoid HTTPS redirects.
+      - name: Django tests
+        env:
+          DJANGO_DEBUG: "1"
+        run: python manage.py test
+
+      - name: Django deployment checks
+        env:
+          DJANGO_DEBUG: "0"
+        run: python manage.py check --deploy
