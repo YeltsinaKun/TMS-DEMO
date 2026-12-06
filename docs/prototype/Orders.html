@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="UTF-8"><style id="qw-theme">:root {
+  --color-bg: #121218 !important;
+  --color-text: #e4e4ed !important;
+  --chat-column-base: 720px !important;
+  --chat-column-max: clamp(888px, 50vw, 1200px) !important;
+  --color-navbar-bg: #1a1a24 !important;
+  --color-navbar-fg: #e4e4ed !important;
+  --color-navbar-divider: #ffffff1f !important;
+  --color-leftnav-bg: #1a1a24 !important;
+  --color-bg-chat-view: #121218 !important;
+  --color-bg-secondary: #1a1a24 !important;
+  --color-bg-tertiary: #1e1e2a !important;
+  --color-bg-hover: #2a2a38 !important;
+  --color-surface: #1e1e2a !important;
+  --color-surface-hover: #2a2a38 !important;
+  --color-surface-active: #353546 !important;
+  --color-border: #ffffff1f !important;
+  --color-border-light: #ffffff0f !important;
+  --color-border-strong: #3a3a4e !important;
+  --background-toggle-off-default: #fff0 !important;
+  --color-primary: #8575ff !important;
+  --color-primary-dark: #4200db !important;
+  --color-primary-light: #8575ff !important;
+  --color-primary-bg: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-hover-border: #4200db !important;
+  --color-nav-icon-active: #8575ff !important;
+  --color-nav-hover-border: #8575ff !important;
+  --color-primary-alpha-3: color-mix(in srgb, #8575ff 3%, transparent) !important;
+  --color-primary-alpha-5: color-mix(in srgb, #8575ff 5%, transparent) !important;
+  --color-primary-alpha-8: color-mix(in srgb, #8575ff 8%, transparent) !important;
+  --color-primary-alpha-12: color-mix(in srgb, #8575ff 12%, transparent) !important;
+  --color-primary-alpha-15: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-alpha-20: color-mix(in srgb, #8575ff 20%, transparent) !important;
+  --color-primary-alpha-25: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-alpha-30: color-mix(in srgb, #8575ff 30%, transparent) !important;
+  --color-primary-alpha-40: color-mix(in srgb, #8575ff 40%, transparent) !important;
+  --color-primary-alpha-50: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-primary-alpha-60: color-mix(in srgb, #8575ff 60%, transparent) !important;
+  --color-primary-subtle: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-border: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-focus-ring: #8575ff !important;
+  --color-sidebar-hover: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-sidebar-hover-solid: color-mix(in srgb, #8575ff 12%, #121218) !important;
+  --block-selection-outline-offset: 2px !important;
+  --color-accent: #8575ff !important;
+  --color-accent-foreground: #8575ff !important;
+  --color-accent-dark: #4200db !important;
+  --color-accent-light: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-accent-inverse: #fff !important;
+  --color-link: #8575ff !important;
+  --color-brand-ai-gradient-start: #6842ff !important;
+  --color-brand-ai-gradient-mid: #d600ba !important;
+  --color-brand-ai-gradient-end: #ff4b14 !important;
+  --color-brand-kiro: #9147ff !important;
+  --color-primary-gradient-end: color-mix(in srgb, #8575ff 35%, transparent) !important;
+  --color-primary-bg-solid: #1a1530 !important;
+  --color-user-bubble: #333843 !important;
+  --color-user-bubble-text: #e4e4ed !important;
+  --color-text-secondary: #a0a0b4 !important;
+  --color-text-tertiary: #8a8a9a !important;
+  --color-text-muted: #8a8a9a !important;
+  --color-text-on-primary: #fff !important;
+  --color-success: #4ade80 !important;
+  --color-success-dark: #00802f !important;
+  --color-success-light: #d9ffd6 !important;
+  --color-success-hover: #005c26 !important;
+  --color-success-bg: #1c2c22 !important;
+  --color-success-border: #0e3d1c !important;
+  --color-success-foreground: #4ade80 !important;
+  --color-success-dark-foreground: #00802f !important;
+  --color-success-text: #4ade80 !important;
+  --color-error: #ff6b6b !important;
+  --color-error-dark: #db0000 !important;
+  --color-error-light: #ffe0e0 !important;
+  --color-error-hover: #3b1a24 !important;
+  --color-error-bg: #3b1a24 !important;
+  --color-error-border: #5e1a24 !important;
+  --color-error-active-border: #db0000 !important;
+  --color-error-foreground: #ff6b6b !important;
+  --color-error-dark-foreground: #db0000 !important;
+  --color-error-inverse: #fff !important;
+  --color-error-text: #ff6b6b !important;
+  --color-warning: #fbbf24 !important;
+  --color-warning-dark: #573a00 !important;
+  --color-warning-light: #fffbbd !important;
+  --color-warning-hover: #db9200 !important;
+  --color-warning-bg: #3d3520 !important;
+  --color-warning-border: #5e4a1a !important;
+  --color-warning-foreground: #fbbf24 !important;
+  --color-warning-dark-foreground: #573a00 !important;
+  --color-warning-inverse: #573a00 !important;
+  --color-surface-warning: #fffbbd !important;
+  --color-text-warning: #573a00 !important;
+  --color-info: #60a5fa !important;
+  --color-info-dark: #006ce0 !important;
+  --color-info-light: #d1f1ff !important;
+  --color-info-hover: #003b8f !important;
+  --color-info-bg: #1a2a42 !important;
+  --color-info-border: #0f3d6e !important;
+  --color-info-foreground: #60a5fa !important;
+  --color-info-dark-foreground: #002a66 !important;
+  --color-info-inverse: #fff !important;
+  --color-overlay: #000000b3 !important;
+  --color-shadow: #0000004d !important;
+  --color-hover: #ffffff0d !important;
+  --color-tooltip-bg: #1e1e2af2 !important;
+  --color-tooltip-text: #e4e4ed !important;
+  --color-voice-purple: #8575ff !important;
+  --color-voice-purple-dark: #4200db !important;
+  --color-voice-purple-light: #8575ff !important;
+  --color-voice-red: #ff6b6b !important;
+  --color-voice-red-dark: #db0000 !important;
+  --color-voice-amber: #fbbf24 !important;
+  --color-voice-purple-glow: #8575ff66 !important;
+  --color-voice-red-glow: #db000066 !important;
+  --font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace !important;
+  --text-2xs: .5625rem !important;
+  --text-xs: .625rem !important;
+  --text-sm: .6875rem !important;
+  --text-base: .75rem !important;
+  --text-md: .8125rem !important;
+  --text-lg: .875rem !important;
+  --text-xl: 1rem !important;
+  --text-2xl: 1.125rem !important;
+  --text-3xl: 1.25rem !important;
+  --text-4xl: 1.5rem !important;
+  --text-5xl: 2rem !important;
+  --spacing-1: calc(.25rem * 1) !important;
+  --spacing-1-5: calc(.25rem * 1.5) !important;
+  --spacing-2: calc(.25rem * 2) !important;
+  --spacing-3: calc(.25rem * 3) !important;
+  --spacing-4: calc(.25rem * 4) !important;
+  --spacing-5: calc(.25rem * 5) !important;
+  --spacing-6: calc(.25rem * 6) !important;
+  --spacing-7: calc(.25rem * 7) !important;
+  --spacing-8: calc(.25rem * 8) !important;
+  --spacing-9: calc(.25rem * 9) !important;
+  --spacing-10: calc(.25rem * 10) !important;
+  --border-radius-rounded-lg: 8px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-card: 12px !important;
+  --radius-lg: 16px !important;
+  --radius-pill: 8px !important;
+  --shadow-sm: 0 1px 2px #0003 !important;
+  --shadow-md: 0 4px 12px #0000004d !important;
+  --shadow-lg: 0 4px 16px 4px #0006, 0 2px 6px 1px #0006 !important;
+  --color-success-bg-solid: #1a3d28 !important;
+  --color-error-bg-solid: #4a2028 !important;
+  --color-error-border-solid: #5e1a24 !important;
+  --color-warning-bg-solid: #4a3a1e !important;
+  --color-warning-text: #fbbf24 !important;
+  --color-info-bg-solid: #1a3050 !important;
+  --color-info-bg-solid-alt: #222240 !important;
+  --color-info-text: #60a5fa !important;
+  --color-info-text-alt: #818cf8 !important;
+  --color-emerald: #34d399 !important;
+  --color-teal: #5eead4 !important;
+  --color-code-bg: #1e1e2a !important;
+  --color-code-header-bg: #252535 !important;
+  --color-code-text: #e4e4ed !important;
+  --color-code-border: #2e2e3e !important;
+  --color-code-muted: #6e6e82 !important;
+  --color-inline-code-bg: #1e1e2a !important;
+  --color-inline-code-text: #e4e4ed !important;
+  --color-inline-code-border: #2e2e3e !important;
+  --color-scrollbar-thumb: #3a3a4e !important;
+  --color-scrollbar-track: transparent !important;
+  --qs-data-cat-01: #6366f1 !important;
+  --qs-data-cat-02: #f59e0b !important;
+  --qs-data-cat-03: #06b6d4 !important;
+  --qs-data-cat-04: #a78bfa !important;
+  --qs-data-cat-05: #22c55e !important;
+  --qs-data-cat-06: #0284c7 !important;
+  --qs-data-cat-07: #e879f9 !important;
+  --qs-data-cat-08: #a3e635 !important;
+  --qs-data-cat-09: #60a5fa !important;
+  --qs-data-cat-10: #f9a8d4 !important;
+  --qs-data-cat-11: #f97316 !important;
+  --qs-data-cat-12: #5eead4 !important;
+  --qs-data-cat-other: #a3a3a3 !important;
+  --qs-content: #06080b !important;
+  --qs-main: #131920 !important;
+  --qs-primary-foreground: #f9f9fb !important;
+  --qs-secondary-foreground: #b4b4bb !important;
+  --qs-tertiary-foreground: #8a8a9a !important;
+  --qs-placeholder-foreground: #b4b4bb !important;
+  --qs-divider: #333843 !important;
+  --qs-default-border: #8c8c94 !important;
+  --qs-neutral-soft: #656871 !important;
+  --qs-neutral-gray-50: #1e1e2a !important;
+  --qs-tertiary-background: #1e1e2a !important;
+  --qs-action-hover: #1b232d !important;
+  --qs-primary-default: #8575ff !important;
+  --qs-primary-dark: #d2ccff !important;
+  --qs-primary-medium: #b2a8ff !important;
+  --qs-primary-light: #1b0051 !important;
+  --qs-primary-inverse: #06080b !important;
+  --qs-success-default: #2bb534 !important;
+  --qs-success-dark: #aeffa8 !important;
+  --qs-success-light: #001708 !important;
+  --qs-error-default: #ff7a7a !important;
+  --qs-error-dark: #ffe0e0 !important;
+  --qs-warning-default: #ffe347 !important;
+  --qs-warning-dark: #fffbbd !important;
+  --qs-warning-light: #271a00 !important;
+  --qs-info-default: #42b4ff !important;
+  --qs-info-dark: #b8e7ff !important;
+  --qs-font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --safe-top: 0px !important;
+  --safe-bottom: 0px !important;
+  --safe-left: 0px !important;
+  --safe-right: 0px !important;
+  --qs-action-active: #1b0051 !important;
+  --qs-action-active-hover: #35009e !important;
+  --qs-action-disabled: #1b232d !important;
+  --qs-active-border: #8575ff !important;
+  --qs-application-navbar: #8575ff !important;
+  --qs-application-navbar-dark: #d2ccff !important;
+  --qs-application-navbar-foreground: #06080b !important;
+  --qs-application-navbar-light: #1b0051 !important;
+  --qs-automation-dark: #ffccf8 !important;
+  --qs-automation-default: #ff57e9 !important;
+  --qs-automation-light: #1a0015 !important;
+  --qs-automation-medium: #d600ba !important;
+  --qs-automation-soft: #660052 !important;
+  --qs-avatar-blue-bg: #000e23 !important;
+  --qs-avatar-blue-fg: #b8e7ff !important;
+  --qs-avatar-fuchsia-bg: #19001d !important;
+  --qs-avatar-fuchsia-fg: #f8c7ff !important;
+  --qs-avatar-green-bg: #001708 !important;
+  --qs-avatar-green-fg: #aeffa8 !important;
+  --qs-avatar-neutral-bg: #333843 !important;
+  --qs-avatar-neutral-fg: #f9f9fb !important;
+  --qs-avatar-orange-bg: #2b0a00 !important;
+  --qs-avatar-orange-fg: #ffc0ad !important;
+  --qs-avatar-pink-bg: #1a0015 !important;
+  --qs-avatar-pink-fg: #ffccf8 !important;
+  --qs-avatar-primary-bg: #1b0051 !important;
+  --qs-avatar-primary-fg: #d2ccff !important;
+  --qs-avatar-red-bg: #370000 !important;
+  --qs-avatar-red-fg: #ffe0e0 !important;
+  --qs-avatar-violet-bg: #180030 !important;
+  --qs-avatar-violet-fg: #e8d1ff !important;
+  --qs-avatar-yellow-bg: #271a00 !important;
+  --qs-avatar-yellow-fg: #fffbbd !important;
+  --qs-blue-100: #e2ebff !important;
+  --qs-blue-1000: #060d27 !important;
+  --qs-blue-200: #c2d5ff !important;
+  --qs-blue-300: #9fbdff !important;
+  --qs-blue-400: #7ea0fc !important;
+  --qs-blue-50: #fafbff !important;
+  --qs-blue-500: #517df6 !important;
+  --qs-blue-600: #2d5fe8 !important;
+  --qs-blue-700: #1d3cb9 !important;
+  --qs-blue-800: #162c85 !important;
+  --qs-blue-900: #102165 !important;
+  --qs-blue-950: #0b1746 !important;
+  --qs-brand: #06080b !important;
+  --qs-brand-foreground: #f9f9fb !important;
+  --qs-brand-navbar: #f9f9fb !important;
+  --qs-brand-navbar-dark: #fff !important;
+  --qs-brand-navbar-foreground: #06080b !important;
+  --qs-brand-navbar-light: #333843 !important;
+  --qs-coachmark: #42b4ff !important;
+  --qs-connection-dark: #ffc0ad !important;
+  --qs-connection-default: #ff6a3d !important;
+  --qs-connection-light: #2b0a00 !important;
+  --qs-connection-soft: #661800 !important;
+  --qs-content-inverse: #dedee3 !important;
+  --qs-content-inverse-active: #f9f9fb !important;
+  --qs-contrast-foreground: #f9f9fb !important;
+  --qs-control-selected-bg: #8575ff !important;
+  --qs-control-selected-hover-bg: #d2ccff !important;
+  --qs-darkpurple1-100: #eee1ef !important;
+  --qs-darkpurple1-1000: #130b14 !important;
+  --qs-darkpurple1-200: #dcc0dd !important;
+  --qs-darkpurple1-300: #c99ecc !important;
+  --qs-darkpurple1-400: #b57ab8 !important;
+  --qs-darkpurple1-50: #f8f2f8 !important;
+  --qs-darkpurple1-500: #97529b !important;
+  --qs-darkpurple1-600: #754078 !important;
+  --qs-darkpurple1-700: #542e57 !important;
+  --qs-darkpurple1-800: #472749 !important;
+  --qs-darkpurple1-900: #341c35 !important;
+  --qs-darkpurple1-950: #241325 !important;
+  --qs-darkpurple2-100: #f1e3fc !important;
+  --qs-darkpurple2-1000: #1b042f !important;
+  --qs-darkpurple2-200: #e7d0fb !important;
+  --qs-darkpurple2-300: #d6b0f8 !important;
+  --qs-darkpurple2-400: #be81f3 !important;
+  --qs-darkpurple2-50: #f8f1fe !important;
+  --qs-darkpurple2-500: #a652ef !important;
+  --qs-darkpurple2-600: #8e24eb !important;
+  --qs-darkpurple2-700: #7413c9 !important;
+  --qs-darkpurple2-800: #580e98 !important;
+  --qs-darkpurple2-900: #36095d !important;
+  --qs-darkpurple2-950: #260642 !important;
+  --qs-data-categorical-01: #6366f1 !important;
+  --qs-data-categorical-02: #f59e0b !important;
+  --qs-data-categorical-03: #06b6d4 !important;
+  --qs-data-categorical-04: #a78bfa !important;
+  --qs-data-categorical-05: #22c55e !important;
+  --qs-data-categorical-06: #0284c7 !important;
+  --qs-data-categorical-07: #e879f9 !important;
+  --qs-data-categorical-08: #a3e635 !important;
+  --qs-data-categorical-09: #60a5fa !important;
+  --qs-data-categorical-10: #f9a8d4 !important;
+  --qs-data-categorical-11: #f97316 !important;
+  --qs-data-categorical-12: #5eead4 !important;
+  --qs-data-categorical-other: #a3a3a3 !important;
+  --qs-data-divergent-negative: #fb923c !important;
+  --qs-data-divergent-positive: #818cf8 !important;
+  --qs-data-divergent-red-green-negative: #f87171 !important;
+  --qs-data-divergent-red-green-positive: #4ade80 !important;
+  --qs-data-missing: #404040 !important;
+  --qs-data-sentiment-neutral: #a3a3a3 !important;
+  --qs-data-sentiment-warning: #ffe347 !important;
+  --qs-data-sequential-duochromatic-high: #6366f1 !important;
+  --qs-data-sequential-duochromatic-low: #ddd6fe !important;
+  --qs-data-sequential-monochromatic-high: #818cf8 !important;
+  --qs-default-badge: #656871 !important;
+  --qs-default-badge-dot: #b4b4bb !important;
+  --qs-dimension: #8575ff !important;
+  --qs-dimension-experimental: #8575ff !important;
+  --qs-dimension-experimental-foreground: #8575ff !important;
+  --qs-dimension-foreground: #06080b !important;
+  --qs-disabled: #8c8c94 !important;
+  --qs-disabled-border: #333843 !important;
+  --qs-disabled-foreground: #656871 !important;
+  --qs-divider-light: #1b232d !important;
+  --qs-error-active-border: #ff7a7a !important;
+  --qs-error-border: #370000 !important;
+  --qs-error-foreground: #ff7a7a !important;
+  --qs-error-inverse: #06080b !important;
+  --qs-error-light: #370000 !important;
+  --qs-error-medium: #ff9e9e !important;
+  --qs-error-soft: #700000 !important;
+  --qs-focus-offset: 1px !important;
+  --qs-font-base-letter-spacing: .15px !important;
+  --qs-font-display: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-family: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-gradient-automation-light-stop: #1a0015 !important;
+  --qs-gradient-automation-medium-stop: #d600ba !important;
+  --qs-gradient-automation-stop: #ff57e9 !important;
+  --qs-gradient-connection-light-stop: #2b0a00 !important;
+  --qs-gradient-connection-stop: #ff6a3d !important;
+  --qs-gradient-insight-light-stop: #19001d !important;
+  --qs-gradient-insight-stop: #ec70ff !important;
+  --qs-gradient-visualization-light-stop: #180030 !important;
+  --qs-gradient-visualization-stop: #bf80ff !important;
+  --qs-green-100: #ccffd8 !important;
+  --qs-green-1000: #001409 !important;
+  --qs-green-200: #a9efba !important;
+  --qs-green-300: #84d39a !important;
+  --qs-green-400: #71c68c !important;
+  --qs-green-50: #f0fff3 !important;
+  --qs-green-500: #5bbe7a !important;
+  --qs-green-600: #3c955a !important;
+  --qs-green-700: #227340 !important;
+  --qs-green-800: #00441f !important;
+  --qs-green-900: #003317 !important;
+  --qs-green-950: #002410 !important;
+  --qs-grid-gap: 16px !important;
+  --qs-grid-gap-xl: 24px !important;
+  --qs-hero-banner-button-hover: color-mix(in srgb, #06080b, transparent 60%) !important;
+  --qs-hover-border: #dedee3 !important;
+  --qs-info-inverse: #06080b !important;
+  --qs-info-light: #000e23 !important;
+  --qs-info-medium: #75cfff !important;
+  --qs-info-soft: #002a66 !important;
+  --qs-insight-dark: #f8c7ff !important;
+  --qs-insight-default: #ec70ff !important;
+  --qs-insight-light: #19001d !important;
+  --qs-insight-soft: #590066 !important;
+  --qs-main-foreground: #f9f9fb !important;
+  --qs-main-secondary-foreground: #b4b4bb !important;
+  --qs-measure: #2bb534 !important;
+  --qs-measure-experimental: #ffe347 !important;
+  --qs-measure-experimental-foreground: #ffe347 !important;
+  --qs-measure-foreground: #06080b !important;
+  --qs-neutral-0: #fff !important;
+  --qs-neutral-100: #f5f3ef !important;
+  --qs-neutral-1000: #0b0a0a !important;
+  --qs-neutral-200: #ece9e4 !important;
+  --qs-neutral-300: #e2dfda !important;
+  --qs-neutral-400: #cdc9c1 !important;
+  --qs-neutral-50: #faf9f7 !important;
+  --qs-neutral-500: #adaaa3 !important;
+  --qs-neutral-600: #94918b !important;
+  --qs-neutral-700: #7d7a73 !important;
+  --qs-neutral-800: #5e5b56 !important;
+  --qs-neutral-900: #302f2c !important;
+  --qs-neutral-950: #151310 !important;
+  --qs-neutral-black: #fff !important;
+  --qs-neutral-dark: #dedee3 !important;
+  --qs-neutral-deep: #b4b4bb !important;
+  --qs-neutral-default: #333843 !important;
+  --qs-neutral-light: #1b232d !important;
+  --qs-neutral-lightest: #131920 !important;
+  --qs-neutral-medium: #8c8c94 !important;
+  --qs-neutral-strong: #f9f9fb !important;
+  --qs-neutral-white: #06080b !important;
+  --qs-overlay: color-mix(in srgb, #131920, transparent 50%) !important;
+  --qs-popover-border: #1b232d !important;
+  --qs-primary-inverse-foreground: #06080b !important;
+  --qs-primary-soft: #35009e !important;
+  --qs-progress-active: #8575ff !important;
+  --qs-red-100: #ffe4e1 !important;
+  --qs-red-1000: #240004 !important;
+  --qs-red-200: #ffc7c2 !important;
+  --qs-red-300: #ffa099 !important;
+  --qs-red-400: #eb6560 !important;
+  --qs-red-50: #fff6f5 !important;
+  --qs-red-500: #c33c38 !important;
+  --qs-red-600: #aa2b2b !important;
+  --qs-red-700: #8a0f0f !important;
+  --qs-red-800: #6e000d !important;
+  --qs-red-900: #57000a !important;
+  --qs-red-950: #3d0007 !important;
+  --qs-secondary: #333843 !important;
+  --qs-secondary-dark: #656871 !important;
+  --qs-secondary-light: #1b232d !important;
+  --qs-shadow: #00000029 !important;
+  --qs-shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --qs-shadow-md: 0 0 2px 0 #00000029, 0 2px 8px 1px #00000029 !important;
+  --qs-shadow-pin-left: inset -4px 0 4px -4px #00000029 !important;
+  --qs-shadow-pin-right: inset 4px 0 4px -4px #00000029 !important;
+  --qs-shadow-sm: 0 0 2px 0 #00000029, 0 0 4px 0 #00000029 !important;
+  --qs-shadow-xl: 0 4px 8px 2px #00000029, 0 6px 20px 4px #00000029 !important;
+  --qs-spice: #ff9800 !important;
+  --qs-success-inverse: #06080b !important;
+  --qs-success-medium: #62ff57 !important;
+  --qs-success-soft: #00471e !important;
+  --qs-tag-default: #333843 !important;
+  --qs-tag-soft-border: #656871 !important;
+  --qs-toggle-tile-lg: calc(.25rem * 15) !important;
+  --qs-toggle-tile-md: calc(.25rem * 12) !important;
+  --qs-toggle-tile-sm: calc(.25rem * 8) !important;
+  --qs-transparent: transparent !important;
+  --qs-visualization-dark: #e8d1ff !important;
+  --qs-visualization-default: #bf80ff !important;
+  --qs-visualization-light: #180030 !important;
+  --qs-visualization-soft: #45008a !important;
+  --qs-warning-experimental: #ffe347 !important;
+  --qs-warning-experimental-light: #271a00 !important;
+  --qs-warning-experimental-light-foreground: #271a00 !important;
+  --qs-warning-inverse: #fffbbd !important;
+  --qs-warning-medium: #fef571 !important;
+  --qs-warning-soft: #855900 !important;
+  --qs-width-modal-lg: 1136px !important;
+  --qs-width-modal-md: 600px !important;
+  --qs-width-modal-sm: 384px !important;
+  --qs-yellow-100: #fff5cf !important;
+  --qs-yellow-1000: #1f1100 !important;
+  --qs-yellow-200: #ffe79e !important;
+  --qs-yellow-300: #fbd86f !important;
+  --qs-yellow-400: #facb3d !important;
+  --qs-yellow-50: #fffcf0 !important;
+  --qs-yellow-500: #e2ac36 !important;
+  --qs-yellow-600: #ca8d2b !important;
+  --qs-yellow-700: #9d672f !important;
+  --qs-yellow-800: #7a4c19 !important;
+  --qs-yellow-900: #522e00 !important;
+  --qs-yellow-950: #381f00 !important;
+  --qs-duration-reorder: .125s !important;
+  --qs-ease-reorder: ease-in-out !important;
+  --z-subtask-modal: 10000 !important;
+  --z-above-subtask-modal: 10001 !important;
+}</style>
+<meta name="viewport" content="width=1280">
+<title>Orders — TMS Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  /* ===== Biến màu / token (đổi ở đây để theme lại toàn trang) ===== */
+  :root {
+    --page-primary: #2563EB;
+    --page-primary-hover: #1D4ED8;
+    --page-primary-soft: #E8EFFD;
+    --page-bg: #F4F6FA;
+    --page-surface: #FFFFFF;
+    --page-border: #E2E8F0;
+    --page-border-strong: #CBD5E1;
+    --page-text: #172033;
+    --page-text2: #64748B;
+    --page-success: #16A36A;
+    --page-success-soft: #E5F6EE;
+    --page-success-text: #0F7A4F;
+    --page-warning: #D99021;
+    --page-warning-soft: #FBF0DD;
+    --page-warning-text: #8A5F10;
+    --page-danger: #DC4545;
+    --page-danger-soft: #FBE9E9;
+    --page-danger-text: #B02E2E;
+    --page-info: #0E8DB8;
+    --page-info-soft: #E3F3F8;
+    --page-info-text: #0A6885;
+    --page-font: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --page-radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-width: 1024px; }
+  body {
+    font-family: var(--page-font);
+    background: var(--page-bg);
+    color: var(--page-text);
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 24px;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--page-primary); outline-offset: 1px; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .page { max-width: 1320px; margin: 0 auto; }
+
+  /* ===== 1. Tiêu đề trang ===== */
+  .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .page-head h1 { font-size: 22px; margin: 0; font-weight: 800; letter-spacing: -.01em; }
+  .page-head .sub { color: var(--page-text2); font-size: 13px; }
+  .spacer { flex: 1; }
+  .btn {
+    height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--page-border-strong);
+    background: var(--page-surface); display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+    position: relative;
+  }
+  .btn.primary { background: var(--page-primary); border-color: var(--page-primary); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  /* Tooltip chỉ-CSS cho nút vô hiệu hóa */
+  .btn[data-tip] { }
+  .btn[data-tip]:hover::after, .btn[data-tip]:focus-visible::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
+    background: var(--page-text); color: #fff; font-size: 11.5px; font-weight: 500;
+    padding: 5px 9px; border-radius: 6px; white-space: nowrap; z-index: 5;
+  }
+  .btn[data-tip]:hover::before, .btn[data-tip]:focus-visible::before {
+    content: ''; position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
+    border: 4px solid transparent; border-top-color: var(--page-text); z-index: 5;
+  }
+
+  /* ===== 2. Chip bộ lọc đã lưu ===== */
+  .views { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip {
+    height: 31px; padding: 0 13px; border-radius: 16px; border: 1px solid var(--page-border-strong);
+    background: var(--page-surface); display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
+  }
+  .chip .n { font-size: 11px; color: var(--page-text2); }
+  .chip.on { background: var(--page-primary); border-color: var(--page-primary); color: #fff; font-weight: 700; }
+  .chip.on .n { color: rgba(255,255,255,.75); }
+
+  /* ===== 3. Dòng bộ lọc phụ ===== */
+  .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters input[type=text], .filters select {
+    height: 34px; border: 1px solid var(--page-border-strong); border-radius: 8px; padding: 0 10px; background: var(--page-surface);
+  }
+  .search-box { position: relative; min-width: 260px; }
+  .search-box input { width: 100%; padding-left: 32px; }
+  .search-box .ico { position: absolute; left: 10px; top: 9px; width: 15px; height: 15px; color: var(--page-text2); }
+  .density { display: inline-flex; border: 1px solid var(--page-border-strong); border-radius: 8px; overflow: hidden; }
+  .density button { border: 0; background: var(--page-surface); height: 32px; padding: 0 11px; font-weight: 500; }
+  .density button.on { background: var(--page-primary-soft); color: var(--page-primary); font-weight: 700; }
+  .per-select { margin-left: auto; }
+
+  /* ===== 4. Bảng ===== */
+  .card { background: var(--page-surface); border: 1px solid var(--page-border); border-radius: var(--page-radius); overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1100px; }
+  thead th {
+    text-align: left; font-weight: 700; font-size: 11.5px; color: var(--page-text2); text-transform: uppercase;
+    letter-spacing: .03em; padding: 0 14px; height: 40px; border-bottom: 1px solid var(--page-border); white-space: nowrap;
+    background: #F8FAFC;
+  }
+  tbody td { padding: 0 14px; height: 50px; border-bottom: 1px solid var(--page-border); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.row-cancelled { opacity: .5; }
+  .num { text-align: right; }
+  .oid { font-weight: 700; color: var(--page-primary); display: inline-flex; align-items: center; gap: 4px; }
+  .oid .split-ico {
+    width: 15px; height: 15px; border-radius: 50%; background: var(--page-warning-soft); color: var(--page-warning-text);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; position: relative; cursor: help;
+  }
+  .oid .split-ico:hover::after {
+    content: 'Đơn tách nhiều chuyến'; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: var(--page-text); color: #fff; font-size: 11px; font-weight: 500; padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 5;
+  }
+  .loc-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+  .date-cell { display: flex; flex-direction: column; gap: 2px; }
+  .flag { font-size: 11px; font-weight: 700; }
+  .flag.late { color: var(--page-danger-text); }
+  .flag.risk { color: var(--page-warning-text); }
+
+  .badge { display: inline-flex; align-items: center; height: 23px; padding: 0 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .b-draft { background: #EEF1F6; color: #3B4558; }
+  .b-confirmed { background: var(--page-info-soft); color: var(--page-info-text); }
+  .b-assigned { background: #F1EBFB; color: #6B3FBF; }
+  .b-transit { background: var(--page-primary-soft); color: var(--page-primary-hover); }
+  .b-delivered { background: var(--page-success-soft); color: var(--page-success-text); }
+  .b-cancelled { background: #EEF1F6; color: var(--page-text2); }
+
+  /* ===== 5. Phân trang ===== */
+  .table-foot { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-top: 1px solid var(--page-border); color: var(--page-text2); flex-wrap: wrap; }
+  .pager { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .pager button { height: 28px; min-width: 28px; border: 1px solid var(--page-border-strong); border-radius: 6px; background: var(--page-surface); }
+  .pager button:disabled { opacity: .4; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 1. page-head: tieu de + 2 nut vo hieu hoa -->
+  <div class="page-head">
+    <h1>Orders</h1>
+    <span class="sub">Quản lý đơn hàng</span>
+    <span class="spacer"></span>
+    <button class="btn" disabled="" data-tip="Có ở bước sau">Xuất Excel</button>
+    <button class="btn primary" disabled="" data-tip="Có ở bước sau">Tạo đơn hàng</button>
+  </div>
+
+  <!-- 2. filters: chip bo loc da luu -->
+  <div class="views">
+    <button class="chip on">Tất cả<span class="n">147</span></button>
+    <button class="chip">Chưa gán chuyến<span class="n">23</span></button>
+    <button class="chip">Đang vận chuyển<span class="n">41</span></button>
+    <button class="chip">Giao trễ<span class="n">6</span></button>
+  </div>
+
+  <!-- 3. filters: dong loc phu -->
+  <div class="filters">
+    <div class="search-box">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" placeholder="Tìm mã đơn, khách hàng, địa điểm...">
+    </div>
+    <select>
+      <option>Mọi trạng thái</option>
+      <option>Nháp</option>
+      <option>Đã xác nhận</option>
+      <option>Đã gán</option>
+      <option>Đang vận chuyển</option>
+      <option>Đã giao</option>
+      <option>Đã hủy</option>
+    </select>
+    <div class="density">
+      <button class="on">Thoáng</button>
+      <button>Gọn</button>
+    </div>
+    <select class="per-select">
+      <option>10 / trang</option>
+      <option>20 / trang</option>
+    </select>
+  </div>
+
+  <!-- 4. table: mot bang duy nhat, 9 cot, 8 dong mau -->
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã đơn</th>
+            <th>Khách hàng</th>
+            <th>Điểm lấy</th>
+            <th>Điểm giao</th>
+            <th class="num">Khối lượng (kg)</th>
+            <th class="num">Thể tích (m³)</th>
+            <th class="num">Doanh thu (đ)</th>
+            <th>Trạng thái</th>
+            <th>Ngày yêu cầu giao</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="oid">DH-26120001</span></td>
+            <td>Công ty TNHH Minh Phát</td>
+            <td class="loc-cell">Kho KCN Tân Bình, TP.HCM</td>
+            <td class="loc-cell">Cảng Cát Lái, TP.HCM</td>
+            <td class="num mono">1.200</td>
+            <td class="num mono">6,5</td>
+            <td class="num mono">8.400.000 đ</td>
+            <td><span class="badge b-draft">Nháp</span></td>
+            <td class="mono">08/12/2026 14:00</td>
+          </tr>
+          <tr>
+            <td><span class="oid">DH-26120002</span></td>
+            <td>CTCP Thực phẩm An Khang</td>
+            <td class="loc-cell">Kho Sóng Thần, Bình Dương</td>
+            <td class="loc-cell">Cảng Cát Lái, TP.HCM</td>
+            <td class="num mono">4.200</td>
+            <td class="num mono">22,0</td>
+            <td class="num mono">9.800.000 đ</td>
+            <td><span class="badge b-confirmed">Đã xác nhận</span></td>
+            <td class="date-cell mono">06/12/2026 18:00<span class="flag risk">Sắp trễ</span></td>
+          </tr>
+          <tr>
+            <td><span class="oid">DH-26120003<span class="split-ico">2</span></span></td>
+            <td>Công ty Điện máy Hoàng Long</td>
+            <td class="loc-cell">Kho KCN Tân Bình, TP.HCM</td>
+            <td class="loc-cell">Cảng Tân Vũ, Hải Phòng</td>
+            <td class="num mono">7.600</td>
+            <td class="num mono">42,3</td>
+            <td class="num mono">18.500.000 đ</td>
+            <td><span class="badge b-assigned">Đã gán</span></td>
+            <td class="mono">10/12/2026 09:00</td>
+          </tr>
+          <tr>
+            <td><span class="oid">DH-26120004</span></td>
+            <td>CTCP Dệt may Sao Việt &amp; Phát Triển Bền Vững Khu Vực Phía Nam</td>
+            <td class="loc-cell">Kho KCN Hòa Khánh, Đà Nẵng</td>
+            <td class="loc-cell">Cảng Đà Nẵng</td>
+            <td class="num mono">2.100</td>
+            <td class="num mono">11,8</td>
+            <td class="num mono">4.950.000 đ</td>
+            <td><span class="badge b-transit">Đang vận chuyển</span></td>
+            <td class="date-cell mono">06/12/2026 05:00<span class="flag late">Trễ 4h</span></td>
+          </tr>
+          <tr>
+            <td><span class="oid">DH-26120005</span></td>
+            <td>Công ty Nội thất Bình An</td>
+            <td class="loc-cell">Trung tâm phân phối Thủ Đức, TP.HCM</td>
+            <td class="loc-cell">Kho KCN Amata, Đồng Nai</td>
+            <td class="num mono">1.800</td>
+            <td class="num mono">9,4</td>
+            <td class="num mono">4.200.000 đ</td>
+            <td><span class="badge b-delivered">Đã giao</span></td>
+            <td class="mono">05/12/2026 11:30</td>
+          </tr>
+          <tr>
+            <td><span class="oid">DH-26120006</span></td>
+            <td>Dược Hậu Giang — CN Miền Nam</td>
+            <td class="loc-cell">Kho Lạnh Vĩnh Lộc, TP.HCM</td>
+            <td class="loc-cell">ICD Long Biên, Hà Nội</td>
+            <td class="num mono">3.000</td>
+            <td class="num mono">16,7</td>
+            <td class="num mono">6.200.000 đ</td>
+            <td><span class="badge b-assigned">Đã gán</span></td>
+            <td class="date-cell mono">07/12/2026 20:00<span class="flag risk">Sắp trễ</span></td>
+          </tr>
+          <tr>
+            <td><span class="oid">DH-26120007</span></td>
+            <td>CTCP Gạo Tân Long</td>
+            <td class="loc-cell">Kho KCN Amata, Đồng Nai</td>
+            <td class="loc-cell">Cảng Cát Lái, TP.HCM</td>
+            <td class="num mono">5.400</td>
+            <td class="num mono">28,1</td>
+            <td class="num mono">11.300.000 đ</td>
+            <td><span class="badge b-transit">Đang vận chuyển</span></td>
+            <td class="mono">09/12/2026 15:00</td>
+          </tr>
+          <tr class="row-cancelled">
+            <td><span class="oid">DH-26120008</span></td>
+            <td>Công ty Linh kiện Á Châu</td>
+            <td class="loc-cell">ICD Long Biên, Hà Nội</td>
+            <td class="loc-cell">Cảng Tân Vũ, Hải Phòng</td>
+            <td class="num mono">1.200</td>
+            <td class="num mono">7,0</td>
+            <td class="num mono">3.100.000 đ</td>
+            <td><span class="badge b-cancelled">Đã hủy</span></td>
+            <td class="mono">07/12/2026 10:00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5. pagination -->
+    <div class="table-foot">
+      <span>1–8 / 147 đơn</span>
+      <select class="per-select">
+        <option>10 / trang</option>
+        <option>20 / trang</option>
+      </select>
+      <div class="pager">
+        <button disabled="">‹</button>
+        <span>Trang 1 / 15</span>
+        <button>›</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+</body></html>
