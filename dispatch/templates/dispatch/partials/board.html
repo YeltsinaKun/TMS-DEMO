@@ -1,0 +1,169 @@
+<main id="dispatch-board" class="mx-auto max-w-[1600px] px-5 py-6 sm:px-8" aria-labelledby="dispatch-title">
+  <header class="mb-5 flex flex-wrap items-end gap-4">
+    <div>
+      <p class="mb-1 text-xs font-medium text-slate-500">Vận hành <span class="px-1">/</span> Dispatch</p>
+      <h1 id="dispatch-title" class="text-2xl font-bold tracking-tight text-slate-900">Dispatch</h1>
+      <p class="mt-1 text-sm text-slate-500">Gán đơn chờ điều phối vào chuyến phù hợp</p>
+    </div>
+    <form method="get" action="{% url 'dispatch:list' %}" class="ml-auto flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+      <label for="dispatch-date" class="text-xs font-medium text-slate-500">Ngày kế hoạch</label>
+      <input id="dispatch-date" type="date" name="date" value="{{ selected_date_value }}"
+             hx-get="{% url 'dispatch:list' %}" hx-trigger="change" hx-target="#dispatch-board"
+             hx-select="#dispatch-board" hx-swap="outerHTML" hx-push-url="true"
+             class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+    </form>
+  </header>
+
+  {% if page_error %}
+    <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{{ page_error }}</div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(17rem,.85fr)]">
+    <section class="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-labelledby="pending-title">
+      <header class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <div><h2 id="pending-title" class="text-sm font-bold text-slate-900">Đơn chờ điều phối</h2><p class="mt-0.5 text-xs text-slate-500">Chỉ đơn đã xác nhận, chưa có chuyến</p></div>
+        <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{{ pending_count }}</span>
+      </header>
+      <div class="max-h-[calc(100vh-13rem)] overflow-y-auto divide-y divide-slate-100">
+        {% for order in pending_orders %}
+          <article class="p-3 {% if order.assign_error %}bg-white{% else %}hover:bg-blue-50/40{% endif %}" aria-label="Đơn {{ order.order_code }}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-bold text-blue-700" title="{{ order.order_code }}">{{ order.order_code }}</p>
+                <p class="mt-1 truncate text-xs font-medium text-slate-700" title="{{ order.customer.name }}">{{ order.customer.name }}</p>
+              </div>
+              <span class="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">{{ order.weight_display }} kg</span>
+            </div>
+            <p class="mt-2 truncate text-[11px] text-slate-500" title="{{ order.pickup_location.name }} → {{ order.delivery_location.name }}">{{ order.pickup_location.name }} <span class="text-slate-300">→</span> {{ order.delivery_location.name }}</p>
+            <p class="mt-1 text-[11px] text-slate-500">Giao: {{ order.requested_delivery_at|date:"d/m/Y H:i" }}</p>
+            <form method="post" action="{% url 'dispatch:assign' %}" class="mt-3">
+              {% csrf_token %}
+              <input type="hidden" name="order" value="{{ order.pk }}">
+              <input type="hidden" name="trip" value="{% if selected_trip %}{{ selected_trip.pk }}{% endif %}">
+              <input type="hidden" name="date" value="{{ selected_date_value }}">
+              <button type="submit"
+                      {% if order.assign_error %}disabled title="{{ order.assign_error }}"{% endif %}
+                      hx-post="{% url 'dispatch:assign' %}" hx-target="#dispatch-board" hx-select="#dispatch-board"
+                      hx-swap="outerHTML" hx-push-url="{% url 'dispatch:list' %}?date={{ selected_date_value }}{% if selected_trip %}&amp;trip={{ selected_trip.pk }}{% endif %}"
+                      class="w-full rounded-lg px-3 py-2 text-xs font-semibold {% if order.assign_error %}cursor-not-allowed bg-slate-100 text-slate-400{% else %}bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300{% endif %}">
+                Gán vào chuyến đang chọn
+              </button>
+              {% if order.assign_error %}<p class="mt-1.5 text-[11px] leading-4 text-slate-500">{{ order.assign_error }}</p>{% endif %}
+            </form>
+          </article>
+        {% empty %}
+          <div class="px-4 py-10 text-center">
+            <div class="mx-auto mb-3 flex size-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400" aria-hidden="true">✓</div>
+            <p class="text-sm font-semibold text-slate-700">Không có đơn chờ điều phối</p>
+            <p class="mt-1 text-xs text-slate-500">Các đơn nháp không xuất hiện trong danh sách này.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="trips-title">
+      <header class="flex items-end justify-between gap-2 px-1">
+        <div><h2 id="trips-title" class="text-sm font-bold text-slate-900">Chuyến hôm nay</h2><p class="mt-0.5 text-xs text-slate-500">Ngày {{ selected_date|date:"d/m/Y" }} · {{ trip_count }} chuyến</p></div>
+      </header>
+      {% for trip in trips %}
+        <article class="overflow-hidden rounded-xl border bg-white shadow-sm {% if selected_trip.pk == trip.pk %}border-blue-400 ring-2 ring-blue-100{% else %}border-slate-200{% endif %}" aria-label="Chuyến {{ trip.trip_code }}">
+          <a href="{% url 'dispatch:list' %}?date={{ selected_date_value }}&amp;trip={{ trip.pk }}"
+             hx-get="{% url 'dispatch:list' %}?date={{ selected_date_value }}&amp;trip={{ trip.pk }}"
+             hx-target="#dispatch-board" hx-select="#dispatch-board" hx-swap="outerHTML" hx-push-url="true"
+             class="block p-4 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">{{ trip.trip_code }}</span>
+              <span class="rounded-md px-2 py-1 text-[11px] font-semibold {{ trip.status_class }}">{{ trip.get_status_display }}</span>
+            </div>
+            <p class="mt-2 text-xs font-medium text-slate-700">{{ trip.route.origin_location.name }} <span class="text-slate-400">→</span> {{ trip.route.destination_location.name }} <span class="whitespace-nowrap text-slate-500">· {{ trip.distance_display }} km</span></p>
+            <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+              <span>{{ trip.vehicle.plate_number }} · {{ trip.vehicle.vehicle_type.name }} · {{ trip.payload_display }} kg</span>
+              <span>{{ trip.driver.full_name }}</span>
+              {% if trip.is_empty_return %}<span class="rounded-md bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-800">Về rỗng</span>{% endif %}
+            </div>
+            <div class="mt-3">
+              <div class="mb-1 flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold text-slate-700">{{ trip.loaded_display }} / {{ trip.payload_display }} kg</span>
+                <span class="text-slate-500">{{ trip.load_percent }}%</span>
+              </div>
+              <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Tải trọng chuyến {{ trip.trip_code }}" aria-valuemin="0" aria-valuemax="{{ trip.vehicle.vehicle_type.payload_kg }}" aria-valuenow="{{ trip.loaded_weight_kg }}">
+                <div class="h-full rounded-full {% if trip.load_percent >= 90 %}bg-amber-500{% else %}bg-blue-600{% endif %}" style="width: {{ trip.load_percent }}%"></div>
+              </div>
+            </div>
+          </a>
+
+          <div class="border-t border-slate-100 px-4 py-3">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Đơn đã gán ({{ trip.assigned_count }})</p>
+            {% if trip.direct_orders or trip.allocations %}
+              <ul class="mt-2 space-y-2">
+                {% for order in trip.direct_orders %}
+                  <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                    <div class="min-w-0"><p class="truncate text-xs font-semibold text-slate-700" title="{{ order.order_code }}">{{ order.order_code }}</p><p class="truncate text-[10px] text-slate-500" title="{{ order.customer.name }}">{{ order.customer.name }} · {{ order.weight_display }} kg</p></div>
+                    {% if order.status == "assigned" %}
+                      <form method="post" action="{% url 'dispatch:unassign' %}" class="shrink-0">
+                        {% csrf_token %}<input type="hidden" name="order" value="{{ order.pk }}"><input type="hidden" name="trip" value="{{ trip.pk }}"><input type="hidden" name="date" value="{{ selected_date_value }}">
+                        <button type="submit" hx-post="{% url 'dispatch:unassign' %}" hx-target="#dispatch-board" hx-select="#dispatch-board" hx-swap="outerHTML" hx-push-url="{% url 'dispatch:list' %}?date={{ selected_date_value }}&amp;trip={{ trip.pk }}" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-100">Bỏ gán</button>
+                      </form>
+                    {% else %}
+                      <button type="button" disabled title="Đơn đã vận chuyển, không thể bỏ gán" class="shrink-0 cursor-not-allowed rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-400">Bỏ gán</button>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+                {% for allocation in trip.allocations %}
+                  <li class="rounded-lg bg-slate-50 px-3 py-2">
+                    <p class="truncate text-xs font-semibold text-slate-700" title="{{ allocation.order.order_code }}">{{ allocation.order.order_code }} <span class="font-normal text-slate-500">· phân bổ tách</span></p>
+                    <p class="truncate text-[10px] text-slate-500" title="{{ allocation.order.customer.name }}">{{ allocation.order.customer.name }} · {{ allocation.weight_display }} kg</p>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="mt-2 text-xs text-slate-400">Chưa có đơn được gán</p>
+            {% endif %}
+            <p class="mt-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">Lãi/lỗ: sẽ có ở bước sau</p>
+            {% if trip.feedback %}
+              <p class="mt-2 rounded-lg border px-3 py-2 text-xs {% if trip.feedback == 'Đã gán đơn vào chuyến' or trip.feedback == 'Đã bỏ gán đơn' %}border-emerald-200 bg-emerald-50 text-emerald-800{% else %}border-rose-200 bg-rose-50 text-rose-800{% endif %}" role="status">{{ trip.feedback }}</p>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+          <p class="text-sm font-semibold text-slate-700">Không có chuyến trong ngày đã chọn</p>
+          <p class="mt-1 text-xs text-slate-500">Chọn ngày khác để xem kế hoạch chuyến.</p>
+        </div>
+      {% endfor %}
+    </section>
+
+    <aside class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby="selected-trip-title">
+      <h2 id="selected-trip-title" class="text-sm font-bold text-slate-900">Thông tin chuyến</h2>
+      {% if selected_trip %}
+        <p class="mt-1 text-xs font-semibold text-blue-700">{{ selected_trip.trip_code }}</p>
+        <div class="mt-4 space-y-4">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tải trọng</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">Đã xếp {{ selected_trip.loaded_display }} kg</p>
+            <p class="mt-0.5 text-xs text-slate-500">Còn trống {{ selected_trip.remaining_display }} kg / {{ selected_trip.payload_display }} kg</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Phương tiện</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">{{ selected_trip.vehicle.plate_number }}</p>
+            <p class="text-xs text-slate-500">{{ selected_trip.vehicle.vehicle_type.name }} · {{ selected_trip.vehicle.vehicle_type.payload_display }} kg</p>
+            <span class="mt-1 inline-flex rounded-md px-2 py-1 text-[10px] font-semibold {% if selected_trip.vehicle.status == 'active' %}bg-emerald-50 text-emerald-800{% elif selected_trip.vehicle.status == 'maintenance' %}bg-amber-50 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}">{{ selected_trip.vehicle.get_status_display }}</span>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tài xế</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">{{ selected_trip.driver.full_name }}</p>
+            <p class="text-xs text-slate-500">{{ selected_trip.driver.code }}</p>
+            <span class="mt-1 inline-flex rounded-md px-2 py-1 text-[10px] font-semibold {% if selected_trip.driver.status == 'active' %}bg-emerald-50 text-emerald-800{% elif selected_trip.driver.status == 'on_leave' %}bg-amber-50 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}">{{ selected_trip.driver.get_status_display }}</span>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tuyến</p>
+            <p class="mt-1 text-xs font-medium leading-5 text-slate-700">{{ selected_trip.route.origin_location.name }} → {{ selected_trip.route.destination_location.name }}</p>
+          </div>
+          <p class="rounded-lg bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-800">Điều kiện xe, tài xế, bằng lái và lịch chuyến thuộc bước tạo/sửa chuyến; bước gán đơn không kiểm tra các điều kiện này.</p>
+        </div>
+      {% else %}
+        <p class="mt-3 rounded-lg bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-500">Chọn một chuyến trong danh sách để xem tải trọng còn lại và thông tin xe, tài xế.</p>
+      {% endif %}
+    </aside>
+  </div>
+</main>

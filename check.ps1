@@ -18,7 +18,8 @@ function Invoke-CheckedCommand {
     & $Executable @Arguments
     $nativeExitCode = $LASTEXITCODE
     if ($nativeExitCode -ne 0) {
-        throw "Command failed with exit code ${nativeExitCode}: $Executable $($Arguments -join ' ')"
+        Write-Host "CHECK FAILED: command exited with code ${nativeExitCode}: $Executable $($Arguments -join ' ')" -ForegroundColor Red
+        exit $nativeExitCode
     }
 }
 
