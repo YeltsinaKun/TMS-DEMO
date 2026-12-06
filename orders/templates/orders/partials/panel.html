@@ -64,7 +64,9 @@
   </form>
 
   <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-label="Danh sách đơn hàng">
-    <div class="overflow-x-auto">
+    <p class="px-4 py-2 text-xs text-slate-500 lg:hidden">Bảng có thể cuộn ngang để xem các cột còn lại.</p>
+    <div class="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" tabindex="0" role="region" aria-label="Bảng đơn hàng có thể cuộn ngang">
+      <!-- Minimum width keeps all nine columns legible; this wrapper owns horizontal scrolling. -->
       <table class="w-full min-w-[1280px] border-collapse text-left text-sm">
         <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
           <tr>
