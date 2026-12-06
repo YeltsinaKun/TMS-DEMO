@@ -43,6 +43,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "core.apps.CoreConfig",
+    "partners.apps.PartnersConfig",
+    "fleet.apps.FleetConfig",
+    "orders.apps.OrdersConfig",
+    "dispatch.apps.DispatchConfig",
 ]
 
 MIDDLEWARE = [
