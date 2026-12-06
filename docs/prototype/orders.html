@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Orders · TMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page-primary: #2563EB;
+      --page-primary-hover: #1D4ED8;
+      --page-primary-soft: #EAF1FF;
+      --page-bg: #F4F6FA;
+      --page-surface: #FFFFFF;
+      --page-border: #E3E8F0;
+      --page-border-strong: #CBD5E1;
+      --page-text: #172033;
+      --page-text2: #64748B;
+      --page-muted: #94A3B8;
+      --page-success: #14804A;
+      --page-success-soft: #E7F6ED;
+      --page-info: #087B9D;
+      --page-info-soft: #E4F5FA;
+      --page-violet: #6941C6;
+      --page-violet-soft: #F0EBFA;
+      --page-warning: #9A6500;
+      --page-warning-soft: #FFF4D8;
+      --page-danger: #B4232D;
+      --page-danger-soft: #FDEBED;
+      --page-radius: 12px;
+      --page-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --sidebar-width: 232px;
+      --drawer-width: 454px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 1024px; min-height: 100%; margin: 0; }
+    body { background: var(--page-bg); color: var(--page-text); font: 13px/1.5 var(--page-font); }
+    button, input, select { color: inherit; font: inherit; }
+    button, select, summary { cursor: pointer; }
+    :focus-visible { outline: 3px solid #93B4FF; outline-offset: 2px; }
+    .mono { font-variant-numeric: tabular-nums; }
+    .icon { width: 18px; height: 18px; flex: 0 0 auto; }
+
+    .app { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100vh; }
+
+    /* sidebar */
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 22px 14px 16px;
+      display: flex; flex-direction: column; background: var(--page-surface);
+      border-right: 1px solid var(--page-border);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 27px; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px;
+      background: var(--page-primary); color: white; font-size: 16px; font-weight: 800;
+      box-shadow: 0 4px 10px #2563eb30;
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-sub { display: block; margin-top: -3px; color: var(--page-text2); font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+    .nav-label { padding: 0 11px; margin: 4px 0 8px; color: var(--page-muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .nav { display: grid; gap: 4px; }
+    .nav-item {
+      min-height: 40px; padding: 0 11px; display: flex; align-items: center; gap: 11px;
+      color: #536176; text-decoration: none; border-radius: 8px; font-weight: 550;
+    }
+    .nav-item:hover { background: #F6F8FC; }
+    .nav-item.active { background: var(--page-primary-soft); color: var(--page-primary); font-weight: 700; }
+    .nav-item.upcoming { color: #A1AAB8; }
+    .nav-item .soon { margin-left: auto; color: #A4ADBA; font-size: 10px; font-weight: 500; }
+    .sidebar-bottom { margin-top: auto; }
+    .help-card { padding: 13px; border: 1px solid var(--page-border); border-radius: 10px; background: #FAFBFD; }
+    .help-card strong { display: block; margin-bottom: 2px; font-size: 12px; }
+    .help-card span { color: var(--page-text2); font-size: 11px; }
+    .side-user { display: flex; align-items: center; gap: 9px; padding: 15px 7px 0; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #E9EEFA; color: #394D7D; font-size: 11px; font-weight: 700; }
+    .side-user strong { display: block; font-size: 11px; }
+    .side-user small { color: var(--page-text2); font-size: 10px; }
+
+    .main { min-width: 0; }
+    .topbar {
+      height: 68px; padding: 0 30px; display: flex; align-items: center; gap: 18px;
+      background: #FFFFFF; border-bottom: 1px solid var(--page-border);
+    }
+    .crumb { color: var(--page-text2); font-size: 12px; }
+    .crumb b { color: var(--page-text); font-weight: 600; }
+    .global-search {
+      position: relative; width: min(390px, 40vw); margin-left: auto;
+    }
+    .global-search .icon { position: absolute; top: 10px; left: 12px; color: #8B96A8; width: 16px; height: 16px; }
+    .global-search input {
+      width: 100%; height: 37px; padding: 0 12px 0 37px; border: 1px solid var(--page-border);
+      border-radius: 8px; background: #FAFBFD; outline: none;
+    }
+    .global-search input::placeholder { color: #9AA5B5; }
+    .global-search input:focus { border-color: #9BB8FA; box-shadow: 0 0 0 3px #2563eb13; }
+    .top-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #E7ECF7; color: #30466F; font-size: 11px; font-weight: 700; }
+    .top-user { display: flex; align-items: center; gap: 9px; }
+    .top-user .user-name { font-size: 11px; font-weight: 650; }
+    .top-user .user-role { display: block; color: var(--page-text2); font-size: 10px; font-weight: 400; }
+
+    .content { max-width: 1740px; padding: 25px 30px 36px; margin: 0 auto; }
+    .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 19px; }
+    .title-wrap h1 { margin: 0; font-size: 23px; font-weight: 750; letter-spacing: -.04em; }
+    .title-wrap p { margin: 3px 0 0; color: var(--page-text2); font-size: 12px; }
+    .spacer { flex: 1; }
+    .btn {
+      position: relative; min-height: 37px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; border: 1px solid var(--page-border-strong); border-radius: 8px; background: #fff;
+      color: #344054; font-weight: 600; white-space: nowrap;
+    }
+    .btn.primary { background: var(--page-primary); border-color: var(--page-primary); color: white; }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .btn[data-tip]:hover::after, .btn[data-tip]:focus-visible::after {
+      content: attr(data-tip); position: absolute; z-index: 8; left: 50%; bottom: calc(100% + 8px);
+      transform: translateX(-50%); padding: 5px 8px; border-radius: 6px; background: #172033;
+      color: white; font-size: 10px; font-weight: 500; white-space: nowrap;
+    }
+
+    /* filters */
+    .views { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 13px; }
+    .chip {
+      min-height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 9px;
+      border: 1px solid var(--page-border); border-radius: 8px; background: white;
+      color: #475467; font-size: 12px; font-weight: 550;
+    }
+    .chip-count { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: #F0F2F6; color: #667085; font-size: 10px; text-align: center; }
+    .chip.active { border-color: var(--page-primary); background: var(--page-primary); color: white; box-shadow: 0 2px 5px #2563eb25; }
+    .chip.active .chip-count { background: #FFFFFF28; color: white; }
+    .filterbar {
+      min-height: 57px; padding: 9px 11px; display: flex; align-items: center; gap: 9px;
+      margin-bottom: 12px; background: white; border: 1px solid var(--page-border); border-radius: 10px;
+    }
+    .list-search { position: relative; flex: 1 1 290px; max-width: 360px; }
+    .list-search .icon { position: absolute; left: 10px; top: 9px; width: 16px; height: 16px; color: #98A2B3; }
+    .control, .list-search input {
+      height: 35px; padding: 0 10px; border: 1px solid var(--page-border-strong); border-radius: 7px;
+      background: white; font-size: 11px;
+    }
+    .list-search input { width: 100%; padding-left: 33px; }
+    .list-search input::placeholder { color: #98A2B3; }
+    .density { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--page-border); border-radius: 8px; background: #F8FAFC; }
+    .density button { height: 27px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #667085; font-size: 11px; }
+    .density button.selected { background: white; color: var(--page-primary); font-weight: 650; box-shadow: 0 1px 3px #10182818; }
+    .rows-label { margin-left: auto; color: var(--page-text2); font-size: 11px; white-space: nowrap; }
+    .control.rows { min-width: 94px; }
+
+    /* table */
+    .table-card { overflow: hidden; background: white; border: 1px solid var(--page-border); border-radius: 11px; box-shadow: 0 1px 2px #10182808; }
+    .table-scroll { overflow: auto; }
+    table { width: 100%; min-width: 1280px; border-collapse: separate; border-spacing: 0; }
+    thead th {
+      height: 42px; padding: 0 12px; border-bottom: 1px solid var(--page-border);
+      background: #F8FAFC; color: #697586; text-align: left; white-space: nowrap;
+      font-size: 10px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase;
+    }
+    tbody td { height: 57px; padding: 7px 12px; border-bottom: 1px solid #EDF0F4; vertical-align: middle; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #FAFBFF; }
+    tbody tr.selected-row { background: #F5F8FF; box-shadow: inset 3px 0 0 var(--page-primary); }
+    tbody tr.cancelled-row { opacity: .48; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .order-code { display: inline-flex; align-items: center; gap: 6px; color: var(--page-primary); font-weight: 700; }
+    .order-link { color: inherit; text-decoration: none; }
+    .split-mark {
+      width: 17px; height: 17px; display: inline-grid; place-items: center; border-radius: 50%;
+      background: var(--page-warning-soft); color: var(--page-warning); font-size: 11px; line-height: 1;
+    }
+    .split-mark { position: relative; }
+    .split-mark:hover::after { content: attr(title); position: absolute; z-index: 5; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 5px; background: #172033; color: white; font-size: 10px; font-weight: 500; white-space: nowrap; }
+    .customer { max-width: 205px; overflow: hidden; text-overflow: ellipsis; color: #344054; font-weight: 550; }
+    .location { max-width: 158px; overflow: hidden; text-overflow: ellipsis; color: #475467; }
+    .quantity { color: #344054; font-variant-numeric: tabular-nums; }
+    .amount { color: #243047; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .date { color: #475467; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .date-note { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; }
+    .late { color: var(--page-danger); }
+    .soon { color: var(--page-warning); }
+    .late-delivery { color: #C2414A; }
+    .badge { min-height: 23px; padding: 2px 8px; display: inline-flex; align-items: center; border-radius: 6px; font-size: 10px; font-weight: 700; }
+    .b-draft { background: #EEF1F5; color: #475467; }
+    .b-confirmed { background: var(--page-info-soft); color: var(--page-info); }
+    .b-assigned { background: var(--page-violet-soft); color: var(--page-violet); }
+    .b-transit { background: var(--page-primary-soft); color: var(--page-primary-hover); }
+    .b-delivered { background: var(--page-success-soft); color: var(--page-success); }
+    .b-cancelled { background: #E9EDF2; color: #667085; }
+    .table-note { min-height: 39px; padding: 0 14px; display: flex; align-items: center; gap: 7px; color: #798597; border-top: 1px solid #EDF0F4; font-size: 10px; }
+    .table-note .dot { width: 6px; height: 6px; border-radius: 50%; background: #9CB8FA; }
+
+    /* pagination */
+    .pagination {
+      min-height: 56px; padding: 10px 14px; display: flex; align-items: center; gap: 12px;
+      border-top: 1px solid var(--page-border); color: #667085; font-size: 11px;
+    }
+    .pagination .count { color: #475467; font-weight: 600; }
+    .pagination .rows-label { margin-left: 0; }
+    .pager { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+    .pager button { width: 29px; height: 29px; border: 1px solid var(--page-border-strong); border-radius: 7px; background: white; color: #475467; }
+    .pager button:disabled { color: #B5BECA; cursor: not-allowed; }
+    .pager .page-no { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid var(--page-primary); border-radius: 7px; background: var(--page-primary); color: white; font-weight: 700; }
+    .page-total { margin: 0 5px; white-space: nowrap; }
+
+    /* empty state preview */
+    .empty-preview { margin-top: 12px; border: 1px dashed #D5DDE8; border-radius: 10px; background: #FBFCFE; color: var(--page-text2); }
+    .empty-preview summary { padding: 9px 13px; color: #788496; font-size: 10px; font-weight: 650; }
+    .empty-state { min-height: 165px; display: grid; place-content: center; justify-items: center; padding: 18px; border-top: 1px dashed #E1E6EE; text-align: center; }
+    .empty-icon { width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 7px; border: 1px solid #E7ECF3; border-radius: 12px; background: white; color: #93A1B5; }
+    .empty-state strong { color: #344054; font-size: 12px; }
+    .empty-state p { margin: 4px 0 11px; font-size: 10px; }
+    .empty-state .btn { min-height: 30px; font-size: 10px; }
+
+    /* drawer */
+    .drawer-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    .drawer-layer[open] { pointer-events: auto; }
+    .drawer-layer > summary { display: none; }
+    .drawer-layer:not([open]) > .drawer-summary { display: none !important; }
+    .drawer-scrim { position: fixed; inset: 0; background: #11182752; opacity: 0; transition: opacity .18s ease; }
+    .drawer-layer[open] .drawer-scrim { opacity: 1; }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: min(var(--drawer-width), 46vw); min-width: 400px; height: 100vh;
+      display: flex; flex-direction: column; background: white; box-shadow: -12px 0 32px #10182824;
+      transform: translateX(100%); transition: transform .2s ease; overflow: hidden;
+    }
+    .drawer-layer[open] .drawer { transform: translateX(0); }
+    .drawer-summary {
+      position: fixed !important; z-index: 23; top: 17px; right: 16px; width: min(calc(var(--drawer-width) - 32px), calc(46vw - 32px));
+      min-width: 368px; height: 42px; padding: 0 0 0 4px; display: flex !important; align-items: center;
+      color: transparent; font-size: 0; list-style: none; outline: none;
+    }
+    .drawer-summary::-webkit-details-marker { display: none; }
+    .drawer-summary::after { content: "×"; width: 32px; height: 32px; margin-left: auto; display: grid; place-items: center; border-radius: 7px; background: #F3F5F8; color: #667085; font-size: 20px; line-height: 1; }
+    .drawer-head { min-height: 76px; padding: 17px 20px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--page-border); }
+    .drawer-head h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .drawer-head p { margin: 3px 0 0; color: var(--page-text2); font-size: 11px; }
+    .drawer-code { color: var(--page-primary); font-weight: 700; }
+    .drawer-scroll { flex: 1; overflow: auto; padding: 17px 20px 22px; }
+    .drawer-section { margin-bottom: 18px; }
+    .section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 11px; font-size: 12px; font-weight: 700; }
+    .section-title .icon { width: 15px; height: 15px; color: #8090A5; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+    .detail-item.wide { grid-column: 1 / -1; }
+    .detail-label { display: block; margin-bottom: 3px; color: #8490A1; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .detail-value { color: #344054; font-size: 11px; font-weight: 600; }
+    .route-line { display: flex; align-items: flex-start; gap: 10px; }
+    .route-pins { width: 13px; display: flex; flex-direction: column; align-items: center; padding-top: 3px; }
+    .pin { width: 8px; height: 8px; border: 2px solid var(--page-primary); border-radius: 50%; background: white; }
+    .pin.end { border-color: #7B8AA0; }
+    .route-stem { height: 24px; border-left: 1px dashed #C7D0DC; }
+    .route-names { display: grid; gap: 4px; color: #344054; font-size: 11px; font-weight: 600; }
+    .route-names small { display: block; margin-top: 1px; color: #98A2B3; font-size: 9px; font-weight: 400; }
+    .summary-card { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 1px solid var(--page-border); border-radius: 9px; background: #FBFCFE; }
+    .summary-card .detail-value { font-size: 12px; }
+    .summary-card .revenue { color: #253B60; font-size: 14px; }
+    .placeholder { padding: 13px; display: flex; align-items: flex-start; gap: 10px; border: 1px dashed #D7DEE8; border-radius: 9px; background: #FAFBFD; }
+    .placeholder-icon { width: 29px; height: 29px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 8px; background: #EFF3F8; color: #8492A6; }
+    .placeholder strong { display: block; color: #5B6779; font-size: 10px; }
+    .placeholder p { margin: 2px 0 0; color: #8A95A5; font-size: 10px; }
+    .timeline { display: grid; gap: 0; }
+    .timeline-item { min-height: 43px; display: grid; grid-template-columns: 17px 1fr auto; gap: 9px; position: relative; }
+    .timeline-item:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 15px; bottom: -1px; border-left: 1px solid #DCE3EC; }
+    .time-dot { z-index: 1; width: 15px; height: 15px; margin-top: 2px; display: grid; place-items: center; border: 1px solid #CAD3DF; border-radius: 50%; background: white; color: white; font-size: 8px; }
+    .time-dot.done { border-color: var(--page-success); background: var(--page-success); }
+    .time-label { color: #475467; font-size: 10px; font-weight: 600; }
+    .time-date { color: #98A2B3; font-size: 9px; white-space: nowrap; }
+    .drawer-footer { min-height: 57px; padding: 10px 20px; display: flex; align-items: center; gap: 9px; border-top: 1px solid var(--page-border); background: #FCFCFD; }
+    .drawer-footer .btn { min-height: 33px; font-size: 10px; }
+    .static-note { margin-left: auto; color: #98A2B3; font-size: 9px; }
+
+    @media (max-width: 1280px) {
+      :root { --sidebar-width: 208px; --drawer-width: 420px; }
+      .topbar { padding: 0 22px; }
+      .content { padding: 22px; }
+      .drawer { min-width: 380px; }
+      .drawer-summary { min-width: 348px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- sidebar -->
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div><span class="brand-name">TMS</span><span class="brand-sub">TRANSPORT OPS</span></div>
+      </div>
+      <div class="nav-label">Không gian làm việc</div>
+      <nav class="nav">
+        <a class="nav-item" href="#dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-item active" href="#orders" aria-current="page">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4.5h14v15H5z"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M8 2.5v4M16 2.5v4"/></svg>
+          Orders <span class="soon">147</span>
+        </a>
+        <a class="nav-item" href="#dispatch">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/><path d="M5 10h6M5 13h4"/></svg>
+          Dispatch <span class="soon">Sắp có</span>
+        </a>
+        <a class="nav-item upcoming" href="#customers">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg>
+          Khách hàng <span class="soon">Sắp có</span>
+        </a>
+        <a class="nav-item upcoming" href="#fleet">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h12v11H3zM15 10h3.5l2.5 3v4h-6z"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg>
+          Đội xe <span class="soon">Sắp có</span>
+        </a>
+        <a class="nav-item upcoming" href="#reports">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><circle cx="7" cy="15" r=".8" fill="currentColor"/><circle cx="11" cy="11" r=".8" fill="currentColor"/><circle cx="14" cy="13" r=".8" fill="currentColor"/><circle cx="20" cy="6" r=".8" fill="currentColor"/></svg>
+          Báo cáo <span class="soon">Sắp có</span>
+        </a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><strong>Cần hỗ trợ?</strong><span>Liên hệ quản trị viên hệ thống</span></div>
+        <div class="side-user"><div class="avatar">NL</div><div><strong>Nguyễn Linh</strong><small>Điều phối viên</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main" id="orders">
+      <header class="topbar">
+        <div class="crumb">Vận hành <span aria-hidden="true">/</span> <b>Orders</b></div>
+        <label class="global-search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
+          <input type="search" aria-label="Tìm kiếm toàn hệ thống" placeholder="Tìm kiếm toàn hệ thống...">
+        </label>
+        <div class="top-user"><div class="top-avatar">NL</div><span class="user-name">Nguyễn Linh<span class="user-role">Điều phối viên</span></span></div>
+      </header>
+
+      <section class="content">
+        <div class="page-head">
+          <div class="title-wrap"><h1>Orders</h1><p>Quản lý và theo dõi vận đơn</p></div>
+          <span class="spacer"></span>
+          <button class="btn" disabled title="Có ở bước sau" data-tip="Có ở bước sau">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+            Xuất Excel
+          </button>
+          <button class="btn primary" disabled title="Có ở bước sau" data-tip="Có ở bước sau">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Tạo đơn hàng
+          </button>
+        </div>
+
+        <!-- filters -->
+        <div class="views" aria-label="Bộ lọc đã lưu">
+          <button class="chip active" aria-pressed="true">Tất cả <span class="chip-count">147</span></button>
+          <button class="chip">Chưa gán chuyến <span class="chip-count">23</span></button>
+          <button class="chip">Đang vận chuyển <span class="chip-count">41</span></button>
+          <button class="chip">Giao trễ <span class="chip-count">6</span></button>
+        </div>
+
+        <div class="filterbar">
+          <label class="list-search">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="text" aria-label="Lọc mã đơn, khách hàng hoặc địa điểm" placeholder="Lọc mã đơn, khách hàng, địa điểm...">
+          </label>
+          <select class="control" aria-label="Lọc trạng thái">
+            <option selected>Mọi trạng thái</option><option>Nháp</option><option>Đã xác nhận</option>
+            <option>Đã gán</option><option>Đang vận chuyển</option><option>Đã giao</option><option>Đã hủy</option>
+          </select>
+          <div class="density" aria-label="Mật độ bảng"><button class="selected">Thoáng</button><button>Gọn</button></div>
+          <label class="rows-label" for="rows-top">Số dòng</label>
+          <select class="control rows" id="rows-top" aria-label="Số dòng mỗi trang"><option selected>10 / trang</option><option>20 / trang</option></select>
+        </div>
+
+        <!-- table -->
+        <section class="table-card" aria-label="Danh sách đơn hàng">
+          <div class="table-scroll">
+            <table>
+              <thead><tr>
+                <th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Điểm lấy</th>
+                <th scope="col">Điểm giao</th><th scope="col" class="num">Khối lượng (kg)</th>
+                <th scope="col" class="num">Thể tích (m³)</th><th scope="col" class="num">Doanh thu (đ)</th>
+                <th scope="col">Trạng thái</th><th scope="col">Ngày yêu cầu giao</th>
+              </tr></thead>
+              <tbody>
+                <tr class="selected-row">
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00148</a></span></td>
+                  <td><div class="customer" title="Công ty TNHH Minh Phát">Công ty TNHH Minh Phát</div></td>
+                  <td><div class="location" title="Kho KCN Tân Bình">Kho KCN Tân Bình</div></td>
+                  <td><div class="location" title="Cảng Cát Lái">Cảng Cát Lái</div></td>
+                  <td class="num quantity">1.200</td><td class="num quantity">6,50</td><td class="num amount">8.400.000 đ</td>
+                  <td><span class="badge b-draft">Nháp</span></td><td class="date mono">08/12/2026 14:00</td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00147</a></span></td>
+                  <td><div class="customer">Công ty Cổ phần Thực phẩm An Khang</div></td>
+                  <td><div class="location">Kho Sóng Thần</div></td><td><div class="location">Cảng Cát Lái</div></td>
+                  <td class="num quantity">4.200</td><td class="num quantity">22,00</td><td class="num amount">9.800.000 đ</td>
+                  <td><span class="badge b-confirmed">Đã xác nhận</span></td>
+                  <td class="date mono">07/12/2026 18:00<span class="date-note soon">Sắp trễ</span></td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00146</a><span class="split-mark" title="Đơn tách nhiều chuyến" aria-label="Đơn tách nhiều chuyến">↗</span></span></td>
+                  <td><div class="customer">Công ty Điện máy Hoàng Long</div></td>
+                  <td><div class="location">Kho KCN Tân Bình</div></td><td><div class="location">Cảng Tân Vũ</div></td>
+                  <td class="num quantity">7.600</td><td class="num quantity">42,30</td><td class="num amount">18.500.000 đ</td>
+                  <td><span class="badge b-assigned">Đã gán</span></td><td class="date mono">10/12/2026 09:00</td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00145</a></span></td>
+                  <td><div class="customer" title="Công ty Cổ phần Dệt may Sao Việt và Phát triển Bền vững Khu vực phía Nam">CTCP Dệt may Sao Việt &amp; Phát triển Bền vững...</div></td>
+                  <td><div class="location">Kho KCN Hòa Khánh</div></td><td><div class="location">Cảng Tiên Sa</div></td>
+                  <td class="num quantity">2.100</td><td class="num quantity">11,80</td><td class="num amount">4.950.000 đ</td>
+                  <td><span class="badge b-transit">Đang vận chuyển</span></td>
+                  <td class="date mono">06/12/2026 05:00<span class="date-note late">Trễ</span></td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00144</a></span></td>
+                  <td><div class="customer">Công ty Nội thất Bình An</div></td>
+                  <td><div class="location">Trung tâm phân phối Thủ Đức</div></td><td><div class="location">Kho KCN Amata</div></td>
+                  <td class="num quantity">1.800</td><td class="num quantity">9,40</td><td class="num amount">4.200.000 đ</td>
+                  <td><span class="badge b-delivered">Đã giao</span></td>
+                  <td class="date mono">05/12/2026 11:30<span class="date-note late-delivery">Giao trễ</span></td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00143</a></span></td>
+                  <td><div class="customer">Dược Hậu Giang — Chi nhánh Miền Nam</div></td>
+                  <td><div class="location">Kho lạnh Vĩnh Lộc</div></td><td><div class="location">ICD Long Biên</div></td>
+                  <td class="num quantity">3.000</td><td class="num quantity">16,70</td><td class="num amount">6.200.000 đ</td>
+                  <td><span class="badge b-assigned">Đã gán</span></td>
+                  <td class="date mono">07/12/2026 20:00<span class="date-note soon">Sắp trễ</span></td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00142</a><span class="split-mark" title="Đơn tách nhiều chuyến" aria-label="Đơn tách nhiều chuyến">↗</span></span></td>
+                  <td><div class="customer">Công ty TNHH Bao bì Phương Nam</div></td>
+                  <td><div class="location">Kho KCN Amata</div></td><td><div class="location">Cảng Cát Lái</div></td>
+                  <td class="num quantity">5.400</td><td class="num quantity">28,10</td><td class="num amount">11.300.000 đ</td>
+                  <td><span class="badge b-transit">Đang vận chuyển</span></td><td class="date mono">09/12/2026 15:00</td>
+                </tr>
+                <tr class="cancelled-row">
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00141</a></span></td>
+                  <td><div class="customer">Công ty Linh kiện Á Châu</div></td>
+                  <td><div class="location">ICD Long Biên</div></td><td><div class="location">Cảng Tân Vũ</div></td>
+                  <td class="num quantity">1.200</td><td class="num quantity">7,00</td><td class="num amount">3.100.000 đ</td>
+                  <td><span class="badge b-cancelled">Đã hủy</span></td><td class="date mono">07/12/2026 10:00</td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00140</a></span></td>
+                  <td><div class="customer">Công ty Nông sản Tân Long</div></td>
+                  <td><div class="location">Kho KCN Trà Nóc</div></td><td><div class="location">Cảng Cái Cui</div></td>
+                  <td class="num quantity">8.250</td><td class="num quantity">31,20</td><td class="num amount">12.750.000 đ</td>
+                  <td><span class="badge b-confirmed">Đã xác nhận</span></td><td class="date mono">11/12/2026 16:00</td>
+                </tr>
+                <tr>
+                  <td><span class="order-code"><a class="order-link" href="#detail">DH-2612-00139</a></span></td>
+                  <td><div class="customer">Công ty Cổ phần Gốm sứ Đại Việt</div></td>
+                  <td><div class="location">Kho KCN Nam Tân Uyên</div></td><td><div class="location">Kho KCN Tân Bình</div></td>
+                  <td class="num quantity">950</td><td class="num quantity">5,25</td><td class="num amount">2.250.000 đ</td>
+                  <td><span class="badge b-delivered">Đã giao</span></td><td class="date mono">04/12/2026 09:15</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-note"><span class="dot"></span>Dữ liệu minh họa · Danh sách thực tế được phân trang ở máy chủ</div>
+          <!-- pagination -->
+          <div class="pagination">
+            <span class="count">1–10 / 147 đơn</span>
+            <label class="rows-label" for="rows-bottom">Hiển thị</label>
+            <select class="control rows" id="rows-bottom" aria-label="Số dòng mỗi trang ở cuối bảng"><option selected>10 / trang</option><option>20 / trang</option></select>
+            <div class="pager" aria-label="Phân trang">
+              <button disabled aria-label="Trang trước">‹</button><span class="page-no">1</span>
+              <span class="page-total">Trang 1 / 15</span><button aria-label="Trang sau">›</button>
+            </div>
+          </div>
+        </section>
+
+        <details class="empty-preview">
+          <summary>Trạng thái rỗng · minh họa khi bộ lọc không có kết quả</summary>
+          <div class="empty-state">
+            <div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5M8 10h6M8 13h4"/></svg></div>
+            <strong>Không tìm thấy đơn hàng</strong>
+            <p>Thử thay đổi từ khóa hoặc xóa bộ lọc đang áp dụng.</p>
+            <button class="btn">Xóa bộ lọc</button>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- drawer -->
+  <details class="drawer-layer" open id="detail">
+    <summary class="drawer-summary" aria-label="Đóng ngăn chi tiết" title="Đóng ngăn chi tiết">Đóng ngăn chi tiết</summary>
+    <div class="drawer-scrim" aria-hidden="true"></div>
+    <aside class="drawer" aria-label="Chi tiết đơn hàng DH-2612-00148">
+      <div class="drawer-head">
+        <div><h2>Chi tiết đơn hàng</h2><p><span class="drawer-code">DH-2612-00148</span> · tạo bởi Nguyễn Linh</p></div>
+      </div>
+      <div class="drawer-scroll">
+        <section class="drawer-section">
+          <h3 class="section-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Thông tin đơn</h3>
+          <div class="detail-grid">
+            <div class="detail-item wide"><span class="detail-label">Khách hàng</span><span class="detail-value">Công ty TNHH Minh Phát</span></div>
+            <div class="detail-item wide"><span class="detail-label">Tuyến vận chuyển</span>
+              <div class="route-line"><div class="route-pins"><span class="pin"></span><span class="route-stem"></span><span class="pin end"></span></div>
+                <div class="route-names">Kho KCN Tân Bình<small>Điểm lấy hàng</small>Cảng Cát Lái<small>Điểm giao hàng</small></div>
+              </div>
+            </div>
+            <div class="detail-item"><span class="detail-label">Khối lượng</span><span class="detail-value">1.200 kg</span></div>
+            <div class="detail-item"><span class="detail-label">Thể tích</span><span class="detail-value">6,50 m³</span></div>
+            <div class="detail-item"><span class="detail-label">Ngày lấy dự kiến</span><span class="detail-value">08/12/2026 08:00</span></div>
+            <div class="detail-item"><span class="detail-label">Ngày giao yêu cầu</span><span class="detail-value">08/12/2026 14:00</span></div>
+          </div>
+          <div class="summary-card" style="margin-top:13px">
+            <div><span class="detail-label">Trạng thái</span><span class="badge b-draft">Nháp</span></div>
+            <div><span class="detail-label">Doanh thu</span><span class="detail-value revenue">8.400.000 đ</span></div>
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <h3 class="section-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Chuyến và lãi lỗ</h3>
+          <div class="placeholder"><span class="placeholder-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg></span><div><strong>Sẽ có ở bước lãi/lỗ</strong><p>Thông tin chuyến và lãi lỗ sẽ được bổ sung ở bước sau.</p></div></div>
+        </section>
+
+        <section class="drawer-section">
+          <h3 class="section-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 6h12l-3 4 3 4H6"/></svg>Lịch sử trạng thái</h3>
+          <div class="timeline">
+            <div class="timeline-item"><span class="time-dot done">✓</span><span class="time-label">Tạo đơn · Nháp</span><time class="time-date">06/12/2026 09:12</time></div>
+            <div class="timeline-item"><span class="time-dot"></span><span class="time-label">Chờ xác nhận</span><span class="time-date">Chưa thực hiện</span></div>
+            <div class="timeline-item"><span class="time-dot"></span><span class="time-label">Điều phối chuyến</span><span class="time-date">Chưa thực hiện</span></div>
+            <div class="timeline-item"><span class="time-dot"></span><span class="time-label">Đang vận chuyển</span><span class="time-date">Chưa thực hiện</span></div>
+            <div class="timeline-item"><span class="time-dot"></span><span class="time-label">Giao hàng</span><span class="time-date">Chưa thực hiện</span></div>
+          </div>
+        </section>
+      </div>
+      <div class="drawer-footer"><span class="static-note">Prototype tĩnh · đóng/mở bằng phần tử HTML</span></div>
+    </aside>
+  </details>
+</body>
+</html>
