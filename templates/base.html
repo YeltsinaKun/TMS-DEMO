@@ -7,31 +7,90 @@
     <meta name="theme-color" content="#0f172a">
     <title>{% block title %}TMS Demo{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <style>
+      /* Sidebar width is fixed at 240px by the navigation requirement. */
+      @media (min-width: 1024px) {
+        #app-sidebar { width: 240px; }
+        #app-main { padding-left: 240px; }
+      }
+      @media (max-width: 1023.98px) {
+        #app-sidebar { display: none; }
+        #app-main { padding-left: 0; }
+      }
+    </style>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     {% if user.is_authenticated %}
-      <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <a href="{% url 'dashboard' %}" class="flex items-center gap-3" aria-label="TMS Demo, trang chủ">
-            <span class="flex size-10 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">T</span>
-            <span>
-              <span class="block text-sm font-semibold tracking-wide text-slate-900">TMS Demo</span>
-              <span class="block text-xs text-slate-500">Transportation workspace</span>
-            </span>
-          </a>
-          <div class="flex items-center gap-4">
-            <span class="hidden text-sm text-slate-600 sm:inline">{{ user.get_username }}</span>
-            <form method="post" action="{% url 'logout' %}">
-              {% csrf_token %}
-              <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
-                Đăng xuất
-              </button>
-            </form>
-          </div>
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
+        <div class="mb-8 flex items-center gap-3 px-2">
+          <span class="flex size-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">T</span>
+          <span>
+            <span class="block text-sm font-bold tracking-wide text-slate-900">TMS Demo</span>
+            <span class="block text-[10px] text-slate-500">Transportation workspace</span>
+          </span>
         </div>
-      </header>
+
+        <p class="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Điều phối</p>
+        <nav class="flex flex-col gap-1">
+          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
+            <span>Dashboard</span><span class="text-[10px]">Sắp có</span>
+          </span>
+          <a href="{% url 'orders:list' %}"
+             class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition {% if request.resolver_match.namespace == 'orders' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}"
+             {% if request.resolver_match.namespace == 'orders' %}aria-current="page"{% endif %}>
+            Orders
+          </a>
+          <a href="{% url 'dispatch:list' %}"
+             class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition {% if request.resolver_match.namespace == 'dispatch' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}"
+             {% if request.resolver_match.namespace == 'dispatch' %}aria-current="page"{% endif %}>
+            Dispatch
+          </a>
+          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
+            <span>Shipments</span><span class="text-[10px]">Sắp có</span>
+          </span>
+        </nav>
+
+        <p class="mb-2 mt-7 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Danh mục &amp; báo cáo</p>
+        <nav class="flex flex-col gap-1" aria-label="Các mục sắp có">
+          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
+            <span>Vehicles</span><span class="text-[10px]">Sắp có</span>
+          </span>
+          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
+            <span>Drivers</span><span class="text-[10px]">Sắp có</span>
+          </span>
+          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
+            <span>Customers</span><span class="text-[10px]">Sắp có</span>
+          </span>
+          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
+            <span>Reports</span><span class="text-[10px]">Sắp có</span>
+          </span>
+        </nav>
+      </aside>
+
+      <div id="app-main" class="min-h-screen min-w-0 lg:pl-60">
+        <header class="border-b border-slate-200 bg-white">
+          <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+            <div class="flex items-center gap-3 lg:hidden" aria-label="TMS Demo">
+              <span class="flex size-10 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">T</span>
+              <span>
+                <span class="block text-sm font-semibold tracking-wide text-slate-900">TMS Demo</span>
+                <span class="block text-xs text-slate-500">Transportation workspace</span>
+              </span>
+            </div>
+            <div class="ml-auto flex items-center gap-4">
+              <span class="hidden text-sm text-slate-600 sm:inline">{{ user.get_username }}</span>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+                  Đăng xuất
+                </button>
+              </form>
+            </div>
+          </div>
+        </header>
     {% endif %}
     {% block content %}{% endblock %}
+    {% if user.is_authenticated %}</div>{% endif %}
     <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   </body>
 </html>
