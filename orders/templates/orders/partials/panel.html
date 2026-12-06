@@ -1,0 +1,166 @@
+{% load static tz %}
+<main id="orders-panel" class="mx-auto max-w-[1600px] px-5 py-7 sm:px-8" aria-labelledby="orders-title">
+  <div class="mb-5 flex flex-wrap items-end gap-3">
+    <div>
+      <p class="mb-1 text-xs font-medium text-slate-500">Vận hành <span class="px-1">/</span> Orders</p>
+      <h1 id="orders-title" class="text-2xl font-bold tracking-tight text-slate-900">Orders</h1>
+      <p class="mt-1 text-sm text-slate-500">Quản lý và theo dõi vận đơn</p>
+    </div>
+    <div class="ml-auto flex gap-2">
+      <button disabled title="Có ở bước sau" class="cursor-not-allowed rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-500 opacity-50">Xuất Excel</button>
+      <button disabled title="Có ở bước sau" class="cursor-not-allowed rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white opacity-50">Tạo đơn hàng</button>
+    </div>
+  </div>
+
+  <!-- Saved views and query filters -->
+  <nav class="mb-3 flex flex-wrap gap-2" aria-label="Bộ lọc đã lưu">
+    {% for tab in view_tabs %}
+      <a href="{{ tab.url }}"
+         hx-get="{{ tab.url }}" hx-target="#orders-panel" hx-select="#orders-panel"
+         hx-swap="outerHTML" hx-push-url="true"
+         aria-current="{% if tab.active %}page{% else %}false{% endif %}"
+         class="inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-semibold {% if tab.active %}border-blue-600 bg-blue-600 text-white shadow-sm{% else %}border-slate-200 bg-white text-slate-600 hover:bg-slate-50{% endif %}">
+        {{ tab.label }}
+        <span class="rounded-full px-1.5 py-0.5 text-xs {% if tab.active %}bg-white/20 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{{ tab.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <form id="orders-filter-form" method="get" action="{% url 'orders:list' %}" class="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
+    <input type="hidden" name="view" value="{{ view_name }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="page" value="1">
+    {% if selected_order %}<input type="hidden" name="selected" value="{{ selected_order.pk }}">{% endif %}
+    <label class="relative min-w-64 flex-1 sm:max-w-md">
+      <span class="sr-only">Tìm mã đơn, khách hàng hoặc địa điểm</span>
+      <svg class="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" name="q" value="{{ query }}" placeholder="Mã đơn, khách hàng, địa điểm..."
+             hx-get="{% url 'orders:list' %}" hx-trigger="keyup changed delay:350ms, search"
+             hx-include="#orders-filter-form" hx-target="#orders-panel" hx-select="#orders-panel"
+             hx-swap="outerHTML" hx-push-url="true"
+             class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+    </label>
+    <label>
+      <span class="sr-only">Lọc theo trạng thái</span>
+      <select name="status" hx-get="{% url 'orders:list' %}" hx-trigger="change" hx-include="#orders-filter-form"
+              hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true"
+              class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700">
+        <option value="" {% if not status %}selected{% endif %}>Mọi trạng thái</option>
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" aria-label="Mật độ bảng">
+      <button type="button" aria-pressed="true" class="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 shadow-sm">Thoáng</button>
+      <button type="button" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-500">Gọn</button>
+    </div>
+    <label class="ml-auto flex items-center gap-2 text-xs text-slate-500">
+      Số dòng
+      <select name="per" hx-get="{% url 'orders:list' %}" hx-trigger="change" hx-include="#orders-filter-form"
+              hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true"
+              class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-700">
+        {% for size in page_sizes %}<option value="{{ size }}" {% if per_page == size %}selected{% endif %}>{{ size }} / trang</option>{% endfor %}
+      </select>
+    </label>
+  </form>
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-label="Danh sách đơn hàng">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[1280px] border-collapse text-left text-sm">
+        <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          <tr>
+            <th scope="col" class="px-3 py-3"><a href="{{ sort_urls.code }}" hx-get="{{ sort_urls.code }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true">Mã đơn</a></th>
+            <th scope="col" class="px-3 py-3">Khách hàng</th>
+            <th scope="col" class="px-3 py-3">Điểm lấy</th>
+            <th scope="col" class="px-3 py-3">Điểm giao</th>
+            <th scope="col" class="px-3 py-3 text-right">Khối lượng (kg)</th>
+            <th scope="col" class="px-3 py-3 text-right">Thể tích (m³)</th>
+            <th scope="col" class="px-3 py-3 text-right"><a href="{{ sort_urls.revenue }}" hx-get="{{ sort_urls.revenue }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true">Doanh thu (đ)</a></th>
+            <th scope="col" class="px-3 py-3">Trạng thái</th>
+            <th scope="col" class="px-3 py-3"><a href="{{ sort_urls.delivery }}" hx-get="{{ sort_urls.delivery }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true">Ngày yêu cầu giao</a></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for order in orders_page.object_list %}
+            <tr class="hover:bg-slate-50 {% if order.status == 'cancelled' %}opacity-50{% endif %}">
+              <td class="whitespace-nowrap px-3 py-3 font-semibold">
+                <a href="{% url 'orders:list' %}?view={{ view_name }}&amp;selected={{ order.pk }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if status %}&amp;status={{ status }}{% endif %}&amp;per={{ per_page }}&amp;sort={{ sort }}"
+                   hx-get="{% url 'orders:list' %}?view={{ view_name }}&amp;selected={{ order.pk }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if status %}&amp;status={{ status }}{% endif %}&amp;per={{ per_page }}&amp;sort={{ sort }}"
+                   hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true"
+                   class="text-blue-700 hover:text-blue-900">{{ order.order_code }}</a>
+                {% if order.has_allocations %}<span class="ml-1 inline-flex size-4 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-800" title="Đơn tách nhiều chuyến" aria-label="Đơn tách nhiều chuyến">↗</span>{% endif %}
+              </td>
+              <td class="max-w-52 truncate px-3 py-3 text-slate-700" title="{{ order.customer.name }}">{{ order.customer.name }}</td>
+              <td class="max-w-44 truncate px-3 py-3 text-slate-600" title="{{ order.pickup_location.name }}">{{ order.pickup_location.name }}</td>
+              <td class="max-w-44 truncate px-3 py-3 text-slate-600" title="{{ order.delivery_location.name }}">{{ order.delivery_location.name }}</td>
+              <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-700">{{ order.weight_display }}</td>
+              <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-700">{{ order.volume_display }}</td>
+              <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums text-slate-800">{{ order.revenue_display }}</td>
+              <td class="whitespace-nowrap px-3 py-3"><span class="inline-flex rounded-md px-2 py-1 text-xs font-semibold {{ order.status_class }}">{{ order.get_status_display }}</span></td>
+              <td class="whitespace-nowrap px-3 py-3 text-xs tabular-nums text-slate-600">
+                {{ order.requested_delivery_at|localtime|date:"d/m/Y H:i" }}
+                {% if order.delivery_label %}<span class="ml-1 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold {{ order.delivery_label_class }}">{{ order.delivery_label }}</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" class="px-6 py-16 text-center">
+              <div class="mx-auto mb-3 flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5M8 10h6M8 13h4"/></svg></div>
+              <p class="font-semibold text-slate-700">Không tìm thấy đơn hàng</p>
+              <p class="mt-1 text-xs text-slate-500">Thử thay đổi từ khóa hoặc xóa bộ lọc đang áp dụng.</p>
+              <a href="{% url 'orders:list' %}" class="mt-3 inline-flex rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700">Xóa bộ lọc</a>
+            </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
+      <span class="font-semibold text-slate-700">{{ page_start }}–{{ page_end }} / {{ total_count }} đơn</span>
+      <span class="ml-auto">Trang {{ orders_page.number }} / {{ orders_page.paginator.num_pages }}</span>
+      <nav class="flex items-center gap-1" aria-label="Phân trang">
+        {% if previous_url %}<a href="{{ previous_url }}" hx-get="{{ previous_url }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true" class="rounded-md border border-slate-300 px-2.5 py-1.5 text-slate-700 hover:bg-slate-50" aria-label="Trang trước">‹</a>{% else %}<span class="rounded-md border border-slate-200 px-2.5 py-1.5 text-slate-300" aria-disabled="true">‹</span>{% endif %}
+        {% if next_url %}<a href="{{ next_url }}" hx-get="{{ next_url }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true" class="rounded-md border border-slate-300 px-2.5 py-1.5 text-slate-700 hover:bg-slate-50" aria-label="Trang sau">›</a>{% else %}<span class="rounded-md border border-slate-200 px-2.5 py-1.5 text-slate-300" aria-disabled="true">›</span>{% endif %}
+      </nav>
+    </div>
+  </section>
+
+  {% if selected_order %}
+    <div class="fixed inset-0 z-40 bg-slate-900/35" aria-hidden="true">
+      <a href="{{ selected_close_url }}" hx-get="{{ selected_close_url }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true" class="block size-full" aria-label="Đóng chi tiết đơn"></a>
+    </div>
+    <aside class="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-2xl" aria-labelledby="order-detail-title">
+      <header class="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+        <div><h2 id="order-detail-title" class="text-base font-bold text-slate-900">Chi tiết đơn hàng</h2><p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-blue-700">{{ selected_order.order_code }}</span>{% if selected_order.created_by %} · tạo bởi {{ selected_order.created_by.get_username }}{% endif %}</p></div>
+        <a href="{{ selected_close_url }}" hx-get="{{ selected_close_url }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true" aria-label="Đóng ngăn chi tiết" class="rounded-lg bg-slate-100 px-2.5 py-1 text-lg leading-6 text-slate-600 hover:bg-slate-200">×</a>
+      </header>
+      <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <section>
+          <h3 class="mb-3 text-sm font-bold text-slate-800">Thông tin đơn</h3>
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+            <div class="col-span-2"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Khách hàng</dt><dd class="mt-1 font-semibold text-slate-700">{{ selected_order.customer.name }}</dd></div>
+            <div class="col-span-2"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tuyến</dt><dd class="mt-1 space-y-1 font-medium text-slate-700"><p>● {{ selected_order.pickup_location.name }} <span class="text-slate-400">· Điểm lấy</span></p><p>● {{ selected_order.delivery_location.name }} <span class="text-slate-400">· Điểm giao</span></p></dd></div>
+            <div><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Khối lượng</dt><dd class="mt-1 font-semibold text-slate-700">{{ selected_order.weight_kg }} kg</dd></div>
+            <div><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Thể tích</dt><dd class="mt-1 font-semibold text-slate-700">{{ selected_order.volume_m3|floatformat:2 }} m³</dd></div>
+            <div><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Doanh thu</dt><dd class="mt-1 font-bold text-slate-800">{{ selected_order.revenue_display }}</dd></div>
+            <div><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Trạng thái</dt><dd class="mt-1"><span class="inline-flex rounded-md px-2 py-1 text-[10px] font-semibold {{ selected_order.status_class }}">{{ selected_order.get_status_display }}</span></dd></div>
+            <div><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Ngày lấy dự kiến</dt><dd class="mt-1 font-medium text-slate-700">{{ selected_order.requested_pickup_at|localtime|date:"d/m/Y H:i" }}</dd></div>
+            <div><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Ngày giao yêu cầu</dt><dd class="mt-1 font-medium text-slate-700">{{ selected_order.requested_delivery_at|localtime|date:"d/m/Y H:i" }}</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h3 class="mb-3 text-sm font-bold text-slate-800">Chuyến và lãi lỗ</h3>
+          <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-500">Sẽ có ở bước lãi/lỗ</div>
+        </section>
+
+        <section>
+          <h3 class="mb-3 text-sm font-bold text-slate-800">Timeline trạng thái</h3>
+          <div class="flex gap-3">
+            <span class="mt-1 flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] text-emerald-700">✓</span>
+            <div><p class="text-xs font-semibold text-slate-700">Đơn được tạo</p><time class="text-[10px] text-slate-500">{{ selected_order.created_at|localtime|date:"d/m/Y H:i" }}</time></div>
+          </div>
+          <div class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[10px] leading-5 text-slate-500">Trạng thái hiện tại: <strong class="text-slate-700">{{ selected_order.get_status_display }}</strong>. Hệ thống chưa lưu mốc thời gian của từng lần chuyển trạng thái.</div>
+        </section>
+      </div>
+      <footer class="border-t border-slate-200 px-5 py-3 text-[10px] text-slate-400">Chỉ xem · các thao tác chỉnh sửa sẽ có ở bước sau</footer>
+    </aside>
+  {% endif %}
+</main>
