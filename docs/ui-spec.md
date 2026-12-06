@@ -85,6 +85,18 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 - Xuất Excel: ô văn bản bắt đầu bằng `=`, `+`, `-`, `@` phải được vô hiệu hóa công thức.
 - Giữ bảng màu và font Inter của prototype; dùng class Tailwind tương đương.
 
+## 9. Responsive và kiểm tra giao diện
+
+- Cỡ màn hình cần kiểm tra: 1920, 1366, 1280, 1024 và 390 px. Tại 1366 px, kiểm tra thêm Windows scaling 125% và 150%.
+- Trang không được cuộn ngang. Bảng rộng đặt trong khung có cuộn ngang riêng.
+- Dưới 1024 px, sidebar ẩn hoặc thu gọn. Dưới 768 px, drawer chiếm toàn bộ chiều rộng.
+- Cột bảng có chiều rộng tối thiểu. Số tiền, mã đơn, ngày và badge không xuống dòng (`whitespace-nowrap`). Tên khách hàng và địa điểm có thể cắt bằng dấu ba chấm, kèm tooltip đầy đủ.
+- Chip bộ lọc được phép xuống dòng nhưng không che nút khác.
+- Không đặt chiều rộng cố định bằng pixel trong template, trừ khi có lý do ghi trong comment.
+- Trước khi báo hoàn thành thay đổi giao diện, kiểm tra ít nhất ở 1366 px và 390 px.
+- Khi báo hoàn thành một màn giao diện, đính kèm ảnh chụp ở 1920, 1366 và 390 px trong `docs/screenshots/<tên-màn>/`; đặt tên mỗi ảnh theo cỡ màn hình.
+- Kiểm tra cấu trúc tự động (test HTML) là bổ sung, không thay thế kiểm tra bằng mắt.
+
 ## 8. Chưa chốt
 
 - Có cho gán đơn vào chuyến đang `in_progress` không. Hiện theo quy tắc 2: cho phép.
