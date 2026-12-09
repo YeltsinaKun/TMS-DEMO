@@ -18,9 +18,15 @@
       @media (min-width: 1024px) {
         html.sidebar-collapsed #app-sidebar { width: 64px; padding-inline: 1px; }
         html.sidebar-collapsed #app-main { padding-left: 64px; }
-        html.sidebar-collapsed [data-sidebar-toggle] { width: 16px; height: 16px; }
+        html.sidebar-collapsed [data-sidebar-toggle] { width: 32px; height: 32px; }
       }
-      html.sidebar-collapsed .sidebar-brand { gap: 4px; padding-inline: 0; }
+      html.sidebar-collapsed .sidebar-brand {
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        margin-bottom: 1rem;
+        padding: 0 0 0.5rem;
+      }
       html.sidebar-collapsed [data-sidebar-label],
       html.sidebar-collapsed [data-sidebar-section],
       html.sidebar-collapsed [data-sidebar-badge],
