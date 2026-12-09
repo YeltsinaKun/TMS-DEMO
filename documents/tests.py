@@ -52,6 +52,8 @@ class ShipmentDocumentNavigationTests(TestCase):
         )
         self.assertContains(response, 'href="/documents/shipment/import/"')
         self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, "#app-sidebar details[open] > summary > svg")
+        self.assertNotContains(response, "group-open:rotate-180")
 
         html = response.content.decode()
         documents_group = html.split('aria-label="Documents navigation">', 1)[1].split(

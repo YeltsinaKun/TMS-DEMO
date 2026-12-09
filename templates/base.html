@@ -18,6 +18,8 @@
         #app-main { padding-left: 0; }
       }
       #app-sidebar summary::-webkit-details-marker { display: none; }
+      #app-sidebar details > summary > svg { transition: transform 150ms ease; }
+      #app-sidebar details[open] > summary > svg { transform: rotate(180deg); }
     </style>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -71,16 +73,16 @@
 
           <section aria-label="Documents navigation">
             <details class="group" {% if request.resolver_match.namespace == 'documents' %}open{% endif %}>
-              <summary class="mb-2 flex cursor-pointer list-none items-center justify-between gap-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 transition hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-1">
+              <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-1">
                 <span>Documents</span>
-                <svg class="size-3 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <svg class="size-4 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </summary>
               <details class="group ml-3 border-l border-slate-200 pl-3" {% if request.resolver_match.namespace == 'documents' %}open{% endif %}>
                 <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-1">
                   <span>Shipment</span>
-                  <svg class="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <svg class="size-4 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </summary>
