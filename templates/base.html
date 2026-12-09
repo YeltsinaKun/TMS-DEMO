@@ -18,15 +18,14 @@
       @media (min-width: 1024px) {
         html.sidebar-collapsed #app-sidebar { width: 64px; padding-inline: 1px; }
         html.sidebar-collapsed #app-main { padding-left: 64px; }
-        html.sidebar-collapsed [data-sidebar-toggle] { width: 32px; height: 32px; }
       }
       html.sidebar-collapsed .sidebar-brand {
-        flex-direction: column;
         justify-content: center;
-        gap: 4px;
+        gap: 0;
         margin-bottom: 1rem;
         padding: 0 0 0.5rem;
       }
+      html.sidebar-collapsed [data-sidebar-toggle] { display: none; }
       html.sidebar-collapsed [data-sidebar-label],
       html.sidebar-collapsed [data-sidebar-section],
       html.sidebar-collapsed [data-sidebar-badge],
@@ -86,7 +85,7 @@
     {% if user.is_authenticated %}
       <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
         <div class="sidebar-brand mb-7 flex items-center justify-between gap-3 border-b border-slate-100 px-2 pb-6">
-          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white" data-sidebar-tooltip="TMS Demo">T</span>
+          <button type="button" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 disabled:cursor-default" data-sidebar-logo-toggle data-sidebar-tooltip="TMS Demo" aria-label="TMS Demo" disabled>T</button>
           <span class="min-w-0 flex-1" data-sidebar-label>
             <span class="block truncate text-sm font-bold tracking-wide text-slate-900">TMS Demo</span>
             <span class="block truncate text-[10px] text-slate-500">Transportation workspace</span>
@@ -191,7 +190,8 @@
       (() => {
         const sidebar = document.getElementById("app-sidebar");
         const toggle = document.querySelector("[data-sidebar-toggle]");
-        if (!sidebar || !toggle) return;
+        const logoToggle = document.querySelector("[data-sidebar-logo-toggle]");
+        if (!sidebar || !toggle || !logoToggle) return;
 
         const root = document.documentElement;
         const storageKey = "tms-sidebar-collapsed";
@@ -199,6 +199,9 @@
           root.classList.toggle("sidebar-collapsed", collapsed);
           toggle.setAttribute("aria-expanded", String(!collapsed));
           toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+          logoToggle.disabled = !collapsed;
+          logoToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "TMS Demo");
+          logoToggle.dataset.sidebarTooltip = collapsed ? "Expand sidebar" : "TMS Demo";
           if (persist) {
             try {
               localStorage.setItem(storageKey, String(collapsed));
@@ -210,6 +213,7 @@
         toggle.addEventListener("click", () => {
           setCollapsed(!root.classList.contains("sidebar-collapsed"));
         });
+        logoToggle.addEventListener("click", () => setCollapsed(false));
         sidebar.addEventListener("click", (event) => {
           const summary = event.target.closest("summary[data-sidebar-parent]");
           if (!summary || !root.classList.contains("sidebar-collapsed")) return;
