@@ -115,6 +115,10 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 - Không tạo mục giữ chỗ trùng ý nghĩa với tính năng đã có. Khi một tính năng thật thay cho mục "Coming soon" thì xóa mục "Coming soon" tương ứng.
 - Nhóm hiện có: Documents > Shipment > Import, Statement.
 
+**Bố cục**
+- Sidebar rộng 272 px theo frame Sidebar 6 trong Figma (gồm padding ngang 16 px); nội dung trang bắt đầu ngay bên phải, không có thanh header toàn cục chứa tài khoản.
+- Help là vị trí giữ chỗ chưa có chức năng; Log out đặt dưới cùng sidebar và tiếp tục gửi POST có CSRF.
+
 **Kiểu hiển thị (mọi mục dùng chung)**
 - Mỗi mục có icon nét mảnh size-4; chiều cao gọn, bo góc rounded-lg, padding ngang px-3, cỡ chữ text-sm.
 - Chữ thường text-slate-600; rê chuột hover:bg-slate-50. Các mục trong nhóm cách nhau gap-1; các section cách nhau gap-4.
@@ -132,7 +136,7 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 
 **Responsive**
 - Dưới 1024 px sidebar ẩn hoặc thu gọn theo cách hiện có; các mục con vẫn phải truy cập được.
-- Không đặt chiều rộng cố định bằng pixel trong template, trừ sidebar 240 px đã quy định.
+- Không đặt chiều rộng cố định bằng pixel trong template, trừ sidebar 272 px theo Figma Sidebar 6.
 - Sidebar desktop có thể thu gọn thành mini-sidebar rộng 64 px; trạng thái lưu trong localStorage, nội dung chính chuyển lề đồng bộ với hiệu ứng 200 ms.
 - Ở mini-sidebar, chỉ hiện icon và tooltip; bấm mục cha có submenu sẽ mở rộng sidebar để truy cập mục con.
 

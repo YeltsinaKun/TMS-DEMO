@@ -8,10 +8,10 @@
     <title>{% block title %}TMS Demo{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <style>
-      /* Sidebar width is fixed at 240px by the navigation requirement. */
+      /* Figma Sidebar 6: 272px frame width, including 16px side padding. */
       @media (min-width: 1024px) {
-        #app-sidebar { width: 240px; }
-        #app-main { padding-left: 240px; }
+        #app-sidebar { width: 272px; }
+        #app-main { padding-left: 272px; }
       }
       #app-sidebar { transition: width 200ms ease; }
       #app-main { transition: padding-left 200ms ease; }
@@ -83,8 +83,8 @@
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     {% if user.is_authenticated %}
-      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
-        <div class="sidebar-brand mb-7 flex items-center justify-between gap-3 border-b border-slate-100 px-2 pb-6">
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
+        <div class="sidebar-brand mb-5 flex items-center justify-between gap-3 px-2">
           <button type="button" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 disabled:cursor-default" data-sidebar-logo-toggle data-sidebar-tooltip="TMS Demo" aria-label="TMS Demo" disabled>T</button>
           <span class="min-w-0 flex-1" data-sidebar-label>
             <span class="block truncate text-sm font-bold tracking-wide text-slate-900">TMS Demo</span>
@@ -160,29 +160,22 @@
             </details>
           </section>
         </nav>
+        <div class="mt-auto flex flex-col gap-1 pt-4" aria-label="Support and account">
+          <button type="button" class="sidebar-menu-item flex w-full cursor-default items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-slate-600 focus:outline-none disabled:cursor-default" data-sidebar-tooltip="Help" aria-label="Help" disabled>
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span data-sidebar-label>Help</span>
+          </button>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="sidebar-menu-item flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200" data-sidebar-tooltip="Log out" aria-label="Log out">
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              <span data-sidebar-label>Log out</span>
+            </button>
+          </form>
+        </div>
       </aside>
 
-      <div id="app-main" class="min-h-screen min-w-0 transition-all duration-200 lg:pl-60">
-        <header class="border-b border-slate-200 bg-white">
-          <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-            <div class="flex items-center gap-3 lg:hidden" aria-label="TMS Demo">
-              <span class="flex size-10 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">T</span>
-              <span>
-                <span class="block text-sm font-semibold tracking-wide text-slate-900">TMS Demo</span>
-                <span class="block text-xs text-slate-500">Transportation workspace</span>
-              </span>
-            </div>
-            <div class="ml-auto flex items-center gap-4">
-              <span class="hidden text-sm text-slate-600 sm:inline">{{ user.get_username }}</span>
-              <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
-                  Đăng xuất
-                </button>
-              </form>
-            </div>
-          </div>
-        </header>
+      <div id="app-main" class="min-h-screen min-w-0 transition-all duration-200 lg:pl-[272px]">
     {% endif %}
     {% block content %}{% endblock %}
     {% if user.is_authenticated %}</div>{% endif %}
