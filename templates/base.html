@@ -83,7 +83,7 @@
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     {% if user.is_authenticated %}
-      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col overflow-x-hidden overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
         <div class="sidebar-brand mb-5 flex items-center justify-between gap-3 px-2">
           <button type="button" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 disabled:cursor-default" data-sidebar-logo-toggle data-sidebar-tooltip="TMS Demo" aria-label="TMS Demo" disabled>T</button>
           <span class="min-w-0 flex-1" data-sidebar-label>
