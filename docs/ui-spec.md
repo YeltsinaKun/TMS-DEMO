@@ -116,9 +116,9 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 - Nhóm hiện có: Documents > Shipment > Import, Statement.
 
 **Kiểu hiển thị (mọi mục dùng chung)**
-- Chiều cao tối thiểu min-h-10, bo góc rounded-lg, padding ngang px-3, cỡ chữ text-sm.
-- Chữ thường text-slate-600; rê chuột hover:bg-slate-50.
-- Mục con thụt lề theo cấp (cấp 1 và cấp 2), có đường kẻ dọc mảnh bên trái các mục con (border-l border-slate-200).
+- Mỗi mục có icon nét mảnh size-4; chiều cao gọn, bo góc rounded-lg, padding ngang px-3, cỡ chữ text-sm.
+- Chữ thường text-slate-600; rê chuột hover:bg-slate-50. Các mục trong nhóm cách nhau gap-1; các section cách nhau gap-4.
+- Mục con thụt lề theo cấp, không dùng đường kẻ dọc; nhóm Documents có Shipment làm mục cha, Import và Statement thụt lề bên dưới.
 - Mục "Coming soon" dùng chữ mờ, không bấm được, có aria-disabled="true".
 
 **Nhóm mở/thu gọn**
@@ -128,11 +128,13 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 - Không dùng viền đen quanh nút khi bấm chuột. Chỉ hiện vòng focus nhẹ khi dùng bàn phím (focus-visible, ví dụ ring xanh nhạt).
 
 **Trạng thái active**
-- Mục của trang đang mở: nền bg-blue-50, chữ text-blue-700 font-semibold, có aria-current="page".
+- Mục của trang đang mở: nền pill bg-blue-50, chữ text-blue-600 font-medium, có aria-current="page".
 
 **Responsive**
 - Dưới 1024 px sidebar ẩn hoặc thu gọn theo cách hiện có; các mục con vẫn phải truy cập được.
 - Không đặt chiều rộng cố định bằng pixel trong template, trừ sidebar 240 px đã quy định.
+- Sidebar desktop có thể thu gọn thành mini-sidebar rộng 64 px; trạng thái lưu trong localStorage, nội dung chính chuyển lề đồng bộ với hiệu ứng 200 ms.
+- Ở mini-sidebar, chỉ hiện icon và tooltip; bấm mục cha có submenu sẽ mở rộng sidebar để truy cập mục con.
 
 **Kiểm tra khi sửa sidebar**
 - Test: nhãn có mặt, mục đang mở có aria-current, nhóm cha mở sẵn ở trang con, mục "Sắp có" không còn trùng với tính năng thật.
