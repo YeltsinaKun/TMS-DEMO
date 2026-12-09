@@ -15,6 +15,45 @@
       }
       #app-sidebar { transition: width 200ms ease; }
       #app-main { transition: padding-left 200ms ease; }
+      .sidebar-menu-item {
+        display: flex;
+        min-height: 2rem;
+        align-items: center;
+        gap: 0.75rem;
+        border-radius: 0.5rem;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+      }
+      .sidebar-menu-item-indented { padding-left: 1.75rem; padding-right: 0.75rem; }
+      .sidebar-menu-item-link { color: #475569; transition: background-color 150ms ease, color 150ms ease; }
+      .sidebar-menu-item-link:hover { background-color: #f1f5f9; }
+      .sidebar-menu-item-active { background-color: #eff6ff; color: #2563eb; font-weight: 500; }
+      .sidebar-menu-item-disabled { color: #94a3b8; }
+      .sidebar-section-title { margin-bottom: 0.5rem; padding-inline: 0.75rem; color: #94a3b8; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+      .sidebar-icon { width: 1rem; height: 1rem; flex: none; }
+      .sidebar-focusable:focus { outline: none; }
+      .sidebar-focusable:focus-visible { border-radius: 0.5rem; outline: 2px solid #bfdbfe; outline-offset: 2px; }
+      .sidebar-avatar-wrap { position: relative; display: inline-flex; flex: none; }
+      .sidebar-avatar-tooltip {
+        position: fixed;
+        z-index: 60;
+        left: calc(272px + 0.625rem);
+        bottom: 3.5rem;
+        visibility: hidden;
+        width: max-content;
+        max-width: min(16rem, calc(100vw - 2rem));
+        border-radius: 0.5rem;
+        background: #0f172a;
+        padding: 0.5rem 0.625rem;
+        color: white;
+        font-size: 0.75rem;
+        line-height: 1.35;
+        opacity: 0;
+        box-shadow: 0 4px 10px rgb(15 23 42 / 18%);
+        transition: opacity 120ms ease;
+      }
+      .sidebar-avatar-wrap:hover .sidebar-avatar-tooltip,
+      .sidebar-avatar-wrap:focus-visible .sidebar-avatar-tooltip { visibility: visible; opacity: 1; }
       @media (min-width: 1024px) {
         html.sidebar-collapsed #app-sidebar { width: 64px; padding-inline: 1px; }
         html.sidebar-collapsed #app-main { padding-left: 64px; }
@@ -29,7 +68,8 @@
       html.sidebar-collapsed [data-sidebar-label],
       html.sidebar-collapsed [data-sidebar-section],
       html.sidebar-collapsed [data-sidebar-badge],
-      html.sidebar-collapsed [data-sidebar-chevron] { display: none; }
+      html.sidebar-collapsed [data-sidebar-chevron],
+      html.sidebar-collapsed [data-sidebar-user-avatar] { display: none; }
       html.sidebar-collapsed .sidebar-menu-item {
         width: 40px;
         height: 40px;
@@ -69,9 +109,8 @@
         #app-sidebar { display: none; }
         #app-main { padding-left: 0; }
       }
-      #app-sidebar summary::-webkit-details-marker { display: none; }
-      #app-sidebar details > summary > svg { transition: transform 150ms ease; }
-      #app-sidebar details[open] > summary > svg { transform: rotate(180deg); }
+      #app-sidebar [data-sidebar-chevron] { transition: transform 150ms ease; }
+      #app-sidebar [data-sidebar-parent][data-open="true"] [data-sidebar-chevron] { transform: rotate(180deg); }
     </style>
     <script>
       try {
@@ -98,80 +137,89 @@
 
         <nav class="flex flex-1 flex-col gap-4" aria-label="Primary navigation">
           <section aria-labelledby="operations-heading">
-            <h2 id="operations-heading" class="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400" data-sidebar-section>Operations</h2>
+            <h2 id="operations-heading" class="sidebar-section-title" data-sidebar-section>Operations</h2>
             <div class="flex flex-col gap-1">
-              <span class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-slate-400" data-sidebar-tooltip="Dashboard" aria-disabled="true">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dashboard" aria-disabled="true">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                 <span data-sidebar-label>Dashboard</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
-              <a href="{% url 'orders:list' %}" class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition {% if request.resolver_match.namespace == 'orders' %}bg-blue-50 font-medium text-blue-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}" data-sidebar-tooltip="Orders" {% if request.resolver_match.namespace == 'orders' %}aria-current="page"{% endif %}>
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8v8l9 5 9-5V8M12 13v8"/></svg>
+              <a href="{% url 'orders:list' %}" class="sidebar-menu-item sidebar-menu-item-link relative {% if request.resolver_match.namespace == 'orders' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Orders" {% if request.resolver_match.namespace == 'orders' %}aria-current="page"{% endif %}>
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8v8l9 5 9-5V8M12 13v8"/></svg>
                 <span data-sidebar-label>Orders</span>
               </a>
-              <a href="{% url 'dispatch:list' %}" class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition {% if request.resolver_match.namespace == 'dispatch' %}bg-blue-50 font-medium text-blue-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}" data-sidebar-tooltip="Dispatch" {% if request.resolver_match.namespace == 'dispatch' %}aria-current="page"{% endif %}>
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3m9 0h3l3-5h2v5h-2m-4-8h4l3 3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+              <a href="{% url 'dispatch:list' %}" class="sidebar-menu-item sidebar-menu-item-link relative {% if request.resolver_match.namespace == 'dispatch' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Dispatch" {% if request.resolver_match.namespace == 'dispatch' %}aria-current="page"{% endif %}>
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3m9 0h3l3-5h2v5h-2m-4-8h4l3 3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
                 <span data-sidebar-label>Dispatch</span>
               </a>
             </div>
           </section>
 
           <section aria-labelledby="master-data-heading">
-            <h2 id="master-data-heading" class="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400" data-sidebar-section>Master data</h2>
+            <h2 id="master-data-heading" class="sidebar-section-title" data-sidebar-section>Master data</h2>
             <div class="flex flex-col gap-1">
-              <span class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-slate-400" data-sidebar-tooltip="Vehicles" aria-disabled="true">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Vehicles" aria-disabled="true">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
                 <span data-sidebar-label>Vehicles</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
-              <span class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-slate-400" data-sidebar-tooltip="Drivers" aria-disabled="true">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Drivers" aria-disabled="true">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
                 <span data-sidebar-label>Drivers</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
-              <span class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-slate-400" data-sidebar-tooltip="Customers" aria-disabled="true">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21a6 6 0 0 0-12 0M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm11 10a6 6 0 0 0-4-5.65M16 3.35a4 4 0 0 1 0 7.3"/></svg>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Customers" aria-disabled="true">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21a6 6 0 0 0-12 0M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm11 10a6 6 0 0 0-4-5.65M16 3.35a4 4 0 0 1 0 7.3"/></svg>
                 <span data-sidebar-label>Customers</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
-              <span class="sidebar-menu-item relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-slate-400" data-sidebar-tooltip="Reports" aria-disabled="true">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Reports" aria-disabled="true">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>
                 <span data-sidebar-label>Reports</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
             </div>
           </section>
 
           <section aria-labelledby="documents-heading">
-            <h2 id="documents-heading" class="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400" data-sidebar-section>Documents</h2>
-            <details class="group sidebar-parent" data-sidebar-parent {% if request.resolver_match.namespace == 'documents' %}open{% endif %}>
-              <summary class="sidebar-menu-item relative flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200" data-sidebar-tooltip="Shipment">
+            <h2 id="documents-heading" class="sidebar-section-title" data-sidebar-section>Documents</h2>
+            <div class="sidebar-parent" data-sidebar-parent data-open="{% if request.resolver_match.namespace == 'documents' %}true{% else %}false{% endif %}">
+              <button type="button" class="sidebar-menu-item sidebar-menu-item-link sidebar-focusable relative w-full cursor-pointer justify-between text-left" data-sidebar-parent-toggle data-sidebar-tooltip="Shipment" aria-expanded="{% if request.resolver_match.namespace == 'documents' %}true{% else %}false{% endif %}">
                 <span class="flex min-w-0 items-center gap-3">
-                  <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M8 11h8"/></svg>
+                  <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M8 11h8"/></svg>
                   <span data-sidebar-label>Shipment</span>
                 </span>
                 <svg class="size-4 shrink-0 text-slate-400" data-sidebar-chevron viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </summary>
-              <div class="sidebar-submenu mt-1 flex flex-col gap-1">
-                <a href="{% url 'documents:shipment_import' %}" class="sidebar-menu-item relative flex items-center gap-3 rounded-lg py-1.5 pl-7 pr-3 text-sm transition {% if request.resolver_match.url_name == 'shipment_import' %}bg-blue-50 font-medium text-blue-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}" data-sidebar-tooltip="Import" {% if request.resolver_match.url_name == 'shipment_import' %}aria-current="page"{% endif %}>
-                  <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
+              </button>
+              <div class="sidebar-submenu mt-1 {% if request.resolver_match.namespace == 'documents' %}flex{% else %}hidden{% endif %} flex-col gap-1">
+                <a href="{% url 'documents:shipment_import' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_import' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Import" {% if request.resolver_match.url_name == 'shipment_import' %}aria-current="page"{% endif %}>
+                  <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
                   <span data-sidebar-label>Import</span>
                 </a>
-                <a href="{% url 'documents:shipment_statement' %}" class="sidebar-menu-item relative flex items-center gap-3 rounded-lg py-1.5 pl-7 pr-3 text-sm transition {% if request.resolver_match.url_name == 'shipment_statement' %}bg-blue-50 font-medium text-blue-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}" data-sidebar-tooltip="Statement" {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>
-                  <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+                <a href="{% url 'documents:shipment_statement' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_statement' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Statement" {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>
+                  <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
                   <span data-sidebar-label>Statement</span>
                 </a>
               </div>
-            </details>
+            </div>
           </section>
         </nav>
         <div class="mt-auto flex flex-col gap-1 pt-4" aria-label="Support and account">
-          <button type="button" class="sidebar-menu-item flex w-full cursor-default items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-slate-600 focus:outline-none disabled:cursor-default" data-sidebar-tooltip="Help" aria-label="Help" disabled>
-            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <button type="button" class="sidebar-menu-item sidebar-focusable w-full cursor-default text-left text-slate-600 disabled:cursor-default" data-sidebar-tooltip="Help" aria-label="Help" disabled>
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-sidebar-label>Help</span>
           </button>
-          <form method="post" action="{% url 'logout' %}">
+          <div class="flex min-w-0 items-center gap-2">
+          <form method="post" action="{% url 'logout' %}" class="min-w-0 flex-1">
             {% csrf_token %}
-            <button type="submit" class="sidebar-menu-item flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200" data-sidebar-tooltip="Log out" aria-label="Log out">
-              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            <button type="submit" class="sidebar-menu-item sidebar-menu-item-link sidebar-focusable w-full text-left" data-sidebar-tooltip="Log out" aria-label="Log out">
+              <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
               <span data-sidebar-label>Log out</span>
             </button>
           </form>
+            <span class="sidebar-avatar-wrap" data-sidebar-user-avatar tabindex="0" aria-describedby="sidebar-avatar-tooltip">
+              <img src="{% static 'images/avatar-default.png' %}" class="size-10 rounded-full object-cover" alt="User avatar for {{ user.get_username }}">
+              <span class="sidebar-avatar-tooltip" id="sidebar-avatar-tooltip" role="tooltip">
+                <span class="block break-all">{{ user.get_username }}</span>
+                <span class="mt-0.5 block text-slate-300">Nhân viên chứng từ</span>
+              </span>
+            </span>
+          </div>
         </div>
       </aside>
 
@@ -207,13 +255,23 @@
           setCollapsed(!root.classList.contains("sidebar-collapsed"));
         });
         logoToggle.addEventListener("click", () => setCollapsed(false));
-        sidebar.addEventListener("click", (event) => {
-          const summary = event.target.closest("summary[data-sidebar-parent]");
-          if (!summary || !root.classList.contains("sidebar-collapsed")) return;
+        sidebar.querySelectorAll("[data-sidebar-parent-toggle]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const parent = button.closest("[data-sidebar-parent]");
+            if (!parent) return;
 
-          event.preventDefault();
-          summary.parentElement.open = true;
-          setCollapsed(false);
+            if (root.classList.contains("sidebar-collapsed")) {
+              setCollapsed(false);
+              parent.dataset.open = "true";
+            } else {
+              parent.dataset.open = String(parent.dataset.open !== "true");
+            }
+            const isOpen = parent.dataset.open === "true";
+            button.setAttribute("aria-expanded", String(isOpen));
+            const submenu = parent.querySelector(".sidebar-submenu");
+            submenu.classList.toggle("hidden", !isOpen);
+            submenu.classList.toggle("flex", isOpen);
+          });
         });
       })();
     </script>
