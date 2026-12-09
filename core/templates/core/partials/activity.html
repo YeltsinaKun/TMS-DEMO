@@ -10,7 +10,7 @@
       hx-target="#activity-panel"
       hx-swap="outerHTML"
       hx-indicator="#activity-loading"
-      class="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-600/10"
+      class="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-primary/15"
     >
       Làm mới
     </button>
@@ -18,8 +18,8 @@
   <ul class="mt-6 space-y-5">
     {% for item in activity %}
       <li class="flex gap-3">
-        <span class="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700" aria-hidden="true">
-          <span class="size-2 rounded-full bg-teal-600"></span>
+        <span class="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary" aria-hidden="true">
+          <span class="size-2 rounded-full bg-primary"></span>
         </span>
         <div>
           <p class="text-sm font-medium leading-5 text-slate-800">{{ item.title }}</p>
@@ -28,6 +28,6 @@
       </li>
     {% endfor %}
   </ul>
-  <p id="activity-loading" class="htmx-indicator mt-5 text-xs text-teal-700" role="status">Đang tải hoạt động…</p>
+  <p id="activity-loading" class="htmx-indicator mt-5 text-xs text-primary" role="status">Đang tải hoạt động…</p>
   <p class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-400">Phản hồi mẫu lúc {{ updated_at|date:"H:i:s" }}</p>
 </section>

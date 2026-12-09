@@ -1,4 +1,7 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView as DjangoLoginView
+from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -31,6 +34,12 @@ DEMO_ACTIVITY = [
     {"title": "TMS-2047 đã được xác nhận", "detail": "Mekong Express · 32 phút trước"},
     {"title": "TMS-2046 giao hàng thành công", "detail": "Có chữ ký người nhận · 1 giờ trước"},
 ]
+
+
+class LoginView(DjangoLoginView):
+    def form_invalid(self, form):
+        messages.error(self.request, "Thông tin đăng nhập chưa đúng. Vui lòng thử lại.")
+        return HttpResponseRedirect(self.request.get_full_path())
 
 
 @login_required

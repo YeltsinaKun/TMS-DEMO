@@ -51,9 +51,12 @@ class DashboardTests(TestCase):
             },
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("login"))
         self.assertFalse(response.wsgi_request.user.is_authenticated)
         self.assertNotIn("_auth_user_id", self.client.session)
+        login_response = self.client.get(response["Location"])
+        self.assertContains(login_response, "Thông tin đăng nhập chưa đúng")
 
     def test_anonymous_htmx_activity_request_redirects_to_login(self):
         response = self.client.get(
