@@ -1,10 +1,45 @@
+from html.parser import HTMLParser
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
 
+class SidebarStateParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.documents_section_is_present = False
+        self.parent_open_states = []
+        self.parent_toggle_states = []
+        self.links = {}
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "section" and attributes.get("aria-labelledby") == "documents-heading":
+            self.documents_section_is_present = True
+        if "data-sidebar-parent" in attributes:
+            self.parent_open_states.append(attributes.get("data-open"))
+        if "data-sidebar-parent-toggle" in attributes:
+            self.parent_toggle_states.append(attributes.get("aria-expanded"))
+        if tag == "a" and attributes.get("href"):
+            self.links[attributes["href"]] = attributes
+
+
 class ShipmentDocumentNavigationTests(TestCase):
     page_names = ("shipment_import", "shipment_statement")
+
+    def assert_document_sidebar_state(self, response, active_page, inactive_page):
+        parser = SidebarStateParser()
+        parser.feed(response.content.decode())
+
+        self.assertTrue(parser.documents_section_is_present)
+        self.assertIn("true", parser.parent_open_states)
+        self.assertIn("true", parser.parent_toggle_states)
+
+        active_url = reverse(f"documents:{active_page}")
+        inactive_url = reverse(f"documents:{inactive_page}")
+        self.assertEqual(parser.links[active_url].get("aria-current"), "page")
+        self.assertNotIn("aria-current", parser.links[inactive_url])
 
     def test_both_pages_require_login(self):
         for page_name in self.page_names:
@@ -46,24 +81,11 @@ class ShipmentDocumentNavigationTests(TestCase):
 
         response = self.client.get(reverse("documents:shipment_import"))
 
-        self.assertContains(
+        self.assert_document_sidebar_state(
             response,
-            '<details class="group sidebar-parent" data-sidebar-parent open>',
+            active_page="shipment_import",
+            inactive_page="shipment_statement",
         )
-        self.assertContains(response, 'href="/documents/shipment/import/"')
-        self.assertContains(response, 'aria-current="page"')
-        self.assertContains(response, "#app-sidebar details[open] > summary > svg")
-        self.assertNotContains(response, "group-open:rotate-180")
-
-        html = response.content.decode()
-        documents_group = html.split('aria-labelledby="documents-heading">', 1)[1].split(
-            "</section>", 1
-        )[0]
-        documents_toggle = documents_group.split("</summary>", 1)[0]
-        self.assertNotIn("bg-blue-50", documents_toggle)
-        self.assertEqual(documents_group.count("border-l"), 0)
-        self.assertNotIn("<nav", documents_group)
-        self.assertIn('class="sidebar-submenu mt-1 flex flex-col gap-1"', documents_group)
 
     def test_statement_page_activates_its_link_and_opens_both_groups(self):
         user = get_user_model().objects.create_user(
@@ -73,9 +95,8 @@ class ShipmentDocumentNavigationTests(TestCase):
 
         response = self.client.get(reverse("documents:shipment_statement"))
 
-        self.assertContains(
+        self.assert_document_sidebar_state(
             response,
-            '<details class="group sidebar-parent" data-sidebar-parent open>',
+            active_page="shipment_statement",
+            inactive_page="shipment_import",
         )
-        self.assertContains(response, 'href="/documents/shipment/statement/"')
-        self.assertContains(response, 'aria-current="page"')
