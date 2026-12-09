@@ -46,8 +46,10 @@ class ShipmentDocumentNavigationTests(TestCase):
 
         response = self.client.get(reverse("documents:shipment_import"))
 
-        self.assertContains(response, '<details class="group mt-7" open>')
-        self.assertContains(response, '<details class="group ml-3" open>')
+        self.assertContains(response, '<details class="group" open>')
+        self.assertContains(
+            response, '<details class="group ml-3 border-l border-slate-200 pl-3" open>'
+        )
         self.assertContains(response, 'href="/documents/shipment/import/"')
         self.assertContains(response, 'aria-current="page"')
 
@@ -59,7 +61,9 @@ class ShipmentDocumentNavigationTests(TestCase):
 
         response = self.client.get(reverse("documents:shipment_statement"))
 
-        self.assertContains(response, '<details class="group mt-7" open>')
-        self.assertContains(response, '<details class="group ml-3" open>')
+        self.assertContains(response, '<details class="group" open>')
+        self.assertContains(
+            response, '<details class="group ml-3 border-l border-slate-200 pl-3" open>'
+        )
         self.assertContains(response, 'href="/documents/shipment/statement/"')
         self.assertContains(response, 'aria-current="page"')
