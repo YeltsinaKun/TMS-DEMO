@@ -107,19 +107,19 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 ## Sidebar điều hướng
 
 **Ngôn ngữ**
-- Nhãn sidebar dùng tiếng Anh (Dashboard, Orders, Dispatch, Documents, Shipment, Import, Statement...). Nội dung trong trang vẫn theo ngôn ngữ đã chốt cho từng trang.
+- Nhãn sidebar dùng tiếng Anh (Operations, Master data, Dashboard, Orders, Dispatch, Documents, Shipment, Import, Statement, Coming soon...). Nội dung trong trang vẫn theo ngôn ngữ đã chốt cho từng trang.
 
 **Cấu trúc**
 - Mục đơn: liên kết thẳng tới một trang.
 - Nhóm: nút mở/thu gọn, KHÔNG chuyển trang khi bấm. Tối đa 2 cấp lồng nhau.
-- Không tạo mục giữ chỗ trùng ý nghĩa với tính năng đã có. Khi một tính năng thật thay cho mục "Sắp có" thì xóa mục "Sắp có" tương ứng.
+- Không tạo mục giữ chỗ trùng ý nghĩa với tính năng đã có. Khi một tính năng thật thay cho mục "Coming soon" thì xóa mục "Coming soon" tương ứng.
 - Nhóm hiện có: Documents > Shipment > Import, Statement.
 
 **Kiểu hiển thị (mọi mục dùng chung)**
 - Chiều cao tối thiểu min-h-10, bo góc rounded-lg, padding ngang px-3, cỡ chữ text-sm.
 - Chữ thường text-slate-600; rê chuột hover:bg-slate-50.
 - Mục con thụt lề theo cấp (cấp 1 và cấp 2), có đường kẻ dọc mảnh bên trái các mục con (border-l border-slate-200).
-- Mục "Sắp có" dùng chữ mờ, không bấm được, có aria-disabled="true".
+- Mục "Coming soon" dùng chữ mờ, không bấm được, có aria-disabled="true".
 
 **Nhóm mở/thu gọn**
 - Dùng nút có aria-expanded phản ánh đúng trạng thái.

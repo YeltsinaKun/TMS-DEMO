@@ -17,6 +17,7 @@
         #app-sidebar { display: none; }
         #app-main { padding-left: 0; }
       }
+      #app-sidebar summary::-webkit-details-marker { display: none; }
     </style>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -30,7 +31,7 @@
           </span>
         </div>
 
-        <nav class="flex flex-1 flex-col gap-7" aria-label="Primary navigation">
+        <nav class="flex flex-1 flex-col gap-4" aria-label="Primary navigation">
           <section aria-labelledby="operations-heading">
             <h2 id="operations-heading" class="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Operations</h2>
             <div class="flex flex-col gap-1">
@@ -70,7 +71,7 @@
 
           <section class="border-t border-slate-100 pt-4" aria-label="Documents navigation">
             <details class="group" {% if request.resolver_match.namespace == 'documents' %}open{% endif %}>
-              <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-1 {% if request.resolver_match.namespace == 'documents' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+              <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-1">
                 <span>Documents</span>
                 <svg class="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -83,14 +84,14 @@
                     <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </summary>
-                <nav class="ml-3 flex flex-col gap-1 border-l border-slate-200 pl-3" aria-label="Shipment pages">
+                <div class="ml-3 flex flex-col gap-1 pl-3" role="group" aria-label="Shipment pages">
                   <a href="{% url 'documents:shipment_import' %}"
                      class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition {% if request.resolver_match.url_name == 'shipment_import' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}"
                      {% if request.resolver_match.url_name == 'shipment_import' %}aria-current="page"{% endif %}>Import</a>
                   <a href="{% url 'documents:shipment_statement' %}"
                      class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition {% if request.resolver_match.url_name == 'shipment_statement' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}"
                      {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>Statement</a>
-                </nav>
+                </div>
               </details>
             </details>
           </section>

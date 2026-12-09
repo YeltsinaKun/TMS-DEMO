@@ -53,6 +53,16 @@ class ShipmentDocumentNavigationTests(TestCase):
         self.assertContains(response, 'href="/documents/shipment/import/"')
         self.assertContains(response, 'aria-current="page"')
 
+        html = response.content.decode()
+        documents_group = html.split('aria-label="Documents navigation">', 1)[1].split(
+            "</section>", 1
+        )[0]
+        documents_toggle = documents_group.split("</summary>", 1)[0]
+        self.assertNotIn("bg-blue-50", documents_toggle)
+        self.assertEqual(documents_group.count("border-l"), 1)
+        self.assertNotIn("<nav", documents_group)
+        self.assertIn('role="group" aria-label="Shipment pages"', documents_group)
+
     def test_statement_page_activates_its_link_and_opens_both_groups(self):
         user = get_user_model().objects.create_user(
             username="statement-staff", password="test-pass"
