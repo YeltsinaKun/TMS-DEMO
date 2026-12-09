@@ -150,7 +150,30 @@
 
         <section>
           <h3 class="mb-3 text-sm font-bold text-slate-800">Chuyến và lãi lỗ</h3>
-          <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-500">Sẽ có ở bước lãi/lỗ</div>
+          {% if selected_order.profit_trip_rows %}
+            <div class="space-y-3">
+              {% for row in selected_order.profit_trip_rows %}
+                <article class="rounded-lg border border-slate-200 bg-white p-3 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-slate-800">{{ row.trip.trip_code }}</span>
+                    <span class="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">{{ row.trip.get_status_display }}</span>
+                  </div>
+                  <p class="mt-2 text-slate-600">Doanh thu đơn vào chuyến: <span class="font-semibold text-slate-800">{{ row.order_revenue_display }}</span></p>
+                  {% if row.profit.is_cancelled %}
+                    <p class="mt-1 font-semibold text-slate-600">Đã hủy</p>
+                  {% else %}
+                    <p class="mt-1 text-slate-600">Doanh thu chuyến {{ row.revenue_display }} − Chi phí {{ row.cost_display }} = <span class="font-bold {{ row.profit_class }}">{{ row.profit_display }}</span></p>
+                    {% if row.profit.is_provisional %}
+                      <span class="mt-2 inline-flex rounded-md bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800">Tạm tính</span>
+                      <p class="mt-1 text-[10px] leading-4 text-slate-500">{{ row.profit.provisional_reasons|join:", " }}</p>
+                    {% endif %}
+                  {% endif %}
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-500">Chưa gán chuyến</div>
+          {% endif %}
         </section>
 
         <section>

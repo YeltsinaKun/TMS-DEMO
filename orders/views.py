@@ -8,7 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from dispatch.models import OrderTripAllocation
+from dispatch.models import OrderTripAllocation, Trip
+from dispatch.services.profit import calculate_trip_profits, format_vnd
 from orders.models import Order
 
 LATE_WARNING_HOURS = 4  # Mặc định chờ xác nhận với nghiệp vụ.
@@ -18,6 +19,7 @@ SAVED_VIEWS = (
     ("unassigned", "Chưa gán chuyến"),
     ("in_transit", "Đang vận chuyển"),
     ("late", "Giao trễ"),
+    ("loss_trip", "Đơn thuộc chuyến lỗ"),
 )
 SORT_FIELDS = {
     "delivery": "requested_delivery_at",
@@ -26,7 +28,7 @@ SORT_FIELDS = {
 }
 
 
-def _view_queryset(queryset, view_name, now):
+def _view_queryset(queryset, view_name, now, loss_trip_ids=()):
     if view_name == "unassigned":
         return queryset.filter(status=Order.Status.CONFIRMED, trip__isnull=True)
     if view_name == "in_transit":
@@ -35,6 +37,10 @@ def _view_queryset(queryset, view_name, now):
         return queryset.filter(
             requested_delivery_at__lt=now,
         ).exclude(status__in=(Order.Status.DELIVERED, Order.Status.CANCELLED))
+    if view_name == "loss_trip":
+        return queryset.filter(
+            Q(trip_id__in=loss_trip_ids) | Q(ordertripallocation__trip_id__in=loss_trip_ids)
+        ).distinct()
     return queryset
 
 
@@ -63,6 +69,13 @@ def _format_volume(value):
 def order_list(request):
     now = timezone.localtime()
     warning_until = now + timedelta(hours=LATE_WARNING_HOURS)
+    all_trips = list(Trip.objects.only("id", "status", "is_empty_return"))
+    trip_profit_by_id = calculate_trip_profits(all_trips)
+    loss_trip_ids = {
+        trip_id
+        for trip_id, profit in trip_profit_by_id.items()
+        if not profit.is_cancelled and profit.profit_vnd is not None and profit.profit_vnd < 0
+    }
     view_name = request.GET.get("view", "all")
     if view_name not in dict(SAVED_VIEWS):
         view_name = "all"
@@ -87,9 +100,10 @@ def order_list(request):
         queryset = queryset.filter(status=status)
 
     view_counts = {
-        name: _view_queryset(queryset, name, now).count() for name, _label in SAVED_VIEWS
+        name: _view_queryset(queryset, name, now, loss_trip_ids).count()
+        for name, _label in SAVED_VIEWS
     }
-    filtered_orders = _view_queryset(queryset, view_name, now)
+    filtered_orders = _view_queryset(queryset, view_name, now, loss_trip_ids)
     total_count = view_counts[view_name]
 
     per_page = request.GET.get("per", "10")
@@ -113,7 +127,7 @@ def order_list(request):
     for order in page_obj.object_list:
         order.weight_display = _format_integer(order.weight_kg)
         order.volume_display = _format_volume(order.volume_m3)
-        order.revenue_display = f"{_format_integer(order.revenue_vnd)} đ"
+        order.revenue_display = format_vnd(order.revenue_vnd)
         order.delivery_label = ""
         if order.status == Order.Status.DELIVERED:
             if order.actual_delivery_at and order.actual_delivery_at > order.requested_delivery_at:
@@ -154,10 +168,12 @@ def order_list(request):
     selected_id = request.GET.get("selected", "")
     if selected_id.isdigit():
         selected_order = get_object_or_404(
-            Order.objects.select_related("customer", "pickup_location", "delivery_location"),
+            Order.objects.select_related(
+                "customer", "pickup_location", "delivery_location", "trip", "created_by"
+            ),
             pk=int(selected_id),
         )
-        selected_order.revenue_display = f"{_format_integer(selected_order.revenue_vnd)} đ"
+        selected_order.revenue_display = format_vnd(selected_order.revenue_vnd)
         selected_order.status_class = {
             Order.Status.DRAFT: "bg-slate-100 text-slate-700",
             Order.Status.CONFIRMED: "bg-cyan-50 text-cyan-800",
@@ -166,12 +182,57 @@ def order_list(request):
             Order.Status.DELIVERED: "bg-emerald-50 text-emerald-800",
             Order.Status.CANCELLED: "bg-slate-200 text-slate-600",
         }[selected_order.status]
+        allocations = list(
+            OrderTripAllocation.objects.filter(order=selected_order).select_related("trip")
+        )
+        related_trips = {}
+        order_revenue_by_trip = {}
+        if selected_order.trip_id:
+            related_trips[selected_order.trip_id] = selected_order.trip
+            order_revenue_by_trip[selected_order.trip_id] = (
+                0
+                if selected_order.status == Order.Status.CANCELLED
+                else int(selected_order.revenue_vnd)
+            )
+        for allocation in allocations:
+            related_trips[allocation.trip_id] = allocation.trip
+            if allocation.trip_id == selected_order.trip_id:
+                continue
+            order_revenue_by_trip[allocation.trip_id] = (
+                0
+                if selected_order.status == Order.Status.CANCELLED
+                else int(allocation.revenue_vnd_allocated)
+            )
+
+        selected_order.profit_trip_rows = []
+        for trip_id, trip in related_trips.items():
+            trip_profit = trip_profit_by_id[trip_id]
+            selected_order.profit_trip_rows.append(
+                {
+                    "trip": trip,
+                    "order_revenue_display": format_vnd(order_revenue_by_trip.get(trip_id, 0)),
+                    "profit": trip_profit,
+                    "revenue_display": format_vnd(trip_profit.revenue_vnd),
+                    "cost_display": format_vnd(trip_profit.cost_vnd),
+                    "profit_display": (
+                        format_vnd(trip_profit.profit_vnd)
+                        if trip_profit.profit_vnd is not None
+                        else ""
+                    ),
+                    "profit_class": (
+                        "text-rose-700"
+                        if trip_profit.profit_vnd is not None and trip_profit.profit_vnd < 0
+                        else "text-emerald-700"
+                    ),
+                }
+            )
 
     context = {
         "orders_page": page_obj,
         "view_tabs": view_tabs,
         "view_name": view_name,
         "view_counts": view_counts,
+        "loss_trip_count": view_counts["loss_trip"],
         "query": query,
         "status": status,
         "status_choices": Order.Status.choices,

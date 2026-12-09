@@ -63,7 +63,15 @@
 
     <section class="min-w-0 space-y-3" aria-labelledby="trips-title">
       <header class="flex items-end justify-between gap-2 px-1">
-        <div><h2 id="trips-title" class="text-sm font-bold text-slate-900">Chuyến hôm nay</h2><p class="mt-0.5 text-xs text-slate-500">Ngày {{ selected_date|date:"d/m/Y" }} · {{ trip_count }} chuyến</p></div>
+        <div class="min-w-0">
+          <h2 id="trips-title" class="text-sm font-bold text-slate-900">Chuyến hôm nay</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Ngày {{ selected_date|date:"d/m/Y" }} · {{ trip_count }} chuyến</p>
+          <div class="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+            <p class="font-semibold text-slate-700">Tổng trong ngày</p>
+            <p class="mt-1 text-slate-600">Doanh thu {{ daily_profit.revenue }} · Chi phí {{ daily_profit.cost }} · Lãi/lỗ <span class="font-bold {{ daily_profit.profit_class }}">{{ daily_profit.profit }}</span></p>
+            <p class="mt-1 text-[11px] text-slate-500">{{ daily_profit.provisional_trip_count }} chuyến tạm tính</p>
+          </div>
+        </div>
       </header>
       {% for trip in trips %}
         <article class="overflow-hidden rounded-xl border bg-white shadow-sm {% if selected_trip.pk == trip.pk %}border-blue-400 ring-2 ring-blue-100{% else %}border-slate-200{% endif %}" aria-label="Chuyến {{ trip.trip_code }}">
@@ -119,7 +127,14 @@
             {% else %}
               <p class="mt-2 text-xs text-slate-400">Chưa có đơn được gán</p>
             {% endif %}
-            <p class="mt-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">Lãi/lỗ: sẽ có ở bước sau</p>
+            <div class="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+              {% if trip.profit.is_cancelled %}
+                <p class="font-semibold text-slate-600">Đã hủy</p>
+              {% else %}
+                <p class="font-medium text-slate-600">Doanh thu {{ trip.revenue_display }} − Chi phí {{ trip.cost_display }} = <span class="font-bold {{ trip.profit_class }}">{{ trip.profit_display }}</span></p>
+                {% if trip.profit.is_provisional %}<span class="mt-1 inline-flex rounded-md bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800">Tạm tính</span>{% endif %}
+              {% endif %}
+            </div>
             {% if trip.feedback %}
               <p class="mt-2 rounded-lg border px-3 py-2 text-xs {% if trip.feedback == 'Đã gán đơn vào chuyến' or trip.feedback == 'Đã bỏ gán đơn' %}border-emerald-200 bg-emerald-50 text-emerald-800{% else %}border-rose-200 bg-rose-50 text-rose-800{% endif %}" role="status">{{ trip.feedback }}</p>
             {% endif %}

@@ -10,6 +10,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from dispatch.models import OrderTripAllocation, Trip
+from dispatch.services.profit import (
+    calculate_trip_profits,
+    format_vnd,
+    summarize_trip_profits,
+)
 from orders.models import Order
 
 BUSINESS_TIME_ZONE = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -98,6 +103,15 @@ def _board_context(selected_date, selected_trip_id=None, trip_feedback=None, pag
         .order_by("planned_start_at", "trip_code")
     )
     trip_ids = [trip.pk for trip in trips]
+    profit_by_trip = calculate_trip_profits(trips)
+    daily_profit = summarize_trip_profits(profit_by_trip.values())
+    daily_profit_display = {
+        "revenue": format_vnd(daily_profit.revenue_vnd),
+        "cost": format_vnd(daily_profit.cost_vnd),
+        "profit": format_vnd(daily_profit.profit_vnd),
+        "profit_class": "text-rose-700" if daily_profit.profit_vnd < 0 else "text-emerald-700",
+        "provisional_trip_count": daily_profit.provisional_trip_count,
+    }
 
     direct_orders_by_trip = {trip_id: [] for trip_id in trip_ids}
     direct_loads = {trip_id: 0 for trip_id in trip_ids}
@@ -137,6 +151,17 @@ def _board_context(selected_date, selected_trip_id=None, trip_feedback=None, pag
         trip.status_class = STATUS_CLASSES[trip.status]
         trip.assigned_count = len(trip.direct_orders) + len(trip.allocations)
         trip.feedback = (trip_feedback or {}).get(trip.pk, "")
+        trip.profit = profit_by_trip[trip.pk]
+        trip.revenue_display = format_vnd(trip.profit.revenue_vnd)
+        trip.cost_display = format_vnd(trip.profit.cost_vnd)
+        trip.profit_display = (
+            format_vnd(trip.profit.profit_vnd) if trip.profit.profit_vnd is not None else ""
+        )
+        trip.profit_class = (
+            "text-rose-700"
+            if trip.profit.profit_vnd is not None and trip.profit.profit_vnd < 0
+            else "text-emerald-700"
+        )
         if trip.pk == selected_trip_id:
             selected_trip = trip
 
@@ -158,6 +183,7 @@ def _board_context(selected_date, selected_trip_id=None, trip_feedback=None, pag
         "selected_date_value": selected_date.isoformat(),
         "trips": trips,
         "trip_count": len(trips),
+        "daily_profit": daily_profit_display,
         "pending_orders": pending_orders,
         "pending_count": len(pending_orders),
         "selected_trip": selected_trip,
