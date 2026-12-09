@@ -45,9 +45,6 @@
              {% if request.resolver_match.namespace == 'dispatch' %}aria-current="page"{% endif %}>
             Dispatch
           </a>
-          <span class="flex min-h-10 items-center justify-between rounded-lg px-3 text-sm text-slate-400" aria-disabled="true">
-            <span>Shipments</span><span class="text-[10px]">Sắp có</span>
-          </span>
         </nav>
 
         <p class="mb-2 mt-7 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Danh mục &amp; báo cáo</p>
@@ -65,6 +62,25 @@
             <span>Reports</span><span class="text-[10px]">Sắp có</span>
           </span>
         </nav>
+
+        <details class="group mt-7" {% if request.resolver_match.namespace == 'documents' %}open{% endif %}>
+          <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            <span>Documents</span><span class="text-xs text-slate-400 transition group-open:rotate-180" aria-hidden="true">⌄</span>
+          </summary>
+          <details class="group ml-3" {% if request.resolver_match.namespace == 'documents' %}open{% endif %}>
+            <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-200">
+              <span>Shipment</span><span class="text-xs text-slate-400 transition group-open:rotate-180" aria-hidden="true">⌄</span>
+            </summary>
+            <nav class="ml-3 flex flex-col gap-1" aria-label="Shipment documents">
+              <a href="{% url 'documents:shipment_import' %}"
+                 class="flex min-h-9 items-center rounded-lg px-3 text-sm font-medium transition {% if request.resolver_match.url_name == 'shipment_import' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'shipment_import' %}aria-current="page"{% endif %}>Import</a>
+              <a href="{% url 'documents:shipment_statement' %}"
+                 class="flex min-h-9 items-center rounded-lg px-3 text-sm font-medium transition {% if request.resolver_match.url_name == 'shipment_statement' %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>Statement</a>
+            </nav>
+          </details>
+        </details>
       </aside>
 
       <div id="app-main" class="min-h-screen min-w-0 lg:pl-60">

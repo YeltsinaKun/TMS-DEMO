@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "fleet.apps.FleetConfig",
     "orders.apps.OrdersConfig",
     "dispatch.apps.DispatchConfig",
+    "documents.apps.DocumentsConfig",
 ]
 
 MIDDLEWARE = [
