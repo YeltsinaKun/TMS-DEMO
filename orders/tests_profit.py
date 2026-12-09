@@ -169,4 +169,4 @@ class OrderProfitViewTests(TestCase):
         response = self.client.get(reverse("orders:list"), {"selected": order.pk})
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Chưa gán chuyến")
+        self.assertContains(response, ">Chưa gán chuyến</div>")

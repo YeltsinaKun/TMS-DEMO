@@ -112,7 +112,10 @@ class OrderListViewTests(TestCase):
         response = self.get_orders(selected=str(cancelled.pk))
         self.assertContains(response, "ORD-CANCEL")
         self.assertContains(response, "opacity-50")
-        self.assertContains(response, "Sẽ có ở bước lãi/lỗ")
+        self.assertContains(response, "Chuyến và lãi lỗ")
+        # Nút lọc cũng tên "Chưa gán chuyến", nên khớp theo khối trong drawer.
+        self.assertContains(response, ">Chưa gán chuyến</div>")
+        self.assertNotContains(response, "Sẽ có ở bước lãi/lỗ")
 
         fragment = self.client.get(
             reverse("orders:list"), {"selected": cancelled.pk}, HTTP_HX_REQUEST="true"
