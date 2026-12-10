@@ -9,7 +9,6 @@ from openpyxl.utils.exceptions import InvalidFileException
 REQUIRED_COLUMNS = ("Truck", "Shipment", "Delivery", "Material", "PC", "Name ship")
 RECOMMENDED_COLUMNS = ("Order_no", "Ship_to", "District", "Description")
 PREVIEW_COLUMNS = REQUIRED_COLUMNS + RECOMMENDED_COLUMNS
-EXPECTED_MATERIALS = {"514", "1030HDC", "0720F"}
 MAX_DATA_ROWS_PER_SHEET = 50_000
 PREVIEW_ROW_LIMIT = 10
 
@@ -194,7 +193,6 @@ def _parse_sheet(worksheet):
         for column in missing_recommended
     ]
     preview_rows = []
-    material_first_rows = {}
     shipment_values = set()
     delivery_values = set()
     import_lines = []
@@ -249,9 +247,6 @@ def _parse_sheet(worksheet):
             row_errors.append("Name ship is required.")
 
         material_code = _display_value(_cell(row, column_indexes["material"]))
-        material_key = material_code.upper()
-        if material_code and material_key not in EXPECTED_MATERIALS:
-            material_first_rows.setdefault(material_key, (material_code, row_number))
 
         if row_errors:
             errors.extend(ShipmentImportMessage(row_number, message) for message in row_errors)
@@ -281,14 +276,6 @@ def _parse_sheet(worksheet):
         valid_rows += 1
         shipment_values.add(shipment_no)
         delivery_values.add(delivery_no)
-
-    for material_code, row_number in material_first_rows.values():
-        warnings.append(
-            ShipmentImportMessage(
-                row_number,
-                f"Material code '{material_code}' is outside the expected list.",
-            )
-        )
 
     return (
         ShipmentSheetResult(

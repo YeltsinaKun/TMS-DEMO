@@ -133,26 +133,28 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
         )
         self.assertTrue(all(issue.row_number == 2 for issue in sheet.errors))
 
-    def test_material_warnings_are_distinct_and_shipments_warn_across_trucks(self):
+    def test_unrecognized_material_codes_do_not_warn_but_multiple_trucks_still_warn(self):
         rows = [
             REQUIRED_HEADERS,
-            shipment_row(truck="TRUCK-1", shipment=44, material="Odd code"),
-            shipment_row(truck="TRUCK-2", shipment=44, material="Odd code"),
+            shipment_row(truck="TRUCK-1", shipment=44, material="1130"),
+            shipment_row(truck="TRUCK-2", shipment=44, material="1130"),
+            shipment_row(truck="TRUCK-2", shipment=45, material="3613"),
+            shipment_row(truck="TRUCK-1", shipment=46, material="1748"),
+            shipment_row(truck="TRUCK-1", shipment=47, material="1139"),
         ]
-        sheet = parse_shipment_workbook(make_workbook([("Warnings", rows)])).sheets[0]
+        result = parse_shipment_workbook(make_workbook([("Warnings", rows)]))
+        sheet = result.sheets[0]
 
-        self.assertEqual(
-            len([item for item in sheet.warnings if "Material code" in item.message]), 1
-        )
+        self.assertTrue(sheet.is_valid)
+        self.assertEqual(sheet.valid_rows, 5)
+        self.assertFalse(any("Material code" in item.message for item in sheet.warnings))
         self.assertEqual(
             len([item for item in sheet.warnings if "multiple trucks" in item.message]), 1
         )
-        row_warnings = [
-            item
-            for item in sheet.warnings
-            if "Material code" in item.message or "multiple trucks" in item.message
-        ]
-        self.assertTrue(all(item.row_number is not None for item in row_warnings))
+        self.assertEqual(
+            {line.material_code for shipment in result.shipments for line in shipment.lines},
+            {"1130", "3613", "1748", "1139"},
+        )
 
     def test_pc_header_accepts_space_and_trailing_period_variants(self):
         for pc_header in (" PC", "pc."):
