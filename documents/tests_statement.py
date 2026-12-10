@@ -310,7 +310,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertIn('colspan="3" rowspan="2"', table_html)
         self.assertIn('colspan="3" class="border border-slate-200 bg-primary-light', table_html)
         self.assertIn(
-            '<th colspan="3" class="border border-slate-200 bg-slate-50 text-right', table_html
+            '<th colspan="3" class="border border-slate-200 bg-slate-50 text-center', table_html
         )
 
         body = html.split("<tbody", 1)[1].split("</tbody>", 1)[0]
