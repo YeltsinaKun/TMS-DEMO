@@ -1,0 +1,13 @@
+<div id="statement-export"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if can_export %}
+    <a href="{% url 'documents:shipment_statement_export' %}?date={{ selected_date|date:'Y-m-d' }}&amp;sort={{ sort_order }}"
+       class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary-light">
+      Xuất Excel
+    </a>
+  {% else %}
+    <span aria-disabled="true"
+          class="inline-flex min-h-10 shrink-0 cursor-not-allowed items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-white opacity-50">
+      Xuất Excel
+    </span>
+  {% endif %}
+</div>

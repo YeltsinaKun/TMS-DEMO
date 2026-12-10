@@ -2,6 +2,7 @@ import hashlib
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
@@ -12,6 +13,7 @@ from documents.services.shipment_import import (
     parse_shipment_workbook,
 )
 from documents.services.shipment_statement import build_shipment_statement
+from documents.services.shipment_statement_export import build_statement_workbook
 from documents.services.shipment_store import store_shipment_import
 from documents.upload_handlers import MAX_UPLOAD_SIZE
 
@@ -159,6 +161,8 @@ def _render_import_result(
 @require_GET
 def shipment_statement(request):
     raw_date = request.GET.get("date", timezone.localdate().isoformat())
+    sort_order = _statement_sort_order(request)
+    is_htmx = request.headers.get("HX-Request") == "true"
     try:
         statement_date = date.fromisoformat(raw_date)
     except ValueError:
@@ -166,19 +170,17 @@ def shipment_statement(request):
         return render(
             request,
             template_name,
-            {"error_message": "Choose a valid date."},
+            {
+                "error_message": "Choose a valid date.",
+                "sort_order": sort_order,
+                "is_htmx": is_htmx,
+                "can_export": False,
+            },
             status=400,
         )
 
-    sort_order = request.GET.get("sort", "asc")
-    if sort_order not in {"asc", "desc"}:
-        sort_order = "asc"
-
-    batch = ImportBatch.objects.filter(statement_date=statement_date, is_active=True).first()
-    statement = None
-    if batch is not None:
-        lines = ShipmentLine.objects.filter(shipment__batch=batch).select_related("shipment")
-        statement = build_shipment_statement(lines, sort_order=sort_order)
+    batch, statement = _get_statement_data(statement_date, sort_order)
+    can_export = bool(batch and statement and statement.rows)
 
     return render(
         request,
@@ -188,8 +190,47 @@ def shipment_statement(request):
             "sort_order": sort_order,
             "batch": batch,
             "statement": statement,
+            "is_htmx": is_htmx,
+            "can_export": can_export,
         },
     )
+
+
+@login_required
+@require_GET
+def shipment_statement_export(request):
+    raw_date = request.GET.get("date", timezone.localdate().isoformat())
+    try:
+        statement_date = date.fromisoformat(raw_date)
+    except ValueError:
+        return HttpResponseBadRequest("Choose a valid date.")
+
+    sort_order = _statement_sort_order(request)
+    batch, statement = _get_statement_data(statement_date, sort_order)
+    if batch is None or statement is None or not statement.rows:
+        return HttpResponseNotFound("No shipment statement data for this date.")
+
+    response = HttpResponse(
+        build_statement_workbook(statement, statement_date),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = (
+        f'attachment; filename="BANG_KE_{statement_date:%d-%m-%Y}.xlsx"'
+    )
+    return response
+
+
+def _statement_sort_order(request):
+    sort_order = request.GET.get("sort", "asc")
+    return sort_order if sort_order in {"asc", "desc"} else "asc"
+
+
+def _get_statement_data(statement_date, sort_order):
+    batch = ImportBatch.objects.filter(statement_date=statement_date, is_active=True).first()
+    if batch is None:
+        return None, None
+    lines = ShipmentLine.objects.filter(shipment__batch=batch).select_related("shipment")
+    return batch, build_shipment_statement(lines, sort_order=sort_order)
 
 
 def _statement_template(request):

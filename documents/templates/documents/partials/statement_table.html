@@ -98,3 +98,6 @@
     </div>
   </section>
 {% endif %}
+{% if is_htmx %}
+  {% include "documents/partials/statement_export_button.html" with oob=True %}
+{% endif %}
