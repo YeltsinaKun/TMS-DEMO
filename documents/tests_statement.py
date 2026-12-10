@@ -283,6 +283,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertNotIn('tabindex="0"', table_html)
         self.assertNotIn("sticky", table_html)
         self.assertNotIn("focus-visible", table_html)
+        self.assertIn("statement-grid", table_html)
         self.assertNotIn("<script", statement_html)
         self.assertNotIn("data-resize-handle", table_html)
         for resize_marker in (
@@ -304,9 +305,6 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertNotIn(">Z</th>", letter_row)
         self.assertIn('colspan="6" rowspan="2"', table_html)
         self.assertIn('colspan="3" rowspan="2"', table_html)
-        self.assertIn('colspan="3" rowspan="2" class="border-r border-b', table_html)
-        self.assertIn('<th colspan="3" class="border-r border-b', table_html)
-
         body = html.split("<tbody", 1)[1].split("</tbody>", 1)[0]
         self.assertEqual(body.count("TRUCK-TEST-A"), 1)
         totals = html.split("<tfoot", 1)[1].split("</tfoot>", 1)[0]

@@ -22,5 +22,22 @@
   --color-blue-800: #2563EB;
 }
 
+@layer components {
+  .statement-grid th,
+  .statement-grid td {
+    border-right: 1px solid var(--color-slate-200);
+    border-bottom: 1px solid var(--color-slate-200);
+  }
+
+  .statement-grid tr > :last-child {
+    border-right: 0;
+  }
+
+  .statement-grid tfoot th,
+  .statement-grid tfoot td {
+    border-bottom: 0;
+  }
+}
+
 @source "../../templates";
 @source "../../core";
