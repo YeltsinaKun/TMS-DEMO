@@ -3,6 +3,45 @@
     {{ error_message|truncatechars:240 }}
   </div>
 {% elif result %}
+  {% if saved_batch %}
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+      Saved {{ saved_batch.shipment_count }} shipments and {{ saved_batch.line_count }} line items for {{ saved_batch.statement_date|date:"d/m/Y" }} (import #{{ import_number }}).
+    </div>
+  {% elif confirmation_required %}
+    <section class="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900" aria-labelledby="replace-confirmation-heading">
+      <h2 id="replace-confirmation-heading" class="font-semibold">Confirm new import</h2>
+      {% if active_batch_changed %}
+        <p>The active batch changed while you were confirming. Review the current batch details below.</p>
+      {% endif %}
+      {% if duplicate_file %}
+        <p>This file has already been imported for {{ statement_date|date:"d/m/Y" }} (import #{{ active_import_number }}).</p>
+      {% endif %}
+      <p>{{ statement_date|date:"d/m/Y" }} already has active data imported at {{ active_batch.imported_at|date:"H:i" }} by {{ active_batch.imported_by.get_username }}. Save the new version and move the previous one to history?</p>
+      <div>
+        <input type="hidden" name="confirm_batch_id" value="{{ active_batch.pk }}" form="shipment-import-form">
+        <input type="hidden" name="confirm_statement_date" value="{{ statement_date|date:'Y-m-d' }}" form="shipment-import-form">
+        <input type="hidden" name="confirm_file_sha256" value="{{ file_sha256 }}" form="shipment-import-form">
+        <button type="submit" name="action" value="confirm" form="shipment-import-form" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary-light">
+          Confirm and save new version
+        </button>
+      </div>
+    </section>
+  {% elif can_save %}
+    <div class="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-emerald-900">Validation passed. Save this workbook for {{ statement_date|date:"d/m/Y" }}?</p>
+      <button type="submit" name="action" value="save" form="shipment-import-form" class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary-light">
+        Save
+      </button>
+    </div>
+  {% elif result.is_valid %}
+    <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-slate-600">Validation passed. Choose a statement date to enable saving.</p>
+      <button type="button" disabled class="inline-flex min-h-10 shrink-0 cursor-not-allowed items-center justify-center rounded-lg bg-slate-300 px-4 text-sm font-semibold text-white">
+        Save
+      </button>
+    </div>
+  {% endif %}
+
   <section class="space-y-4" aria-labelledby="validation-results-heading">
     <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <h2 id="validation-results-heading" class="text-sm font-semibold text-slate-900">Validation results</h2>

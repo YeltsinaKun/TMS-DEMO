@@ -1,11 +1,17 @@
+import hashlib
+from datetime import date
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from documents.models import ImportBatch
 from documents.services.shipment_import import (
     ShipmentWorkbookError,
     parse_shipment_workbook,
 )
+from documents.services.shipment_store import store_shipment_import
 from documents.upload_handlers import MAX_UPLOAD_SIZE
 
 
@@ -13,12 +19,39 @@ from documents.upload_handlers import MAX_UPLOAD_SIZE
 @require_http_methods(["GET", "POST"])
 def shipment_import(request):
     if request.method == "GET":
-        return render(request, "documents/import.html")
+        return render(
+            request,
+            "documents/import.html",
+            {"today": timezone.localdate().isoformat()},
+        )
+
+    action = request.POST.get("action", "validate")
+    if action not in {"validate", "save", "confirm"}:
+        return _render_import_result(request, error_message="Choose Validate or Save.", status=400)
+
+    raw_statement_date = request.POST.get("statement_date", "").strip()
+    statement_date = None
+    if raw_statement_date:
+        try:
+            statement_date = date.fromisoformat(raw_statement_date)
+        except ValueError:
+            return _render_import_result(
+                request,
+                error_message="Choose a valid statement date.",
+                status=400,
+            )
+    elif action in {"save", "confirm"}:
+        return _render_import_result(
+            request,
+            error_message="Choose a statement date before saving.",
+            status=400,
+        )
 
     files = request.FILES
     upload = files.get("workbook")
     error_message = None
     result = None
+    file_sha256 = None
 
     if upload is None and any(
         getattr(handler, "oversized", False) for handler in request.upload_handlers
@@ -31,20 +64,93 @@ def shipment_import(request):
     elif upload.size > MAX_UPLOAD_SIZE:
         error_message = "The file is larger than the 10 MB limit."
     else:
+        file_sha256 = hashlib.sha256(upload.read()).hexdigest()
+        upload.seek(0)
         try:
             result = parse_shipment_workbook(upload)
         except ShipmentWorkbookError as error:
             error_message = str(error)
 
+    if error_message:
+        return _render_import_result(
+            request,
+            error_message=error_message,
+            filename=upload.name if upload else None,
+            result=result,
+            statement_date=statement_date,
+            status=400,
+        )
+
+    context = {
+        "filename": upload.name,
+        "file_sha256": file_sha256,
+        "result": result,
+        "statement_date": statement_date,
+        "can_save": result.is_valid and statement_date is not None,
+    }
+    if not result.is_valid or action == "validate":
+        return _render_import_result(request, **context)
+
+    active_batch = ImportBatch.objects.filter(
+        statement_date=statement_date,
+        is_active=True,
+    ).first()
+    confirmed_batch_id = request.POST.get("confirm_batch_id", "")
+    confirmed_active = (
+        action == "confirm"
+        and active_batch
+        and str(active_batch.pk) == str(confirmed_batch_id)
+        and request.POST.get("confirm_statement_date") == raw_statement_date
+        and request.POST.get("confirm_file_sha256") == file_sha256
+    )
+
+    if active_batch and not confirmed_active:
+        context.update(
+            {
+                "active_batch": active_batch,
+                "active_import_number": ImportBatch.objects.filter(
+                    statement_date=statement_date
+                ).count(),
+                "duplicate_file": active_batch.file_sha256 == file_sha256,
+                "confirmation_required": True,
+                "active_batch_changed": action == "confirm",
+            }
+        )
+        return _render_import_result(request, **context)
+
+    batch, import_number = store_shipment_import(
+        result=result,
+        statement_date=statement_date,
+        source_filename=upload.name,
+        file_sha256=file_sha256,
+        user=request.user,
+    )
+    context.update({"saved_batch": batch, "import_number": import_number})
+    return _render_import_result(request, **context)
+
+
+def _render_import_result(
+    request,
+    *,
+    error_message=None,
+    filename=None,
+    result=None,
+    statement_date=None,
+    status=200,
+    **context,
+):
     return render(
         request,
         "documents/partials/import_result.html",
         {
             "error_message": error_message,
-            "filename": upload.name if upload else None,
+            "filename": filename,
             "result": result,
+            "statement_date": statement_date,
+            "can_save": bool(result and result.is_valid and statement_date),
+            **context,
         },
-        status=400 if error_message else 200,
+        status=status,
     )
 
 
