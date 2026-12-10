@@ -50,20 +50,25 @@ class ShipmentDocumentNavigationTests(TestCase):
                     f"/accounts/login/?next={reverse(f'documents:{page_name}')}",
                 )
 
-    def test_both_pages_render_placeholder_template(self):
+    def test_import_and_statement_pages_render_their_templates(self):
         get_user_model().objects.create_user(username="document-staff", password="test-pass")
         self.client.login(username="document-staff", password="test-pass")
 
-        for page_name, title in (
-            ("shipment_import", "Import"),
-            ("shipment_statement", "Statement"),
+        for page_name, title, template_name, page_text in (
+            ("shipment_import", "Import", "documents/import.html", "Upload workbook"),
+            (
+                "shipment_statement",
+                "Statement",
+                "documents/placeholder.html",
+                "This page is under construction.",
+            ),
         ):
             with self.subTest(page=page_name):
                 response = self.client.get(reverse(f"documents:{page_name}"))
                 self.assertEqual(response.status_code, 200)
-                self.assertTemplateUsed(response, "documents/placeholder.html")
+                self.assertTemplateUsed(response, template_name)
                 self.assertContains(response, title)
-                self.assertContains(response, "This page is under construction.")
+                self.assertContains(response, page_text)
 
     def test_sidebar_shows_document_links_on_an_authenticated_page(self):
         user = get_user_model().objects.create_user(username="sidebar-staff", password="test-pass")
