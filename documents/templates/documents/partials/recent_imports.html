@@ -1,0 +1,49 @@
+<section id="recent-imports"{% if oob %} hx-swap-oob="true"{% endif %} class="mt-6 space-y-3" aria-labelledby="recent-imports-heading">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="recent-imports-heading" class="text-sm font-semibold text-slate-900">Recent imports</h2>
+  </div>
+  {% if recent_imports %}
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+        <thead class="bg-slate-50 text-xs font-semibold text-slate-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">File</th>
+            <th scope="col" class="px-4 py-3">Statement date</th>
+            <th scope="col" class="px-4 py-3">Imported at</th>
+            <th scope="col" class="px-4 py-3">Imported by</th>
+            <th scope="col" class="px-4 py-3 text-right">Shipments</th>
+            <th scope="col" class="px-4 py-3 text-right">Rows</th>
+            <th scope="col" class="px-4 py-3">Status</th>
+            <th scope="col" class="px-4 py-3"><span class="sr-only">Statement</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for batch in recent_imports %}
+            <tr>
+              <td class="max-w-64 truncate px-4 py-3 text-slate-900" title="{{ batch.source_filename }}">{{ batch.source_filename|truncatechars:60 }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ batch.statement_date|date:"d/m/Y" }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ batch.imported_at|date:"H:i" }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ batch.imported_by.get_username }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">{{ batch.shipment_count }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">{{ batch.line_count }}</td>
+              <td class="px-4 py-3">
+                {% if batch.is_active %}
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">Active</span>
+                {% else %}
+                  <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Replaced</span>
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-right">
+                {% if batch.is_active %}
+                  <a href="{% url 'documents:shipment_statement' %}?date={{ batch.statement_date|date:'Y-m-d' }}" class="font-medium text-primary hover:underline">View statement</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">No imports yet</p>
+  {% endif %}
+</section>

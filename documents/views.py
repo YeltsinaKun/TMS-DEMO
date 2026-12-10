@@ -37,7 +37,11 @@ def shipment_import(request):
 
 def _render_import_page(request):
     today = timezone.localdate()
-    context = {"today": today.isoformat(), "selected_date": today.isoformat()}
+    context = {
+        "today": today.isoformat(),
+        "selected_date": today.isoformat(),
+        "recent_imports": _recent_imports(),
+    }
     pending = _get_pending_import(request.user)
     if pending is not None:
         try:
@@ -222,7 +226,13 @@ def _handle_pending_import_action(request, action):
         user=request.user,
     )
     pending.delete()
-    context.update({"saved_batch": batch, "import_number": import_number})
+    context.update(
+        {
+            "saved_batch": batch,
+            "import_number": import_number,
+            "refresh_recent_imports": True,
+        }
+    )
     return _render_import_result(request, **context)
 
 
@@ -236,18 +246,26 @@ def _render_import_result(
     status=200,
     **context,
 ):
+    result_context = {
+        "error_message": error_message,
+        "filename": filename,
+        "result": result,
+        "statement_date": statement_date,
+        "is_htmx": request.headers.get("HX-Request") == "true",
+        **context,
+    }
+    if result_context.get("refresh_recent_imports"):
+        result_context["recent_imports"] = _recent_imports()
     return render(
         request,
         "documents/partials/import_result.html",
-        {
-            "error_message": error_message,
-            "filename": filename,
-            "result": result,
-            "statement_date": statement_date,
-            **context,
-        },
+        result_context,
         status=status,
     )
+
+
+def _recent_imports():
+    return ImportBatch.objects.select_related("imported_by").order_by("-imported_at")[:10]
 
 
 @login_required

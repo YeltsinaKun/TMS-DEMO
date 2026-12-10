@@ -139,3 +139,6 @@
     {% endfor %}
   </section>
 {% endif %}
+{% if is_htmx and refresh_recent_imports %}
+  {% include "documents/partials/recent_imports.html" with oob=True %}
+{% endif %}
