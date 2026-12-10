@@ -118,6 +118,14 @@ class ShipmentStatementWorkbookTests(TestCase):
         with self.assertRaises(ValueError):
             build_statement_workbook(empty_statement, self.statement_date)
 
+    def test_workbook_author_metadata_is_blank(self):
+        workbook = load_workbook(
+            BytesIO(build_statement_workbook(make_statement(), self.statement_date))
+        )
+
+        self.assertIsNone(workbook.properties.creator)
+        self.assertIsNone(workbook.properties.lastModifiedBy)
+
     def test_user_text_that_looks_like_a_formula_remains_literal(self):
         statement = make_statement()
         formula_like_row = StatementRow(

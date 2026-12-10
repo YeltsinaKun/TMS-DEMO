@@ -29,6 +29,8 @@ def build_statement_workbook(statement, statement_date) -> bytes:
         raise ValueError("Cannot export an empty shipment statement.")
 
     workbook = Workbook()
+    workbook.properties.creator = ""
+    workbook.properties.lastModifiedBy = ""
     worksheet = workbook.active
     worksheet.title = "BẢNG KÊ"
 
