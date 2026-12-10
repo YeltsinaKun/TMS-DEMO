@@ -4,13 +4,14 @@ from datetime import date
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
-from documents.models import ImportBatch
+from documents.models import ImportBatch, ShipmentLine
 from documents.services.shipment_import import (
     ShipmentWorkbookError,
     parse_shipment_workbook,
 )
+from documents.services.shipment_statement import build_shipment_statement
 from documents.services.shipment_store import store_shipment_import
 from documents.upload_handlers import MAX_UPLOAD_SIZE
 
@@ -155,5 +156,43 @@ def _render_import_result(
 
 
 @login_required
+@require_GET
 def shipment_statement(request):
-    return render(request, "documents/placeholder.html", {"page_title": "Statement"})
+    raw_date = request.GET.get("date", timezone.localdate().isoformat())
+    try:
+        statement_date = date.fromisoformat(raw_date)
+    except ValueError:
+        template_name = _statement_template(request)
+        return render(
+            request,
+            template_name,
+            {"error_message": "Choose a valid date."},
+            status=400,
+        )
+
+    sort_order = request.GET.get("sort", "asc")
+    if sort_order not in {"asc", "desc"}:
+        sort_order = "asc"
+
+    batch = ImportBatch.objects.filter(statement_date=statement_date, is_active=True).first()
+    statement = None
+    if batch is not None:
+        lines = ShipmentLine.objects.filter(shipment__batch=batch).select_related("shipment")
+        statement = build_shipment_statement(lines, sort_order=sort_order)
+
+    return render(
+        request,
+        _statement_template(request),
+        {
+            "selected_date": statement_date,
+            "sort_order": sort_order,
+            "batch": batch,
+            "statement": statement,
+        },
+    )
+
+
+def _statement_template(request):
+    if request.headers.get("HX-Request") == "true":
+        return "documents/partials/statement_table.html"
+    return "documents/statement.html"

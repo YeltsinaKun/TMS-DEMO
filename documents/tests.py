@@ -59,8 +59,8 @@ class ShipmentDocumentNavigationTests(TestCase):
             (
                 "shipment_statement",
                 "Statement",
-                "documents/placeholder.html",
-                "This page is under construction.",
+                "documents/statement.html",
+                "No data for this date",
             ),
         ):
             with self.subTest(page=page_name):
