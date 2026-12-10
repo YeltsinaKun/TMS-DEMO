@@ -73,6 +73,7 @@ class ShipmentStatementWorkbookTests(TestCase):
         self.assertEqual(sheet["H6"].value, "Demo A, Demo B, Demo C")
         self.assertEqual(sheet["I6"].value, None)
         self.assertEqual(sheet["A7"].value, "TỔNG:")
+        self.assertEqual(sheet["A7"].alignment.horizontal, "center")
         self.assertEqual(sheet["D7"].value, "=SUM(D6:D6)")
         self.assertEqual(sheet["E7"].value, "=SUM(E6:E6)")
         self.assertEqual(sheet["F7"].value, "=SUM(F6:F6)")

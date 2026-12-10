@@ -112,7 +112,7 @@ def build_statement_workbook(statement, statement_date) -> bytes:
         worksheet[f"H{row_number}"].alignment = Alignment(
             horizontal="left", vertical="center", wrap_text=True
         )
-    worksheet.cell(total_row, 1).alignment = Alignment(horizontal="right", vertical="center")
+    worksheet.cell(total_row, 1).alignment = Alignment(horizontal="center", vertical="center")
     for column in range(4, 8):
         worksheet.cell(total_row, column).alignment = Alignment(
             horizontal="center", vertical="center"
