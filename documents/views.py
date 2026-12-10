@@ -4,12 +4,13 @@ from hmac import compare_digest
 from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from documents.models import ImportBatch, PendingImport, ShipmentLine
+from documents.models import ImportBatch, PendingImport, Shipment, ShipmentLine
 from documents.services.shipment_import import (
     ShipmentWorkbookError,
     parse_shipment_workbook,
@@ -297,6 +298,24 @@ def _render_import_result(
 
 def _recent_imports():
     return ImportBatch.objects.select_related("imported_by").order_by("-imported_at")[:10]
+
+
+@login_required
+@require_POST
+def shipment_import_clear_history(request):
+    with transaction.atomic():
+        batch_ids = list(ImportBatch.objects.values_list("pk", flat=True))
+        ShipmentLine.objects.filter(shipment__batch_id__in=batch_ids).delete()
+        Shipment.objects.filter(batch_id__in=batch_ids).delete()
+        ImportBatch.objects.filter(pk__in=batch_ids).delete()
+
+    if request.headers.get("HX-Request") == "true":
+        return render(
+            request,
+            "documents/partials/recent_imports.html",
+            {"recent_imports": _recent_imports()},
+        )
+    return redirect("documents:shipment_import")
 
 
 def _set_message_totals(result):

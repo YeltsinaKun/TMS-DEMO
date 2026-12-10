@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import Workbook
 
-from documents.models import ImportBatch, PendingImport
+from documents.models import ImportBatch, PendingImport, Shipment, ShipmentLine
 
 
 def make_workbook():
@@ -28,6 +28,7 @@ class RecentImportTests(TestCase):
         self.client.force_login(self.user)
         self.import_url = reverse("documents:shipment_import")
         self.statement_url = reverse("documents:shipment_statement")
+        self.clear_history_url = reverse("documents:shipment_import_clear_history")
 
     def create_batch(self, index, *, active=True, imported_at=None):
         batch = ImportBatch.objects.create(
@@ -51,6 +52,8 @@ class RecentImportTests(TestCase):
         self.assertContains(response, 'id="recent-imports"')
         self.assertContains(response, "Recent imports")
         self.assertContains(response, "No imports yet")
+        self.assertContains(response, "Delete all imports")
+        self.assertContains(response, "disabled")
 
     def test_recent_list_is_limited_ordered_and_links_only_active_batches(self):
         now = timezone.now()
@@ -73,6 +76,51 @@ class RecentImportTests(TestCase):
         self.assertContains(response, "View statement")
         self.assertContains(response, f"{self.statement_url}?date=2026-01-11")
         self.assertNotContains(response, f"{self.statement_url}?date=2026-01-12")
+        self.assertContains(response, 'hx-confirm="Delete all import history')
+
+    def test_clear_all_imports_deletes_history_and_statement_rows_but_keeps_draft(self):
+        batch = self.create_batch(0)
+        self.create_batch(1, active=False)
+        shipment = Shipment.objects.create(batch=batch, shipment_no=88001)
+        ShipmentLine.objects.create(
+            shipment=shipment,
+            source_sheet="Demo sheet",
+            source_row=2,
+            truck_code="TRUCK-DEMO",
+            delivery_no=99001,
+            customer_name="Demo Customer",
+            material_code="1030HDC",
+            pc=1,
+        )
+        PendingImport.objects.create(
+            user=self.user,
+            source_filename="pending-demo.xlsx",
+            file_sha256="d" * 64,
+            file_data=b"fake pending workbook",
+            statement_date=date(2026, 6, 10),
+        )
+
+        response = self.client.post(self.clear_history_url, HTTP_HX_REQUEST="true")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="recent-imports"')
+        self.assertContains(response, "No imports yet")
+        self.assertEqual(ImportBatch.objects.count(), 0)
+        self.assertEqual(Shipment.objects.count(), 0)
+        self.assertEqual(ShipmentLine.objects.count(), 0)
+        self.assertEqual(PendingImport.objects.count(), 1)
+
+    def test_clear_all_imports_requires_login_and_post(self):
+        self.client.logout()
+
+        response = self.client.post(self.clear_history_url)
+
+        self.assertEqual(response.status_code, 302)
+
+        self.client.force_login(self.user)
+        response = self.client.get(self.clear_history_url)
+
+        self.assertEqual(response.status_code, 405)
 
     def test_successful_import_returns_oob_recent_list_and_full_page_has_one_id(self):
         content = make_workbook()

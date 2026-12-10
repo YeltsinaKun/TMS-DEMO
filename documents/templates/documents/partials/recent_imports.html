@@ -1,6 +1,16 @@
 <section id="recent-imports"{% if oob %} hx-swap-oob="true"{% endif %} class="mt-6 space-y-3" aria-labelledby="recent-imports-heading">
   <div class="flex items-center justify-between gap-3">
     <h2 id="recent-imports-heading" class="text-sm font-semibold text-slate-900">Recent imports</h2>
+    <form method="post" action="{% url 'documents:shipment_import_clear_history' %}"
+          hx-post="{% url 'documents:shipment_import_clear_history' %}"
+          hx-target="#recent-imports"
+          hx-swap="outerHTML"
+          hx-confirm="Delete all import history and its Shipment data? This also clears Statement data and cannot be undone.">
+      {% csrf_token %}
+      <button type="submit" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-primary-light disabled:cursor-not-allowed disabled:opacity-50"{% if not recent_imports %} disabled{% endif %}>
+        Delete all imports
+      </button>
+    </form>
   </div>
   {% if recent_imports %}
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
