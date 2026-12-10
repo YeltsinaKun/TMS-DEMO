@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 venv/
 __pycache__/
@@ -6,7 +8,16 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 node_modules/
-db.sqlite3
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
 static/css/app.css
 static/vendor/htmx.min.js
 docx_qa_render/
