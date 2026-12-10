@@ -278,10 +278,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertContains(response, "Customer A")
         self.assertContains(response, "TỔNG:")
         html = response.content.decode()
-        statement_html = html.split(
-            '<section class="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white"',
-            1,
-        )[1].split("</section>", 1)[0]
+        statement_html = html.split("<section class=", 1)[1].split("</section>", 1)[0]
         table_html = html.split("<table", 1)[1].split("</table>", 1)[0]
         self.assertNotIn('tabindex="0"', table_html)
         self.assertNotIn("sticky", table_html)
@@ -296,8 +293,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             self.assertNotIn(resize_marker, html)
         self.assertNotIn("Sẽ nộp", html)
         self.assertIn(
-            '<th scope="row" class="border border-slate-200 bg-slate-50 '
-            'text-center text-xs font-normal tabular-nums text-slate-500">6</th>',
+            'text-slate-500">6</th>',
             table_html,
         )
         letter_row = table_html.split("<thead", 1)[1].split("</thead>", 1)[0].split("</tr>", 1)[0]
@@ -308,10 +304,8 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertNotIn(">Z</th>", letter_row)
         self.assertIn('colspan="6" rowspan="2"', table_html)
         self.assertIn('colspan="3" rowspan="2"', table_html)
-        self.assertIn('colspan="3" class="border border-slate-200 bg-primary-light', table_html)
-        self.assertIn(
-            '<th colspan="3" class="border border-slate-200 bg-slate-50 text-center', table_html
-        )
+        self.assertIn('colspan="3" rowspan="2" class="border-r border-b', table_html)
+        self.assertIn('<th colspan="3" class="border-r border-b', table_html)
 
         body = html.split("<tbody", 1)[1].split("</tbody>", 1)[0]
         self.assertEqual(body.count("TRUCK-TEST-A"), 1)

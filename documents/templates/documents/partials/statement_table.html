@@ -12,9 +12,9 @@
     <h2 class="text-sm font-semibold text-slate-900">No shipment rows in this batch</h2>
   </div>
 {% else %}
-  <section class="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white" aria-label="Shipment statement">
-    <div class="max-w-full overflow-x-auto" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
-      <table class="w-[1326px] table-fixed border-collapse text-xs text-slate-900">
+  <section class="min-w-0 overflow-hidden rounded-xl border-1 border-slate-300 bg-white" aria-label="Shipment statement">
+    <div class="max-w-full overflow-x-auto rounded-[10px]" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
+      <table class="w-[1221px] table-fixed border-collapse text-xs text-slate-900">
         <colgroup>
           <col style="width: 28px">
           <col style="width: 115px">
@@ -25,77 +25,73 @@
           <col style="width: 125px">
           <col style="width: 113px">
           <col style="width: 321px">
-          <col style="width: 105px">
         </colgroup>
         <thead class="text-slate-900">
           <tr class="h-5">
-            <th scope="col" class="border border-slate-200 bg-slate-50"></th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50"></th>
             {% for letter in "ABCDEFGH" %}
-              <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">{{ letter }}</th>
+              <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs text-slate-500">{{ letter }}</th>
             {% endfor %}
           </tr>
           <tr class="h-5">
-            <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">1</th>
-            <th scope="col" rowspan="2" class="border border-slate-200 bg-white"></th>
-            <th scope="col" colspan="6" rowspan="2" class="border border-slate-200 bg-white text-center font-bold text-primary">BẢNG KÊ NGÀY</th>
-            <th scope="col" colspan="2" rowspan="2" class="border border-slate-200 bg-white"></th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs text-slate-500">1</th>
+            <th scope="col" rowspan="2" class="border-r border-b border-slate-200 last:border-r-0 bg-white"></th>
+            <th scope="col" colspan="6" rowspan="2" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold text-primary">BẢNG KÊ</th>
+            <th scope="col" rowspan="2" class="border-r border-b border-slate-200 last:border-r-0 bg-white"></th>
           </tr>
           <tr class="h-5">
-            <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">2</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs text-slate-500">2</th>
           </tr>
           <tr class="h-5">
-            <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">3</th>
-            <th scope="col" class="border border-slate-200 bg-white"></th>
-            <th scope="col" colspan="3" rowspan="2" class="border border-slate-200 bg-primary-light text-center font-bold text-primary">HCM</th>
-            <th scope="col" colspan="3" class="border border-slate-200 bg-primary-light text-center font-bold text-primary">NGÀY: {{ batch.statement_date|date:"d/m/Y" }}</th>
-            <th scope="col" colspan="2" rowspan="2" class="border border-slate-200 bg-white"></th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs text-slate-500">3</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white"></th>
+            <th scope="col" colspan="3" rowspan="2" class="border-r border-b border-slate-200 last:border-r-0 bg-primary-light text-center font-bold text-primary">HCM</th>
+            <th scope="col" colspan="3" class="border-r border-b border-slate-200 last:border-r-0 bg-primary-light text-center font-bold text-primary">NGÀY: {{ batch.statement_date|date:"d/m/Y" }}</th>
+            <th scope="col" rowspan="2" class="border-r border-b border-slate-200 last:border-r-0 bg-white"></th>
           </tr>
           <tr class="h-5">
-            <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">4</th>
-            <th scope="col" class="border border-slate-200 bg-white"></th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">1030HDC</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">514</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">0720F</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs text-slate-500">4</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white"></th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">1030HDC</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">514</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">0720F</th>
           </tr>
           <tr class="h-5">
-            <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">5</th>
-            <th scope="col" class="border border-slate-200 bg-white px-2 text-left font-bold">Truck</th>
-            <th scope="col" class="border border-slate-200 bg-white"></th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">SHIPMENT</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">HOÁ ĐƠN</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">KÉT NHỰA</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">PALLET</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">CO2</th>
-            <th scope="col" class="border border-slate-200 bg-white text-center font-bold">KHÁCH HÀNG</th>
-            <th scope="col" class="border border-slate-200 bg-white"></th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs text-slate-500">5</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white px-2 text-left font-bold">Truck</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white"></th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">SHIPMENT</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">HOÁ ĐƠN</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">KÉT NHỰA</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">PALLET</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">CO2</th>
+            <th scope="col" class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-bold">KHÁCH HÀNG</th>
           </tr>
         </thead>
         <tbody class="text-slate-900">
           {% for row in statement.rows %}
             <tr class="h-5">
-              <th scope="row" class="border border-slate-200 bg-slate-50 text-center text-xs font-normal tabular-nums text-slate-500">{{ forloop.counter|add:5 }}</th>
-              <td class="border border-slate-200 bg-white px-2 text-left font-semibold">{{ row.truck_code }}</td>
-              <td class="border border-slate-200 bg-white"></td>
-              <td class="border border-slate-200 bg-white text-center font-semibold">{{ row.shipment_no }}</td>
-              <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.invoice_count %}{{ row.invoice_count }}{% endif %}</td>
-              <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.crate_count %}{{ row.crate_count }}{% endif %}</td>
-              <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.pallet_count %}{{ row.pallet_count }}{% endif %}</td>
-              <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
-              <td class="border border-slate-200 bg-white px-2 text-left text-xs whitespace-normal break-words">{{ row.customer_names }}</td>
-              <td class="border border-slate-200 bg-white"></td>
+              <th scope="row" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs font-normal tabular-nums text-slate-500">{{ forloop.counter|add:5 }}</th>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white px-2 text-left font-semibold">{{ row.truck_code }}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white"></td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center font-semibold">{{ row.shipment_no }}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.invoice_count %}{{ row.invoice_count }}{% endif %}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.crate_count %}{{ row.crate_count }}{% endif %}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.pallet_count %}{{ row.pallet_count }}{% endif %}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white px-2 text-left text-xs whitespace-normal break-words">{{ row.customer_names }}</td>
             </tr>
           {% endfor %}
         </tbody>
-        <tfoot class="bg-slate-50 font-bold text-slate-900">
+        <tfoot class="bg-slate-50 font-bold text-slate-900 [&_th]:border-b-0 [&_td]:border-b-0">
           <tr class="h-5">
-            <th scope="row" class="border border-slate-200 bg-slate-50 text-center text-xs font-normal tabular-nums text-slate-500">{{ statement.rows|length|add:6 }}</th>
-            <th colspan="3" class="border border-slate-200 bg-slate-50 text-center font-bold">TỔNG:</th>
-            <td class="border border-slate-200 bg-slate-50 text-center tabular-nums">{% if statement.totals.invoice_count %}{{ statement.totals.invoice_count }}{% endif %}</td>
-            <td class="border border-slate-200 bg-slate-50 text-center tabular-nums">{% if statement.totals.crate_count %}{{ statement.totals.crate_count }}{% endif %}</td>
-            <td class="border border-slate-200 bg-slate-50 text-center tabular-nums">{% if statement.totals.pallet_count %}{{ statement.totals.pallet_count }}{% endif %}</td>
-            <td class="border border-slate-200 bg-slate-50 text-center tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
-            <td class="border border-slate-200 bg-slate-50"></td>
-            <td class="border border-slate-200 bg-slate-50"></td>
+            <th scope="row" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center text-xs font-normal tabular-nums text-slate-500">{{ statement.rows|length|add:6 }}</th>
+            <th colspan="3" class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center font-bold">TỔNG:</th>
+            <td class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center tabular-nums">{% if statement.totals.invoice_count %}{{ statement.totals.invoice_count }}{% endif %}</td>
+            <td class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center tabular-nums">{% if statement.totals.crate_count %}{{ statement.totals.crate_count }}{% endif %}</td>
+            <td class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center tabular-nums">{% if statement.totals.pallet_count %}{{ statement.totals.pallet_count }}{% endif %}</td>
+            <td class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50 text-center tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
+            <td class="border-r border-b border-slate-200 last:border-r-0 bg-slate-50"></td>
           </tr>
         </tfoot>
       </table>
