@@ -14,34 +14,64 @@
       <h2 id="upload-heading" class="text-sm font-semibold text-slate-900">Upload workbook</h2>
       <p class="mt-1 text-xs leading-5 text-slate-500">Choose a statement date and an .xlsx file up to 10 MB. The workbook is checked in memory and saved only after validation.</p>
 
-      <form id="shipment-import-form" method="post" action="{% url 'documents:shipment_import' %}"
-            hx-post="{% url 'documents:shipment_import' %}"
-            hx-encoding="multipart/form-data"
-            hx-target="#import-result"
-            hx-swap="innerHTML"
-            hx-on::before-swap="if (event.detail.xhr.status === 400) event.detail.shouldSwap = true"
-            class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-        {% csrf_token %}
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form id="shipment-import-upload-form" method="post" action="{% url 'documents:shipment_import' %}"
+              hx-post="{% url 'documents:shipment_import' %}"
+              hx-trigger="change from:#workbook-file"
+              hx-include="#statement-date"
+              hx-encoding="multipart/form-data"
+              hx-target="#import-result"
+              hx-swap="innerHTML"
+              hx-on::before-swap="if (event.detail.xhr.status === 400) event.detail.shouldSwap = true"
+              class="min-w-0 flex-1">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="validate">
+          <label for="workbook-file" class="block min-w-0">
+            <span class="mb-1.5 block text-xs font-medium text-slate-700">Shipment workbook (.xlsx)</span>
+            <input id="workbook-file" name="workbook" type="file" accept=".xlsx"
+                   class="block min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:h-10 file:border-0 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light">
+          </label>
+        </form>
+
         <label for="statement-date" class="min-w-0 sm:w-48">
           <span class="mb-1.5 block text-xs font-medium text-slate-700">Statement date</span>
-          <input id="statement-date" name="statement_date" type="date" value="{{ today }}"
+          <input id="statement-date" name="statement_date" type="date" form="shipment-import-actions" value="{{ selected_date|default:today }}"
                  class="block min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-light">
         </label>
-        <label for="workbook-file" class="min-w-0 flex-1">
-          <span class="mb-1.5 block text-xs font-medium text-slate-700">Shipment workbook (.xlsx)</span>
-          <input id="workbook-file" name="workbook" type="file" accept=".xlsx"
-                 class="block min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:h-10 file:border-0 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light">
-        </label>
-        <button type="submit" name="action" value="validate" class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary-light">
-          Validate
-        </button>
-      </form>
+      </div>
     </section>
 
-    <div id="import-result" class="mt-5 min-w-0" aria-live="polite" aria-atomic="true">
-      <p class="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
-        Validation results will appear here.
-      </p>
-    </div>
+    <form id="shipment-import-actions" method="post" action="{% url 'documents:shipment_import' %}"
+          hx-post="{% url 'documents:shipment_import' %}"
+          hx-target="#import-result"
+          hx-swap="innerHTML"
+          hx-on::before-swap="if (event.detail.xhr.status === 400) event.detail.shouldSwap = true">
+      {% csrf_token %}
+      <div id="import-result" class="mt-5 min-w-0" aria-live="polite" aria-atomic="true">
+        {% if result or error_message %}
+          {% include "documents/partials/import_result.html" %}
+        {% else %}
+          <p class="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
+            Validation results will appear here.
+          </p>
+        {% endif %}
+      </div>
+    </form>
   </main>
+  <script>
+    (() => {
+      const updateImportButton = () => {
+        const dateInput = document.getElementById("statement-date");
+        document.querySelectorAll("[data-import-button]").forEach((button) => {
+          button.disabled = button.dataset.importValid !== "true" || !dateInput?.value;
+        });
+      };
+
+      document.addEventListener("change", (event) => {
+        if (event.target.id === "statement-date") updateImportButton();
+      });
+      document.body.addEventListener("htmx:afterSettle", updateImportButton);
+      updateImportButton();
+    })();
+  </script>
 {% endblock %}

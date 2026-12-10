@@ -41,6 +41,22 @@ class ImportBatch(models.Model):
         return f"{self.statement_date:%Y-%m-%d} import #{self.pk or 'new'}"
 
 
+class PendingImport(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="pending_shipment_import",
+    )
+    source_filename = models.CharField(max_length=255)
+    file_sha256 = models.CharField(max_length=64)
+    file_data = models.BinaryField(max_length=10 * 1024 * 1024)
+    statement_date = models.DateField(null=True, blank=True)
+    uploaded_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.source_filename} draft for {self.user}"
+
+
 class Shipment(models.Model):
     batch = models.ForeignKey(ImportBatch, on_delete=models.PROTECT, related_name="shipments")
     shipment_no = models.PositiveBigIntegerField()

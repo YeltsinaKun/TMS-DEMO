@@ -11,7 +11,7 @@ from django.test import TestCase
 from django.urls import reverse
 from openpyxl import Workbook
 
-from documents.models import ImportBatch, Shipment, ShipmentLine
+from documents.models import ImportBatch, PendingImport, Shipment, ShipmentLine
 from documents.services.shipment_import import parse_shipment_workbook
 from documents.services.shipment_store import store_shipment_import
 
@@ -112,29 +112,24 @@ class ShipmentImportSaveViewTests(TestCase):
 
     def post_workbook(self, rows, *, action="validate", statement_date=None, **extra):
         file_content = workbook_bytes(rows)
-        return self.post_bytes(
-            file_content,
-            action=action,
-            statement_date=statement_date,
-            **extra,
-        )
+        fields = {"action": action, **extra}
+        if action == "validate":
+            fields["workbook"] = SimpleUploadedFile("sample.xlsx", file_content)
+        if statement_date is not None:
+            fields["statement_date"] = statement_date
+        return self.client.post(self.url, fields, HTTP_HX_REQUEST="true")
 
-    def post_bytes(self, file_content, *, action="validate", statement_date=None, **extra):
-        fields = {
-            "action": action,
-            "workbook": SimpleUploadedFile("sample.xlsx", file_content),
-            **extra,
-        }
+    def post_draft_action(self, action, *, statement_date=None, pending=None, **extra):
+        if pending is None:
+            pending = PendingImport.objects.get(user=self.user)
+        fields = {"action": action, "draft_sha256": pending.file_sha256, **extra}
         if statement_date is not None:
             fields["statement_date"] = statement_date
         return self.client.post(self.url, fields, HTTP_HX_REQUEST="true")
 
     def save_rows(self, rows, *, statement_date=None):
-        return self.post_workbook(
-            rows,
-            action="save",
-            statement_date=statement_date or self.statement_date,
-        )
+        self.post_workbook(rows, statement_date=statement_date)
+        return self.post_draft_action("save", statement_date=statement_date or self.statement_date)
 
     def test_validated_workbook_saves_batch_shipments_and_lines(self):
         rows = [
@@ -151,14 +146,19 @@ class ShipmentImportSaveViewTests(TestCase):
         )
 
         self.assertEqual(validation.status_code, 200)
-        self.assertContains(validation, 'value="save"')
+        self.assertContains(validation, 'name="action" value="save"')
+        self.assertContains(validation, "Import")
         self.assertEqual(ImportBatch.objects.count(), 0)
 
-        response = self.save_rows(rows)
+        pending = PendingImport.objects.get(user=self.user)
+        response = self.post_draft_action(
+            "save", statement_date=self.statement_date, pending=pending
+        )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Saved 2 shipments and 3 line items")
+        self.assertContains(response, "Imported 2 shipments and 3 line items")
         self.assertContains(response, "10/05/2026 (import #1)")
+        self.assertFalse(PendingImport.objects.exists())
         batch = ImportBatch.objects.get()
         self.assertEqual(batch.sheet_count, 1)
         self.assertEqual(batch.line_count, 3)
@@ -197,13 +197,14 @@ class ShipmentImportSaveViewTests(TestCase):
         self.assertEqual(ImportBatch.objects.count(), 1)
         self.assertTrue(old_batch.is_active)
 
-        saved = self.post_workbook(
-            rows,
+        pending = PendingImport.objects.get(user=self.user)
+        saved = self.post_draft_action(
             action="confirm",
             statement_date=self.statement_date,
+            pending=pending,
             confirm_batch_id=old_batch.pk,
             confirm_statement_date=self.statement_date,
-            confirm_file_sha256=hashlib.sha256(workbook_bytes(rows)).hexdigest(),
+            confirm_file_sha256=pending.file_sha256,
         )
 
         self.assertEqual(saved.status_code, 200)
@@ -234,18 +235,25 @@ class ShipmentImportSaveViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Has errors")
+        self.assertTrue(PendingImport.objects.exists())
         self.assertEqual(ImportBatch.objects.count(), 0)
         self.assertEqual(Shipment.objects.count(), 0)
         self.assertEqual(ShipmentLine.objects.count(), 0)
 
     def test_missing_date_returns_400_without_writing(self):
-        response = self.post_workbook(
-            [SHIPMENT_HEADERS, shipment_row()],
-            action="save",
-        )
+        self.post_workbook([SHIPMENT_HEADERS, shipment_row()])
+        response = self.post_draft_action("save")
 
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Choose a statement date", status_code=400)
+        self.assertEqual(ImportBatch.objects.count(), 0)
+
+    def test_invalid_date_returns_400_without_writing(self):
+        self.post_workbook([SHIPMENT_HEADERS, shipment_row()])
+        response = self.post_draft_action("save", statement_date="not-a-date")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Choose a valid statement date", status_code=400)
         self.assertEqual(ImportBatch.objects.count(), 0)
 
     def test_bulk_create_failure_rolls_back_and_keeps_old_batch_active(self):
@@ -275,9 +283,14 @@ class ShipmentImportSaveViewTests(TestCase):
         self.assertEqual(ShipmentLine.objects.filter(shipment__batch=old_batch).count(), 1)
 
     def test_unauthenticated_user_cannot_save(self):
+        self.post_workbook([SHIPMENT_HEADERS, shipment_row()])
         self.client.logout()
 
-        response = self.save_rows([SHIPMENT_HEADERS, shipment_row()])
+        response = self.client.post(
+            self.url,
+            {"action": "save", "draft_sha256": "a" * 64, "statement_date": self.statement_date},
+            HTTP_HX_REQUEST="true",
+        )
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(ImportBatch.objects.count(), 0)
@@ -291,3 +304,47 @@ class ShipmentImportSaveViewTests(TestCase):
         shipment = Shipment.objects.get(batch=batch)
         self.assertEqual(batch.line_count, 2)
         self.assertEqual(shipment.lines.count(), 2)
+
+    def test_import_rejects_a_stale_draft_hash_without_creating_a_batch(self):
+        self.post_workbook([SHIPMENT_HEADERS, shipment_row()])
+        pending = PendingImport.objects.get(user=self.user)
+
+        response = self.client.post(
+            self.url,
+            {
+                "action": "save",
+                "draft_sha256": "0" * 64,
+                "statement_date": self.statement_date,
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "draft is no longer available", status_code=400)
+        self.assertEqual(ImportBatch.objects.count(), 0)
+        self.assertTrue(PendingImport.objects.filter(pk=pending.pk).exists())
+
+    def test_import_rejects_a_missing_draft_without_creating_a_batch(self):
+        response = self.client.post(
+            self.url,
+            {
+                "action": "save",
+                "draft_sha256": "a" * 64,
+                "statement_date": self.statement_date,
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "draft is no longer available", status_code=400)
+        self.assertEqual(ImportBatch.objects.count(), 0)
+
+    def test_discard_deletes_pending_import(self):
+        self.post_workbook([SHIPMENT_HEADERS, shipment_row()])
+        pending = PendingImport.objects.get(user=self.user)
+
+        response = self.post_draft_action("discard", pending=pending)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Draft discarded.")
+        self.assertFalse(PendingImport.objects.exists())

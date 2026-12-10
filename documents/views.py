@@ -1,5 +1,7 @@
 import hashlib
-from datetime import date
+from datetime import date, timedelta
+from hmac import compare_digest
+from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound
@@ -7,7 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
-from documents.models import ImportBatch, ShipmentLine
+from documents.models import ImportBatch, PendingImport, ShipmentLine
 from documents.services.shipment_import import (
     ShipmentWorkbookError,
     parse_shipment_workbook,
@@ -22,16 +24,52 @@ from documents.upload_handlers import MAX_UPLOAD_SIZE
 @require_http_methods(["GET", "POST"])
 def shipment_import(request):
     if request.method == "GET":
-        return render(
-            request,
-            "documents/import.html",
-            {"today": timezone.localdate().isoformat()},
-        )
+        return _render_import_page(request)
 
     action = request.POST.get("action", "validate")
-    if action not in {"validate", "save", "confirm"}:
-        return _render_import_result(request, error_message="Choose Validate or Save.", status=400)
+    if action == "validate":
+        return _validate_uploaded_workbook(request)
+    if action not in {"save", "confirm", "discard"}:
+        return _render_import_result(request, error_message="Choose an import action.", status=400)
 
+    return _handle_pending_import_action(request, action)
+
+
+def _render_import_page(request):
+    today = timezone.localdate()
+    context = {"today": today.isoformat(), "selected_date": today.isoformat()}
+    pending = _get_pending_import(request.user)
+    if pending is not None:
+        try:
+            result = parse_shipment_workbook(BytesIO(bytes(pending.file_data)))
+        except ShipmentWorkbookError as error:
+            pending.delete()
+            context["error_message"] = str(error)
+        else:
+            context.update(
+                {
+                    "pending_import": pending,
+                    "filename": pending.source_filename,
+                    "draft_sha256": pending.file_sha256,
+                    "statement_date": pending.statement_date,
+                    "selected_date": (pending.statement_date or today).isoformat(),
+                    "uploaded_at": pending.uploaded_at,
+                    "result": result,
+                    "can_import": result.is_valid and pending.statement_date is not None,
+                }
+            )
+    return render(request, "documents/import.html", context)
+
+
+def _get_pending_import(user):
+    pending = PendingImport.objects.filter(user=user).first()
+    if pending and pending.uploaded_at <= timezone.now() - timedelta(days=7):
+        pending.delete()
+        return None
+    return pending
+
+
+def _validate_uploaded_workbook(request):
     raw_statement_date = request.POST.get("statement_date", "").strip()
     statement_date = None
     if raw_statement_date:
@@ -43,19 +81,9 @@ def shipment_import(request):
                 error_message="Choose a valid statement date.",
                 status=400,
             )
-    elif action in {"save", "confirm"}:
-        return _render_import_result(
-            request,
-            error_message="Choose a statement date before saving.",
-            status=400,
-        )
 
-    files = request.FILES
-    upload = files.get("workbook")
+    upload = request.FILES.get("workbook")
     error_message = None
-    result = None
-    file_sha256 = None
-
     if upload is None and any(
         getattr(handler, "oversized", False) for handler in request.upload_handlers
     ):
@@ -67,10 +95,10 @@ def shipment_import(request):
     elif upload.size > MAX_UPLOAD_SIZE:
         error_message = "The file is larger than the 10 MB limit."
     else:
-        file_sha256 = hashlib.sha256(upload.read()).hexdigest()
-        upload.seek(0)
+        file_data = upload.read()
+        file_sha256 = hashlib.sha256(file_data).hexdigest()
         try:
-            result = parse_shipment_workbook(upload)
+            result = parse_shipment_workbook(BytesIO(file_data))
         except ShipmentWorkbookError as error:
             error_message = str(error)
 
@@ -79,19 +107,84 @@ def shipment_import(request):
             request,
             error_message=error_message,
             filename=upload.name if upload else None,
-            result=result,
             statement_date=statement_date,
             status=400,
         )
 
+    pending, _ = PendingImport.objects.update_or_create(
+        user=request.user,
+        defaults={
+            "source_filename": upload.name[:255],
+            "file_sha256": file_sha256,
+            "file_data": file_data,
+            "statement_date": statement_date,
+        },
+    )
+    return _render_import_result(
+        request,
+        filename=pending.source_filename,
+        file_sha256=file_sha256,
+        result=result,
+        statement_date=statement_date,
+        pending_import=pending,
+        draft_sha256=pending.file_sha256,
+        uploaded_at=pending.uploaded_at,
+    )
+
+
+def _handle_pending_import_action(request, action):
+    pending = PendingImport.objects.filter(user=request.user).first()
+    submitted_sha256 = request.POST.get("draft_sha256", "")
+    if pending is None or not compare_digest(pending.file_sha256, submitted_sha256):
+        return _render_import_result(
+            request,
+            error_message=(
+                "This draft is no longer available or has changed. "
+                "Reload the Import page and validate the file again."
+            ),
+            status=400,
+        )
+
+    if action == "discard":
+        pending.delete()
+        return _render_import_result(request, discarded=True)
+
+    raw_statement_date = request.POST.get("statement_date", "").strip()
+    if not raw_statement_date:
+        return _render_import_result(
+            request,
+            error_message="Choose a statement date before importing.",
+            status=400,
+        )
+    try:
+        statement_date = date.fromisoformat(raw_statement_date)
+    except ValueError:
+        return _render_import_result(
+            request,
+            error_message="Choose a valid statement date.",
+            status=400,
+        )
+
+    try:
+        result = parse_shipment_workbook(BytesIO(bytes(pending.file_data)))
+    except ShipmentWorkbookError as error:
+        return _render_import_result(
+            request,
+            error_message=str(error),
+            filename=pending.source_filename,
+            status=400,
+        )
+
     context = {
-        "filename": upload.name,
-        "file_sha256": file_sha256,
+        "filename": pending.source_filename,
+        "file_sha256": pending.file_sha256,
+        "draft_sha256": pending.file_sha256,
+        "pending_import": pending,
+        "uploaded_at": pending.uploaded_at,
         "result": result,
         "statement_date": statement_date,
-        "can_save": result.is_valid and statement_date is not None,
     }
-    if not result.is_valid or action == "validate":
+    if not result.is_valid:
         return _render_import_result(request, **context)
 
     active_batch = ImportBatch.objects.filter(
@@ -104,7 +197,7 @@ def shipment_import(request):
         and active_batch
         and str(active_batch.pk) == str(confirmed_batch_id)
         and request.POST.get("confirm_statement_date") == raw_statement_date
-        and request.POST.get("confirm_file_sha256") == file_sha256
+        and request.POST.get("confirm_file_sha256") == pending.file_sha256
     )
 
     if active_batch and not confirmed_active:
@@ -114,7 +207,7 @@ def shipment_import(request):
                 "active_import_number": ImportBatch.objects.filter(
                     statement_date=statement_date
                 ).count(),
-                "duplicate_file": active_batch.file_sha256 == file_sha256,
+                "duplicate_file": active_batch.file_sha256 == pending.file_sha256,
                 "confirmation_required": True,
                 "active_batch_changed": action == "confirm",
             }
@@ -124,10 +217,11 @@ def shipment_import(request):
     batch, import_number = store_shipment_import(
         result=result,
         statement_date=statement_date,
-        source_filename=upload.name,
-        file_sha256=file_sha256,
+        source_filename=pending.source_filename,
+        file_sha256=pending.file_sha256,
         user=request.user,
     )
+    pending.delete()
     context.update({"saved_batch": batch, "import_number": import_number})
     return _render_import_result(request, **context)
 
@@ -150,7 +244,6 @@ def _render_import_result(
             "filename": filename,
             "result": result,
             "statement_date": statement_date,
-            "can_save": bool(result and result.is_valid and statement_date),
             **context,
         },
         status=status,

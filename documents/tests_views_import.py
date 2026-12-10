@@ -4,7 +4,10 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import Workbook
+
+from documents.models import PendingImport
 
 
 def make_workbook(rows, sheet_name="Warehouse"):
@@ -32,6 +35,7 @@ class ShipmentImportViewTests(TestCase):
 
     def setUp(self):
         user = get_user_model().objects.create_user(username="shipment-import-staff")
+        self.user = user
         self.client.force_login(user)
         self.url = reverse("documents:shipment_import")
 
@@ -50,6 +54,8 @@ class ShipmentImportViewTests(TestCase):
         self.assertContains(response, 'accept=".xlsx"')
         self.assertContains(response, 'hx-encoding="multipart/form-data"')
         self.assertContains(response, 'hx-target="#import-result"')
+        self.assertContains(response, 'hx-trigger="change from:#workbook-file"')
+        self.assertNotContains(response, ">Validate</button>")
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
     def test_no_file_returns_400_fragment(self):
@@ -58,6 +64,7 @@ class ShipmentImportViewTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertTemplateUsed(response, "documents/partials/import_result.html")
         self.assertContains(response, "Choose an .xlsx file to validate.", status_code=400)
+        self.assertFalse(PendingImport.objects.exists())
 
     def test_wrong_extension_returns_400_fragment(self):
         upload = SimpleUploadedFile("shipments.csv", b"not an xlsx")
@@ -66,6 +73,7 @@ class ShipmentImportViewTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "must use the .xlsx extension", status_code=400)
+        self.assertFalse(PendingImport.objects.exists())
 
     def test_oversized_file_returns_400_fragment(self):
         upload = SimpleUploadedFile("large.xlsx", b"x" * (10 * 1024 * 1024 + 1))
@@ -74,11 +82,16 @@ class ShipmentImportViewTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "larger than the 10 MB limit", status_code=400)
+        self.assertFalse(PendingImport.objects.exists())
 
     def test_valid_file_returns_fragment_with_sheet_and_counts(self):
         upload = make_upload("warehouse.xlsx", [self.headers, self.valid_row])
 
-        response = self.client.post(self.url, {"workbook": upload}, HTTP_HX_REQUEST="true")
+        response = self.client.post(
+            self.url,
+            {"workbook": upload, "statement_date": "2026-05-10", "action": "validate"},
+            HTTP_HX_REQUEST="true",
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "documents/partials/import_result.html")
@@ -87,18 +100,29 @@ class ShipmentImportViewTests(TestCase):
         self.assertContains(response, "Valid")
         self.assertContains(response, "Rows read")
         self.assertContains(response, ">1</p>")
+        self.assertContains(response, "Import")
+        pending = PendingImport.objects.get(user=self.user)
+        self.assertEqual(pending.source_filename, "warehouse.xlsx")
+        self.assertEqual(pending.statement_date.isoformat(), "2026-05-10")
 
     def test_invalid_row_is_reported_with_excel_row_number(self):
         invalid_row = self.valid_row.copy()
         invalid_row[1] = "not-a-shipment-number"
         upload = make_upload("invalid.xlsx", [self.headers, invalid_row])
 
-        response = self.client.post(self.url, {"workbook": upload}, HTTP_HX_REQUEST="true")
+        response = self.client.post(
+            self.url,
+            {"workbook": upload, "statement_date": "2026-05-10", "action": "validate"},
+            HTTP_HX_REQUEST="true",
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Has errors")
         self.assertContains(response, "Row 2:")
         self.assertContains(response, "Shipment must be a positive whole number.")
+        self.assertTrue(PendingImport.objects.filter(user=self.user).exists())
+        self.assertContains(response, 'name="action" value="save"')
+        self.assertContains(response, "disabled")
 
     def test_file_values_are_escaped_in_result_fragment(self):
         row = self.valid_row.copy()
@@ -118,3 +142,60 @@ class ShipmentImportViewTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "could not be opened", status_code=400)
+        self.assertFalse(PendingImport.objects.exists())
+
+    def test_uploading_another_file_replaces_the_single_draft(self):
+        first = make_upload("first.xlsx", [self.headers, self.valid_row])
+        second_row = self.valid_row.copy()
+        second_row[5] = "Another customer"
+        second = make_upload("second.xlsx", [self.headers, second_row])
+
+        self.client.post(self.url, {"workbook": first}, HTTP_HX_REQUEST="true")
+        response = self.client.post(self.url, {"workbook": second}, HTTP_HX_REQUEST="true")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(PendingImport.objects.filter(user=self.user).count(), 1)
+        pending = PendingImport.objects.get(user=self.user)
+        self.assertEqual(pending.source_filename, "second.xlsx")
+        self.assertContains(response, "second.xlsx")
+
+    def test_get_restores_draft_validation_and_selected_date(self):
+        upload = make_upload("restored.xlsx", [self.headers, self.valid_row])
+        self.client.post(
+            self.url,
+            {"workbook": upload, "statement_date": "2026-05-10"},
+            HTTP_HX_REQUEST="true",
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'value="2026-05-10"')
+        self.assertContains(response, "restored.xlsx")
+        self.assertContains(response, "Validation passed. Ready to import.")
+        self.assertContains(response, 'name="draft_sha256"')
+
+    def test_expired_draft_is_deleted_on_get(self):
+        upload = make_upload("expired.xlsx", [self.headers, self.valid_row])
+        self.client.post(self.url, {"workbook": upload}, HTTP_HX_REQUEST="true")
+        pending = PendingImport.objects.get(user=self.user)
+        PendingImport.objects.filter(pk=pending.pk).update(
+            uploaded_at=timezone.now() - timezone.timedelta(days=8)
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(PendingImport.objects.exists())
+        self.assertNotContains(response, "expired.xlsx")
+
+    def test_another_user_cannot_view_a_users_pending_import(self):
+        upload = make_upload("private.xlsx", [self.headers, self.valid_row])
+        self.client.post(self.url, {"workbook": upload}, HTTP_HX_REQUEST="true")
+        other_user = get_user_model().objects.create_user(username="other-import-user")
+        self.client.force_login(other_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "private.xlsx")
