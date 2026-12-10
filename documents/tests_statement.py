@@ -283,21 +283,9 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             1,
         )[1].split("</section>", 1)[0]
         table_html = html.split("<table", 1)[1].split("</table>", 1)[0]
-        self.assertIn('tabindex="0"', html)
-        self.assertIn(
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light", html
-        )
-        self.assertIn("sticky left-0", table_html)
-        self.assertIn("sticky left-12", table_html)
-        header_rows = [
-            row.split("</tr>", 1)[0]
-            for row in table_html.split("<thead", 1)[1].split("</thead>", 1)[0].split("<tr")[1:]
-        ]
-        self.assertEqual(len(header_rows), 5)
-        for row, height in zip(header_rows, ("h-7", "h-8", "h-8", "h-7", "h-8"), strict=True):
-            self.assertIn(f'class="{height}', row.split(">", 1)[0])
-        self.assertTrue(all("sticky top-0" not in row for row in header_rows[:4]))
-        self.assertIn("sticky top-0", header_rows[4])
+        self.assertNotIn('tabindex="0"', table_html)
+        self.assertNotIn("sticky", table_html)
+        self.assertNotIn("focus-visible", table_html)
         self.assertNotIn("<script", statement_html)
         self.assertNotIn("data-resize-handle", table_html)
         for resize_marker in (
@@ -307,6 +295,17 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         ):
             self.assertNotIn(resize_marker, html)
         self.assertNotIn("Sẽ nộp", html)
+        self.assertIn(
+            '<th scope="row" class="border border-slate-200 bg-slate-50 '
+            'text-center text-xs font-normal tabular-nums text-slate-500">6</th>',
+            table_html,
+        )
+        self.assertIn('colspan="6" rowspan="2"', table_html)
+        self.assertIn('colspan="3" rowspan="2"', table_html)
+        self.assertIn('colspan="3" class="border border-slate-200 bg-primary-light', table_html)
+        self.assertIn(
+            '<th colspan="3" class="border border-slate-200 bg-slate-50 text-right', table_html
+        )
 
         body = html.split("<tbody", 1)[1].split("</tbody>", 1)[0]
         self.assertEqual(body.count("TRUCK-TEST-A"), 1)
