@@ -59,7 +59,7 @@
           </tr>
           <tr class="h-5">
             <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">5</th>
-            <th scope="col" class="border border-slate-200 bg-white text-left font-bold">Truck</th>
+            <th scope="col" class="border border-slate-200 bg-white px-2 text-left font-bold">Truck</th>
             <th scope="col" class="border border-slate-200 bg-white"></th>
             <th scope="col" class="border border-slate-200 bg-white text-center font-bold">SHIPMENT</th>
             <th scope="col" class="border border-slate-200 bg-white text-center font-bold">HOÁ ĐƠN</th>
@@ -74,14 +74,14 @@
           {% for row in statement.rows %}
             <tr class="h-5">
               <th scope="row" class="border border-slate-200 bg-slate-50 text-center text-xs font-normal tabular-nums text-slate-500">{{ forloop.counter|add:5 }}</th>
-              <td class="border border-slate-200 bg-white text-left font-semibold">{{ row.truck_code }}</td>
+              <td class="border border-slate-200 bg-white px-2 text-left font-semibold">{{ row.truck_code }}</td>
               <td class="border border-slate-200 bg-white"></td>
               <td class="border border-slate-200 bg-white text-center font-semibold">{{ row.shipment_no }}</td>
               <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.invoice_count %}{{ row.invoice_count }}{% endif %}</td>
               <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.crate_count %}{{ row.crate_count }}{% endif %}</td>
               <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.pallet_count %}{{ row.pallet_count }}{% endif %}</td>
               <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
-              <td class="border border-slate-200 bg-white text-left text-xs whitespace-normal break-words">{{ row.customer_names }}</td>
+              <td class="border border-slate-200 bg-white px-2 text-left text-xs whitespace-normal break-words">{{ row.customer_names }}</td>
               <td class="border border-slate-200 bg-white"></td>
             </tr>
           {% endfor %}
