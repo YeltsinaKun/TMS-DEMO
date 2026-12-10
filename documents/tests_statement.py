@@ -293,6 +293,19 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertIn("data-resize-handle", html)
         table_html = html.split("<table", 1)[1].split("</table>", 1)[0]
         self.assertEqual(table_html.count("data-resize-handle"), 63)
+        self.assertIn('tabindex="0"', html)
+        self.assertIn(
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light",
+            html,
+        )
+        thead = table_html.split("<thead", 1)[1].split("</thead>", 1)[0]
+        header_rows = [row.split("</tr>", 1)[0] for row in thead.split("<tr")[1:]]
+        self.assertEqual(len(header_rows), 5)
+        for row, height in zip(header_rows, ("h-7", "h-9", "h-9", "h-8", "h-9"), strict=True):
+            self.assertIn(f'class="{height}', row.split(">", 1)[0])
+        self.assertTrue(all("sticky top-0" not in row for row in header_rows[:4]))
+        self.assertIn('class="sticky top-0 left-0 z-30', header_rows[4])
+        self.assertIn('class="relative sticky top-0 left-12 z-20', header_rows[4])
         self.assertIn("statement-col-widths", html)
         self.assertIn("htmx:afterSettle", html)
         self.assertNotIn("Sẽ nộp", html)

@@ -13,7 +13,7 @@
   </div>
 {% else %}
   <section class="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white" aria-label="Shipment statement">
-    <div class="max-h-[70vh] max-w-full overflow-auto" role="region" tabindex="0" aria-label="Shipment statement table; scroll horizontally to view all columns">
+    <div class="max-h-[70vh] max-w-full overflow-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light" role="region" tabindex="0" aria-label="Shipment statement table; scroll horizontally to view all columns">
       <table class="w-full min-w-max table-fixed border-collapse text-xs text-slate-900" data-statement-resize-table>
         <colgroup>
           <col data-col="rownum" class="w-12">
@@ -26,8 +26,8 @@
           <col data-col="co2" class="w-24">
           <col data-col="customers" class="w-72">
         </colgroup>
-        <thead class="sticky top-0 z-10 text-slate-900">
-          <tr>
+        <thead class="text-slate-900">
+          <tr class="h-7">
             <th scope="col" data-col="rownum" class="sticky left-0 z-30 w-12 border border-slate-200 bg-slate-50 px-2 py-1 text-center text-slate-500"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="truck" class="relative w-28 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">A<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="spacer" class="relative w-12 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">B<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
@@ -38,17 +38,17 @@
             <th scope="col" data-col="co2" class="relative w-24 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">G<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="customers" class="relative w-72 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">H<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
           </tr>
-          <tr>
+          <tr class="h-9">
             <th scope="col" rowspan="2" data-col="rownum" class="sticky left-0 z-20 w-12 border border-slate-200 bg-white px-2 py-1 text-center"></th>
             <th scope="col" rowspan="2" data-col="truck" class="w-28 border border-slate-200 bg-white px-3 py-1"></th>
             <th scope="col" colspan="6" class="border border-slate-200 bg-white px-3 py-1 text-center text-lg font-bold text-primary">BẢNG KÊ NGÀY</th>
             <th scope="col" rowspan="2" data-col="customers" class="w-72 border border-slate-200 bg-white px-3 py-1"></th>
           </tr>
-          <tr>
+          <tr class="h-9">
             <th scope="col" colspan="3" class="border border-slate-200 bg-primary-light px-3 py-2 text-center font-semibold text-primary">HCM</th>
             <th scope="col" colspan="3" class="border border-slate-200 bg-primary-light px-3 py-2 text-center font-semibold text-primary">NGÀY: {{ batch.statement_date|date:"d/m/Y" }}</th>
           </tr>
-          <tr>
+          <tr class="h-8">
             <th scope="col" data-col="rownum" class="sticky left-0 z-20 w-12 border border-slate-200 bg-slate-50 px-2 py-1 text-center text-slate-500"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="truck" class="w-28 border border-slate-200 bg-white px-3 py-1"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="spacer" class="w-12 border border-slate-200 bg-white px-3 py-1"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
@@ -59,11 +59,11 @@
             <th scope="col" data-col="co2" class="w-24 border border-slate-200 bg-white px-3 py-1 text-center">0720F<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="customers" class="w-72 border border-slate-200 bg-white px-3 py-1"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
           </tr>
-          <tr>
-            <th scope="col" data-col="rownum" class="sticky left-0 z-20 w-12 border border-slate-200 bg-slate-100 px-2 py-2 text-center"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
-            <th scope="col" data-col="truck" data-sticky-truck class="relative sticky left-12 z-10 w-28 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">Truck<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
-            <th scope="col" data-col="spacer" class="relative w-12 border border-slate-200 bg-slate-100 px-3 py-2"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
-            <th scope="col" data-col="shipment" class="relative w-28 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">SHIPMENT<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
+          <tr class="h-9">
+            <th scope="col" data-col="rownum" class="sticky top-0 left-0 z-30 w-12 border border-slate-200 bg-slate-100 px-2 py-2 text-center"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
+            <th scope="col" data-col="truck" data-sticky-truck class="relative sticky top-0 left-12 z-20 w-28 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">Truck<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
+            <th scope="col" data-col="spacer" class="relative sticky top-0 z-10 w-12 border border-slate-200 bg-slate-100 px-3 py-2"><span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
+            <th scope="col" data-col="shipment" class="relative sticky top-0 z-10 w-28 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">SHIPMENT<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="invoice" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">HOÁ ĐƠN<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="crate" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">KÉT NHỰA<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
             <th scope="col" data-col="pallet" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">PALLET<span data-resize-handle class="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize touch-none bg-transparent" aria-hidden="true"></span></th>
