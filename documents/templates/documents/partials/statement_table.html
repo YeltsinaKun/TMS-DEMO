@@ -1,93 +1,170 @@
 {% if error_message %}
-  <div class="border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-rose-800" role="alert">
+  <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
     {{ error_message }}
   </div>
 {% elif not batch %}
-  <div class="border border-gray-300 bg-white px-4 py-10 text-center" role="status">
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center" role="status">
     <h2 class="text-sm font-semibold text-slate-900">No data for this date</h2>
-    <p class="mt-1 text-xs text-slate-500">Chọn ngày kê khác để xem dữ liệu vận chuyển đã lưu.</p>
+    <p class="mt-1 text-xs text-slate-500">Choose another statement date to view saved shipment data.</p>
   </div>
 {% elif not statement.rows %}
-  <div class="border border-gray-300 bg-white px-4 py-10 text-center" role="status">
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center" role="status">
     <h2 class="text-sm font-semibold text-slate-900">No shipment rows in this batch</h2>
   </div>
 {% else %}
-  <section class="min-w-0 overflow-hidden border border-gray-400 bg-white" aria-label="Bảng kê vận chuyển">
-    <div class="max-w-full overflow-x-auto" role="region" tabindex="0" aria-label="Bảng kê vận chuyển; cuộn ngang để xem tất cả các cột">
-      <table class="w-full min-w-max border-collapse text-xs text-slate-900">
-        <thead class="sticky top-0 z-10 bg-white font-bold text-slate-900">
+  <section class="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white" aria-label="Shipment statement">
+    <div class="max-h-[70vh] max-w-full overflow-auto" role="region" tabindex="0" aria-label="Shipment statement table; scroll horizontally to view all columns">
+      <table class="w-full min-w-max table-fixed border-collapse text-xs text-slate-900" data-statement-resize-table>
+        <thead class="sticky top-0 z-10 text-slate-900">
           <tr>
-            <th scope="col" class="sticky left-0 z-30 border border-gray-400 bg-gray-200 px-2 py-1 text-center"></th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">A</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">B</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">C</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">D</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">E</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">F</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">G</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-1 text-center">H</th>
+            <th scope="col" class="sticky left-0 z-30 w-10 border border-slate-200 bg-slate-50 px-2 py-1 text-center text-slate-500"></th>
+            <th scope="col" data-column-key="truck" class="w-28 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">A</th>
+            <th scope="col" data-column-key="spacer" class="w-12 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">B</th>
+            <th scope="col" data-column-key="shipment" class="w-28 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">C</th>
+            <th scope="col" data-column-key="invoice" class="w-24 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">D</th>
+            <th scope="col" data-column-key="crate" class="w-24 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">E</th>
+            <th scope="col" data-column-key="pallet" class="w-24 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">F</th>
+            <th scope="col" data-column-key="co2" class="w-24 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">G</th>
+            <th scope="col" data-column-key="customers" class="w-72 border border-slate-200 bg-slate-50 px-3 py-1 text-center text-slate-500">H</th>
           </tr>
           <tr>
-            <th scope="col" rowspan="2" class="sticky left-0 z-20 border border-gray-400 bg-white px-2 py-1 text-center"></th>
-            <th scope="col" rowspan="2" class="border border-gray-400 bg-white px-3 py-1"></th>
-            <th scope="col" colspan="6" class="border border-gray-400 bg-white px-3 py-1 text-center text-sm">BẢNG KÊ NGÀY</th>
-            <th scope="col" rowspan="2" class="min-w-64 border border-gray-400 bg-white px-3 py-1"></th>
+            <th scope="col" rowspan="2" class="sticky left-0 z-20 w-10 border border-slate-200 bg-white px-2 py-1 text-center"></th>
+            <th scope="col" rowspan="2" class="w-28 border border-slate-200 bg-white px-3 py-1"></th>
+            <th scope="col" colspan="6" class="border border-slate-200 bg-white px-3 py-1 text-center text-lg font-bold text-primary">BẢNG KÊ NGÀY</th>
+            <th scope="col" rowspan="2" class="w-72 border border-slate-200 bg-white px-3 py-1"></th>
           </tr>
           <tr>
-            <th scope="col" colspan="3" class="border border-gray-400 bg-white px-3 py-1 text-center">HCM</th>
-            <th scope="col" colspan="3" class="border border-gray-400 bg-white px-3 py-1 text-center">NGÀY: {{ batch.statement_date|date:"d/m/Y" }}</th>
+            <th scope="col" colspan="3" class="border border-slate-200 bg-primary-light px-3 py-2 text-center font-semibold text-primary">HCM</th>
+            <th scope="col" colspan="3" class="border border-slate-200 bg-primary-light px-3 py-2 text-center font-semibold text-primary">NGÀY: {{ batch.statement_date|date:"d/m/Y" }}</th>
           </tr>
           <tr>
-            <th scope="col" class="sticky left-0 z-20 border border-gray-400 bg-gray-200 px-2 py-1 text-center"></th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1"></th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1"></th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1 text-center">1030HDC</th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1 text-center">514</th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1 text-center">0720F</th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1"></th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1"></th>
-            <th scope="col" class="border border-gray-400 bg-white px-3 py-1"></th>
+            <th scope="col" class="sticky left-0 z-20 w-10 border border-slate-200 bg-slate-50 px-2 py-1 text-center text-slate-500"></th>
+            <th scope="col" class="w-28 border border-slate-200 bg-white px-3 py-1"></th>
+            <th scope="col" class="w-12 border border-slate-200 bg-white px-3 py-1"></th>
+            <th scope="col" class="w-28 border border-slate-200 bg-white px-3 py-1"></th>
+            <th scope="col" class="w-24 border border-slate-200 bg-white px-3 py-1"></th>
+            <th scope="col" class="w-24 border border-slate-200 bg-white px-3 py-1"></th>
+            <th scope="col" class="w-24 border border-slate-200 bg-white px-3 py-1 text-center">1030HDC</th>
+            <th scope="col" class="w-24 border border-slate-200 bg-white px-3 py-1 text-center">514</th>
+            <th scope="col" class="w-24 border border-slate-200 bg-white px-3 py-1 text-center">0720F</th>
+            <th scope="col" class="w-72 border border-slate-200 bg-white px-3 py-1"></th>
           </tr>
           <tr>
-            <th scope="col" class="sticky left-0 z-20 border border-gray-400 bg-gray-200 px-2 py-2 text-center"></th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-left">Truck</th>
-            <th scope="col" class="border border-gray-400 bg-gray-200 px-3 py-2"></th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-center">SHIPMENT</th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-center">HOÁ ĐƠN</th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-center">KÉT NHỰA</th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-center">PALLET</th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-center">CO2</th>
-            <th scope="col" class="whitespace-nowrap border border-gray-400 bg-gray-200 px-3 py-2 text-left">KHÁCH HÀNG</th>
+            <th scope="col" class="sticky left-0 z-20 w-10 border border-slate-200 bg-slate-100 px-2 py-2 text-center"></th>
+            <th scope="col" data-resize-header data-column-key="truck" class="relative sticky left-10 z-10 w-28 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">Truck<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="spacer" class="relative w-12 border border-slate-200 bg-slate-100 px-3 py-2"><span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="shipment" class="relative w-28 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">SHIPMENT<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="invoice" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">HOÁ ĐƠN<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="crate" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">KÉT NHỰA<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="pallet" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">PALLET<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="co2" class="relative w-24 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">CO2<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
+            <th scope="col" data-resize-header data-column-key="customers" class="relative w-72 whitespace-nowrap border border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold">KHÁCH HÀNG<span data-column-resizer class="absolute inset-y-0 right-0 w-1 cursor-col-resize touch-none bg-slate-300 hover:bg-primary" aria-hidden="true"></span></th>
           </tr>
         </thead>
         <tbody class="text-slate-900">
           {% for row in statement.rows %}
             <tr class="align-top">
-              <th scope="row" class="sticky left-0 border border-gray-400 bg-gray-100 px-2 py-1 text-center font-normal tabular-nums">{{ forloop.counter }}</th>
-              <td class="whitespace-nowrap border border-gray-400 px-3 py-1 font-bold">{{ row.truck_code }}</td>
-              <td class="border border-gray-400 px-3 py-1"></td>
-              <td class="whitespace-nowrap border border-gray-400 px-3 py-1 text-center font-medium text-rose-700">{{ row.shipment_no }}</td>
-              <td class="whitespace-nowrap border border-gray-400 px-3 py-1 text-right tabular-nums">{% if row.invoice_count %}{{ row.invoice_count }}{% endif %}</td>
-              <td class="whitespace-nowrap border border-gray-400 px-3 py-1 text-right tabular-nums">{% if row.crate_count %}{{ row.crate_count }}{% endif %}</td>
-              <td class="whitespace-nowrap border border-gray-400 px-3 py-1 text-right tabular-nums">{% if row.pallet_count %}{{ row.pallet_count }}{% endif %}</td>
-              <td class="whitespace-nowrap border border-gray-400 px-3 py-1 text-right tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
-              <td class="min-w-64 border border-gray-400 px-3 py-1 text-[10px] uppercase">{{ row.customer_names }}</td>
+              <th scope="row" class="sticky left-0 z-10 w-10 border border-slate-200 bg-slate-50 px-2 py-1 text-center font-normal tabular-nums text-slate-500">{{ forloop.counter }}</th>
+              <td data-column-key="truck" class="sticky left-10 z-10 w-28 whitespace-nowrap border border-slate-200 bg-white px-3 py-1 font-semibold">{{ row.truck_code }}</td>
+              <td data-column-key="spacer" class="w-12 border border-slate-200 px-3 py-1"></td>
+              <td data-column-key="shipment" class="w-28 whitespace-nowrap border border-slate-200 px-3 py-1 font-semibold">{{ row.shipment_no }}</td>
+              <td data-column-key="invoice" class="w-24 whitespace-nowrap border border-slate-200 px-3 py-1 text-right tabular-nums">{% if row.invoice_count %}{{ row.invoice_count }}{% endif %}</td>
+              <td data-column-key="crate" class="w-24 whitespace-nowrap border border-slate-200 px-3 py-1 text-right tabular-nums">{% if row.crate_count %}{{ row.crate_count }}{% endif %}</td>
+              <td data-column-key="pallet" class="w-24 whitespace-nowrap border border-slate-200 px-3 py-1 text-right tabular-nums">{% if row.pallet_count %}{{ row.pallet_count }}{% endif %}</td>
+              <td data-column-key="co2" class="w-24 whitespace-nowrap border border-slate-200 px-3 py-1 text-right tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
+              <td data-column-key="customers" class="w-72 min-w-48 whitespace-normal break-words border border-slate-200 px-3 py-1 text-xs">{{ row.customer_names }}</td>
             </tr>
           {% endfor %}
         </tbody>
-        <tfoot class="bg-gray-100 font-bold text-slate-900">
+        <tfoot class="bg-slate-50 font-bold text-slate-900">
           <tr>
-            <th scope="row" class="sticky left-0 border border-gray-400 border-t-2 bg-gray-200 px-2 py-2 text-center"></th>
-            <th colspan="2" class="border border-gray-400 border-t-2 bg-gray-100 px-3 py-2 text-center">TỔNG:</th>
-            <td class="border border-gray-400 border-t-2 bg-gray-100 px-3 py-2"></td>
-            <td class="whitespace-nowrap border border-gray-400 border-t-2 bg-gray-100 px-3 py-2 text-right tabular-nums">{% if statement.totals.invoice_count %}{{ statement.totals.invoice_count }}{% endif %}</td>
-            <td class="whitespace-nowrap border border-gray-400 border-t-2 bg-gray-100 px-3 py-2 text-right tabular-nums">{% if statement.totals.crate_count %}{{ statement.totals.crate_count }}{% endif %}</td>
-            <td class="whitespace-nowrap border border-gray-400 border-t-2 bg-gray-100 px-3 py-2 text-right tabular-nums">{% if statement.totals.pallet_count %}{{ statement.totals.pallet_count }}{% endif %}</td>
-            <td class="whitespace-nowrap border border-gray-400 border-t-2 bg-gray-100 px-3 py-2 text-right tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
-            <td class="border border-gray-400 border-t-2 bg-gray-100 px-3 py-2"></td>
+            <th scope="row" class="sticky left-0 z-10 w-10 border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-2 py-2 text-center"></th>
+            <th colspan="3" class="border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-3 py-2 text-center">TỔNG:</th>
+            <td data-column-key="invoice" class="w-24 whitespace-nowrap border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-3 py-2 text-right tabular-nums">{% if statement.totals.invoice_count %}{{ statement.totals.invoice_count }}{% endif %}</td>
+            <td data-column-key="crate" class="w-24 whitespace-nowrap border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-3 py-2 text-right tabular-nums">{% if statement.totals.crate_count %}{{ statement.totals.crate_count }}{% endif %}</td>
+            <td data-column-key="pallet" class="w-24 whitespace-nowrap border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-3 py-2 text-right tabular-nums">{% if statement.totals.pallet_count %}{{ statement.totals.pallet_count }}{% endif %}</td>
+            <td data-column-key="co2" class="w-24 whitespace-nowrap border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-3 py-2 text-right tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
+            <td data-column-key="customers" class="w-72 border border-slate-200 border-t-2 border-t-slate-900 bg-slate-50 px-3 py-2"></td>
           </tr>
         </tfoot>
       </table>
     </div>
   </section>
+  <script>
+    (() => {
+      const storageKey = "statement-col-widths";
+      const initialize = () => {
+        document.querySelectorAll("[data-statement-resize-table]").forEach((table) => {
+          if (table.dataset.resizeInitialized) return;
+          table.dataset.resizeInitialized = "true";
+
+          const validKeys = new Set([
+            "truck",
+            "spacer",
+            "shipment",
+            "invoice",
+            "crate",
+            "pallet",
+            "co2",
+            "customers",
+          ]);
+          let savedWidths = {};
+          try {
+            const storedWidths = JSON.parse(localStorage.getItem(storageKey) || "{}");
+            if (storedWidths && typeof storedWidths === "object" && !Array.isArray(storedWidths)) {
+              savedWidths = storedWidths;
+            }
+          } catch (error) {
+            savedWidths = {};
+          }
+
+          const applyWidth = (key, width) => {
+            if (!validKeys.has(key)) return;
+            table.querySelectorAll(`[data-column-key="${key}"]`).forEach((cell) => {
+              cell.style.width = `${width}px`;
+              cell.style.minWidth = "48px";
+            });
+          };
+
+          Object.entries(savedWidths).forEach(([key, width]) => {
+            if (Number.isFinite(width)) applyWidth(key, Math.max(48, width));
+          });
+
+          table.querySelectorAll("[data-resize-header]").forEach((header) => {
+            const handle = header.querySelector("[data-column-resizer]");
+            if (!handle) return;
+
+            handle.addEventListener("pointerdown", (event) => {
+              event.preventDefault();
+              const key = header.dataset.columnKey;
+              const startX = event.clientX;
+              const startWidth = header.getBoundingClientRect().width;
+              const move = (moveEvent) => {
+                const width = Math.max(48, startWidth + moveEvent.clientX - startX);
+                applyWidth(key, width);
+                savedWidths[key] = Math.round(width);
+              };
+              const up = () => {
+                document.removeEventListener("pointermove", move);
+                document.removeEventListener("pointerup", up);
+                try {
+                  localStorage.setItem(storageKey, JSON.stringify(savedWidths));
+                } catch (error) {
+                  // Resizing remains available when storage is disabled.
+                }
+              };
+              document.addEventListener("pointermove", move);
+              document.addEventListener("pointerup", up, { once: true });
+            });
+          });
+        });
+      };
+
+      initialize();
+      if (!window.statementResizeListenerAdded) {
+        window.statementResizeListenerAdded = true;
+        document.addEventListener("htmx:afterSettle", initialize);
+      }
+    })();
+  </script>
 {% endif %}

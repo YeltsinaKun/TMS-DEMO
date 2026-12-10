@@ -123,6 +123,48 @@ class ShipmentStatementLogicTests(ShipmentStatementTestData, TestCase):
 
         self.assertEqual(row.customer_names, "Customer A, Customer B")
 
+    def test_customer_names_rank_by_frequency_then_first_source_row_and_limit_three(self):
+        shipment = self.create_shipment(800020)
+        rows = [
+            (" A ", "1030HDC"),
+            ("B", "1030HDC"),
+            ("A", "0720F"),
+            ("C", "1030HDC"),
+            ("C", "1030HDC"),
+            ("D", "1030HDC"),
+            ("E", "1030HDC"),
+            ("   ", "1030HDC"),
+            ("Ignored pallet customer", "514"),
+        ]
+        for source_row, (customer, material) in enumerate(rows, start=2):
+            self.add_line(
+                shipment,
+                customer=customer,
+                material=material,
+                source_row=source_row,
+            )
+
+        row = self.statement_for().rows[0]
+
+        self.assertEqual(row.customer_names, "A, C, B")
+        self.assertNotIn("+", row.customer_names)
+        self.assertNotIn("Ignored", row.customer_names)
+        self.assertNotIn("D", row.customer_names)
+
+    def test_customer_ties_use_smallest_source_row_not_input_iteration_order(self):
+        shipment = self.create_shipment(800021)
+        for source_row, customer in ((10, "A"), (5, "B"), (2, "A"), (7, "B")):
+            self.add_line(
+                shipment,
+                customer=customer,
+                material="1030HDC",
+                source_row=source_row,
+            )
+
+        row = self.statement_for().rows[0]
+
+        self.assertEqual(row.customer_names, "A, B")
+
     def test_adjacent_shipments_with_same_truck_show_truck_only_once(self):
         first = self.create_shipment(800005)
         second = self.create_shipment(800006)
@@ -210,6 +252,42 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             [row.shipment_no for row in response.context["statement"].rows],
             [820010, 820009],
         )
+
+    def test_statement_renders_selected_date_grouped_trucks_totals_and_customer(self):
+        batch = self.create_batch()
+        first = self.create_shipment(830001, batch=batch)
+        second = self.create_shipment(830002, batch=batch)
+        third = self.create_shipment(830003, batch=batch)
+        self.add_line(first, truck="TRUCK-TEST-A", delivery=93001, material="1030HDC", pc=3)
+        self.add_line(first, delivery=93002, material="514", pc=2, source_row=3)
+        self.add_line(first, delivery=93003, material="0720F", pc=4, source_row=4)
+        self.add_line(second, truck="TRUCK-TEST-A", delivery=93004, material="1030HDC", pc=1)
+        self.add_line(second, delivery=93005, material="514", pc=1, source_row=3)
+        self.add_line(second, delivery=93006, material="0720F", pc=2, source_row=4)
+        self.add_line(third, truck="TRUCK-TEST-B", delivery=93007, material="1030HDC", pc=1)
+
+        response = self.client.get(
+            self.url,
+            {"date": batch.statement_date.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f"NGÀY: {batch.statement_date:%d/%m/%Y}")
+        self.assertContains(response, "TRUCK-TEST-A")
+        self.assertContains(response, "TRUCK-TEST-B")
+        self.assertContains(response, "Customer A")
+        self.assertContains(response, "TỔNG:")
+        html = response.content.decode()
+        self.assertIn("data-column-resizer", html)
+        self.assertIn("statement-col-widths", html)
+        self.assertIn("htmx:afterSettle", html)
+        self.assertNotIn("Sẽ nộp", html)
+
+        body = html.split("<tbody", 1)[1].split("</tbody>", 1)[0]
+        self.assertEqual(body.count("TRUCK-TEST-A"), 1)
+        totals = html.split("<tfoot", 1)[1].split("</tfoot>", 1)[0]
+        for total in (5, 5, 3, 6):
+            self.assertIn(f">{total}</td>", totals)
 
     def test_date_without_active_batch_shows_no_data_message(self):
         response = self.client.get(

@@ -61,14 +61,24 @@ def build_shipment_statement(
             line.delivery_no for line, material in normalized_lines if material != PALLET_MATERIAL
         }
         material_totals = defaultdict(int)
-        customer_names = dict()
+        customer_counts = defaultdict(int)
+        customer_first_rows = {}
         for line, material in normalized_lines:
             if material in {CRATE_MATERIAL, PALLET_MATERIAL, CO2_MATERIAL}:
                 material_totals[material] += line.pc
             if material != PALLET_MATERIAL:
                 customer_name = line.customer_name.strip()
                 if customer_name:
-                    customer_names.setdefault(customer_name, None)
+                    customer_counts[customer_name] += 1
+                    customer_first_rows[customer_name] = min(
+                        customer_first_rows.get(customer_name, line.source_row),
+                        line.source_row,
+                    )
+
+        top_customers = sorted(
+            customer_counts,
+            key=lambda name: (-customer_counts[name], customer_first_rows[name]),
+        )[:3]
 
         rows.append(
             StatementRow(
@@ -78,7 +88,7 @@ def build_shipment_statement(
                 crate_count=_nonzero(material_totals[CRATE_MATERIAL]),
                 pallet_count=_nonzero(material_totals[PALLET_MATERIAL]),
                 co2_count=_nonzero(material_totals[CO2_MATERIAL]),
-                customer_names=", ".join(customer_names),
+                customer_names=", ".join(top_customers),
             )
         )
 
