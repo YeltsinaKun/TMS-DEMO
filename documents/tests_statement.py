@@ -278,9 +278,27 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertContains(response, "Customer A")
         self.assertContains(response, "TỔNG:")
         html = response.content.decode()
+        statement_html = html.split(
+            '<section class="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white"',
+            1,
+        )[1].split("</section>", 1)[0]
         table_html = html.split("<table", 1)[1].split("</table>", 1)[0]
-        self.assertNotIn("sticky", table_html)
-        self.assertNotIn("tabindex", table_html)
+        self.assertIn('tabindex="0"', html)
+        self.assertIn(
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light", html
+        )
+        self.assertIn("sticky left-0", table_html)
+        self.assertIn("sticky left-12", table_html)
+        header_rows = [
+            row.split("</tr>", 1)[0]
+            for row in table_html.split("<thead", 1)[1].split("</thead>", 1)[0].split("<tr")[1:]
+        ]
+        self.assertEqual(len(header_rows), 5)
+        for row, height in zip(header_rows, ("h-7", "h-8", "h-8", "h-7", "h-8"), strict=True):
+            self.assertIn(f'class="{height}', row.split(">", 1)[0])
+        self.assertTrue(all("sticky top-0" not in row for row in header_rows[:4]))
+        self.assertIn("sticky top-0", header_rows[4])
+        self.assertNotIn("<script", statement_html)
         self.assertNotIn("data-resize-handle", table_html)
         for resize_marker in (
             "statement-col-widths",
