@@ -14,7 +14,7 @@
 {% else %}
   <section class="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white" aria-label="Shipment statement">
     <div class="max-w-full overflow-x-auto" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
-      <table class="w-[2516px] table-fixed border-collapse text-xs text-slate-900">
+      <table class="w-[1326px] table-fixed border-collapse text-xs text-slate-900">
         <colgroup>
           <col style="width: 28px">
           <col style="width: 115px">
@@ -26,12 +26,11 @@
           <col style="width: 113px">
           <col style="width: 321px">
           <col style="width: 105px">
-          <col span="17" style="width: 70px">
         </colgroup>
         <thead class="text-slate-900">
           <tr class="h-5">
             <th scope="col" class="border border-slate-200 bg-slate-50"></th>
-            {% for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+            {% for letter in "ABCDEFGH" %}
               <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">{{ letter }}</th>
             {% endfor %}
           </tr>
@@ -40,7 +39,6 @@
             <th scope="col" rowspan="2" class="border border-slate-200 bg-white"></th>
             <th scope="col" colspan="6" rowspan="2" class="border border-slate-200 bg-white text-center font-bold text-primary">BẢNG KÊ NGÀY</th>
             <th scope="col" colspan="2" rowspan="2" class="border border-slate-200 bg-white"></th>
-            <th scope="col" colspan="17" rowspan="2" class="border border-slate-200 bg-white"></th>
           </tr>
           <tr class="h-5">
             <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">2</th>
@@ -51,7 +49,6 @@
             <th scope="col" colspan="3" rowspan="2" class="border border-slate-200 bg-primary-light text-center font-bold text-primary">HCM</th>
             <th scope="col" colspan="3" class="border border-slate-200 bg-primary-light text-center font-bold text-primary">NGÀY: {{ batch.statement_date|date:"d/m/Y" }}</th>
             <th scope="col" colspan="2" rowspan="2" class="border border-slate-200 bg-white"></th>
-            <th scope="col" colspan="17" rowspan="2" class="border border-slate-200 bg-white"></th>
           </tr>
           <tr class="h-5">
             <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">4</th>
@@ -59,7 +56,6 @@
             <th scope="col" class="border border-slate-200 bg-white text-center font-bold">1030HDC</th>
             <th scope="col" class="border border-slate-200 bg-white text-center font-bold">514</th>
             <th scope="col" class="border border-slate-200 bg-white text-center font-bold">0720F</th>
-            <th scope="col" colspan="17" class="border border-slate-200 bg-white"></th>
           </tr>
           <tr class="h-5">
             <th scope="col" class="border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">5</th>
@@ -87,7 +83,6 @@
               <td class="border border-slate-200 bg-white text-center tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
               <td class="border border-slate-200 bg-white text-left text-xs whitespace-normal break-words">{{ row.customer_names }}</td>
               <td class="border border-slate-200 bg-white"></td>
-              <td colspan="17" class="border border-slate-200 bg-white"></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -101,7 +96,6 @@
             <td class="border border-slate-200 bg-slate-50 text-center tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
             <td class="border border-slate-200 bg-slate-50"></td>
             <td class="border border-slate-200 bg-slate-50"></td>
-            <td colspan="17" class="border border-slate-200 bg-slate-50"></td>
           </tr>
         </tfoot>
       </table>

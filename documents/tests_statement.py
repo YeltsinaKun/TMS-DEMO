@@ -301,8 +301,11 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             table_html,
         )
         letter_row = table_html.split("<thead", 1)[1].split("</thead>", 1)[0].split("</tr>", 1)[0]
-        self.assertIn(">Y</th>", letter_row)
-        self.assertIn(">Z</th>", letter_row)
+        self.assertIn(">A</th>", letter_row)
+        self.assertIn(">H</th>", letter_row)
+        self.assertNotIn(">I</th>", letter_row)
+        self.assertNotIn(">Y</th>", letter_row)
+        self.assertNotIn(">Z</th>", letter_row)
         self.assertIn('colspan="6" rowspan="2"', table_html)
         self.assertIn('colspan="3" rowspan="2"', table_html)
         self.assertIn('colspan="3" class="border border-slate-200 bg-primary-light', table_html)
