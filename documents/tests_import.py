@@ -3,7 +3,7 @@ from io import BytesIO
 from django.test import SimpleTestCase
 from openpyxl import Workbook
 
-from documents.services.shipment_import import parse_shipment_workbook
+from documents.services.shipment_import import ShipmentImportMessage, parse_shipment_workbook
 
 REQUIRED_HEADERS = ["Truck", "Shipment", "Delivery", "Material", "PC.", "Name ship"]
 
@@ -78,7 +78,7 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
         ).sheets[0]
 
         self.assertFalse(sheet.is_valid)
-        self.assertEqual(sheet.missing_required_columns, ("PC.", "Name ship"))
+        self.assertEqual(sheet.missing_required_columns, ("PC", "Name ship"))
         self.assertEqual(len(sheet.errors), 2)
         self.assertEqual(sheet.errors[0].row_number, None)
 
@@ -128,7 +128,7 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
             {issue.message for issue in sheet.errors},
             {
                 "Delivery is required.",
-                "PC. must be a number.",
+                "PC must be a non-negative whole number.",
             },
         )
         self.assertTrue(all(issue.row_number == 2 for issue in sheet.errors))
@@ -153,3 +153,104 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
             if "Material code" in item.message or "multiple trucks" in item.message
         ]
         self.assertTrue(all(item.row_number is not None for item in row_warnings))
+
+    def test_pc_header_accepts_space_and_trailing_period_variants(self):
+        for pc_header in (" PC", "pc."):
+            with self.subTest(pc_header=pc_header):
+                headers = ["Truck", "Shipment", "Delivery", "Material", pc_header, "Name ship"]
+                sheet = parse_shipment_workbook(
+                    make_workbook([("Headers", [headers, shipment_row()])])
+                ).sheets[0]
+
+                self.assertTrue(sheet.is_valid)
+                self.assertEqual(sheet.valid_rows, 1)
+                self.assertNotIn("PC", sheet.missing_required_columns)
+
+    def test_duplicate_required_headers_invalidate_sheet(self):
+        headers = ["Truck", "Shipment", "Delivery", "Material", "PC.", "pc", "Name ship"]
+        sheet = parse_shipment_workbook(
+            make_workbook([("Duplicate", [headers, shipment_row()])])
+        ).sheets[0]
+
+        self.assertFalse(sheet.is_valid)
+        self.assertEqual(sheet.duplicate_required_columns, ("PC",))
+        self.assertIn("Duplicate required column: PC.", {item.message for item in sheet.errors})
+
+    def test_pc_must_be_non_negative_integer(self):
+        rows = [
+            REQUIRED_HEADERS,
+            shipment_row(shipment=1),
+            shipment_row(shipment=2),
+            shipment_row(shipment=3),
+        ]
+        rows[1][4] = 1.5
+        rows[2][4] = -3
+        rows[3][4] = 0
+        sheet = parse_shipment_workbook(make_workbook([("PC", rows)])).sheets[0]
+
+        self.assertEqual(sheet.valid_rows, 1)
+        self.assertEqual([issue.row_number for issue in sheet.errors], [2, 3])
+        self.assertEqual(sheet.import_lines[0].pc, 0)
+
+    def test_blank_name_ship_is_a_row_error(self):
+        row = shipment_row()
+        row[5] = "  "
+        sheet = parse_shipment_workbook(
+            make_workbook([("MissingName", [REQUIRED_HEADERS, row])])
+        ).sheets[0]
+
+        self.assertFalse(sheet.is_valid)
+        self.assertIn(
+            ShipmentImportMessage(2, "Name ship is required."),
+            sheet.errors,
+        )
+
+    def test_truck_code_is_trimmed_before_underscore(self):
+        row = shipment_row(truck="51D 05372 _NN 16PL")
+        sheet = parse_shipment_workbook(make_workbook([("Truck", [REQUIRED_HEADERS, row])])).sheets[
+            0
+        ]
+
+        self.assertEqual(sheet.import_lines[0].truck_code, "51D 05372")
+
+    def test_shipments_across_sheets_are_grouped_with_source_locations(self):
+        result = parse_shipment_workbook(
+            make_workbook(
+                [
+                    ("First", [REQUIRED_HEADERS, shipment_row(shipment=44)]),
+                    ("Second", [REQUIRED_HEADERS, shipment_row(shipment=44, delivery=72)]),
+                ]
+            )
+        )
+
+        self.assertEqual(len(result.shipments), 1)
+        self.assertEqual(
+            [(line.source_sheet, line.source_row) for line in result.shipments[0].lines],
+            [("First", 2), ("Second", 2)],
+        )
+        self.assertTrue(
+            any("multiple sheets: First, Second" in item.message for item in result.warnings)
+        )
+
+    def test_same_shipment_delivery_material_with_different_pc_is_not_duplicate(self):
+        first = shipment_row(shipment=44, delivery=72, material="1748")
+        second = shipment_row(shipment=44, delivery=72, material="1748")
+        first[4] = 80
+        second[4] = 10
+        result = parse_shipment_workbook(
+            make_workbook([("Book2", [REQUIRED_HEADERS, first, second])])
+        )
+
+        self.assertEqual(len(result.shipments[0].lines), 2)
+        self.assertFalse(any("Identical row" in item.message for item in result.warnings))
+
+    def test_identical_rows_are_warned_and_both_retained(self):
+        row = shipment_row(shipment=44, delivery=72, material="1748")
+        result = parse_shipment_workbook(
+            make_workbook([("Duplicates", [REQUIRED_HEADERS, row, row.copy()])])
+        )
+
+        self.assertEqual(len(result.shipments[0].lines), 2)
+        self.assertTrue(
+            any("Duplicates row 2, Duplicates row 3" in item.message for item in result.warnings)
+        )

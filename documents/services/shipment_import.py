@@ -1,11 +1,12 @@
-from dataclasses import dataclass
+from collections import defaultdict
+from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from zipfile import BadZipFile
 
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
-REQUIRED_COLUMNS = ("Truck", "Shipment", "Delivery", "Material", "PC.", "Name ship")
+REQUIRED_COLUMNS = ("Truck", "Shipment", "Delivery", "Material", "PC", "Name ship")
 RECOMMENDED_COLUMNS = ("Order_no", "Ship_to", "District", "Description")
 PREVIEW_COLUMNS = REQUIRED_COLUMNS + RECOMMENDED_COLUMNS
 EXPECTED_MATERIALS = {"514", "1030HDC", "0720F"}
@@ -25,12 +26,35 @@ class ShipmentPreviewRow:
     values: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class ShipmentImportLine:
+    source_sheet: str
+    source_row: int
+    shipment_no: int
+    delivery_no: int
+    truck_code: str
+    order_no: str
+    ship_to: str
+    customer_name: str
+    district: str
+    material_code: str
+    description: str
+    pc: int
+
+
+@dataclass
+class ShipmentImportShipment:
+    shipment_no: int
+    lines: list[ShipmentImportLine] = field(default_factory=list)
+
+
 @dataclass
 class ShipmentSheetResult:
     sheet_name: str
     found_columns: tuple[str, ...]
     missing_required_columns: tuple[str, ...]
     missing_recommended_columns: tuple[str, ...]
+    duplicate_required_columns: tuple[str, ...]
     rows_read: int
     total_rows_removed: int
     valid_rows: int
@@ -40,6 +64,7 @@ class ShipmentSheetResult:
     warnings: list[ShipmentImportMessage]
     preview_columns: tuple[str, ...]
     preview_rows: list[ShipmentPreviewRow]
+    import_lines: list[ShipmentImportLine]
 
     @property
     def is_valid(self):
@@ -49,6 +74,12 @@ class ShipmentSheetResult:
 @dataclass
 class ShipmentImportResult:
     sheets: list[ShipmentSheetResult]
+    shipments: list[ShipmentImportShipment]
+    warnings: list[ShipmentImportMessage]
+
+    @property
+    def is_valid(self):
+        return all(sheet.is_valid for sheet in self.sheets)
 
 
 class ShipmentWorkbookError(ValueError):
@@ -56,7 +87,9 @@ class ShipmentWorkbookError(ValueError):
 
 
 def _header_key(value):
-    return str(value).strip().casefold() if value is not None else ""
+    if value is None:
+        return ""
+    return str(value).strip().rstrip(".").strip().casefold()
 
 
 def _display_value(value):
@@ -79,15 +112,6 @@ def _parse_integer(value):
     return int(number)
 
 
-def _is_number(value):
-    if value is None or isinstance(value, bool):
-        return False
-    try:
-        return Decimal(str(value).strip()).is_finite()
-    except (InvalidOperation, ValueError):
-        return False
-
-
 def _is_blank(value):
     return value is None or (isinstance(value, str) and not value.strip())
 
@@ -98,58 +122,87 @@ def _cell(row, column_index):
     return row[column_index]
 
 
+def _truck_code(value):
+    return _display_value(value).split("_", maxsplit=1)[0].strip()
+
+
 def _is_total_row(shipment_value, delivery_value):
     if not _is_blank(delivery_value) or not isinstance(shipment_value, str):
         return False
     return shipment_value.strip().casefold().endswith(" total")
 
 
+def _row_signature(row, header_row):
+    occurrences = defaultdict(int)
+    signature = []
+    for index, value in enumerate(row):
+        if _is_blank(value):
+            continue
+        key = _header_key(_cell(header_row, index))
+        if key:
+            occurrence = occurrences[key]
+            occurrences[key] += 1
+            signature.append((key, occurrence, value))
+        else:
+            signature.append(("", index, value))
+    return tuple(sorted(signature, key=lambda item: (item[0], item[1])))
+
+
 def _preview_row(row_number, row, column_indexes, preview_columns):
-    return ShipmentPreviewRow(
-        row_number=row_number,
-        values=tuple(
-            _display_value(_cell(row, column_indexes.get(column.casefold())))
-            for column in preview_columns
-        ),
-    )
+    values = []
+    for column in preview_columns:
+        value = _cell(row, column_indexes.get(_header_key(column)))
+        if _header_key(column) == "truck":
+            value = _truck_code(value)
+        values.append(_display_value(value))
+    return ShipmentPreviewRow(row_number=row_number, values=tuple(values))
 
 
 def _parse_sheet(worksheet):
     header_row = next(worksheet.iter_rows(min_row=1, max_row=1, values_only=True), ())
     column_indexes = {}
+    header_counts = defaultdict(int)
     for index, value in enumerate(header_row):
         key = _header_key(value)
-        if key and key not in column_indexes:
-            column_indexes[key] = index
+        if key:
+            header_counts[key] += 1
+            column_indexes.setdefault(key, index)
 
     missing_required = tuple(
-        column for column in REQUIRED_COLUMNS if column.casefold() not in column_indexes
+        column for column in REQUIRED_COLUMNS if _header_key(column) not in column_indexes
+    )
+    duplicate_required = tuple(
+        column for column in REQUIRED_COLUMNS if header_counts[_header_key(column)] > 1
     )
     missing_recommended = tuple(
-        column for column in RECOMMENDED_COLUMNS if column.casefold() not in column_indexes
+        column for column in RECOMMENDED_COLUMNS if _header_key(column) not in column_indexes
     )
     found_columns = tuple(
-        column for column in PREVIEW_COLUMNS if column.casefold() in column_indexes
+        column for column in PREVIEW_COLUMNS if _header_key(column) in column_indexes
     )
-    preview_columns = found_columns
 
     errors = [
         ShipmentImportMessage(None, f"Missing required column: {column}.")
         for column in missing_required
     ]
+    errors.extend(
+        ShipmentImportMessage(None, f"Duplicate required column: {column}.")
+        for column in duplicate_required
+    )
     warnings = [
         ShipmentImportMessage(None, f"Recommended column is missing: {column}.")
         for column in missing_recommended
     ]
     preview_rows = []
     material_first_rows = {}
-    shipment_trucks = {}
     shipment_values = set()
     delivery_values = set()
+    import_lines = []
+    row_signatures = defaultdict(list)
     rows_read = 0
     total_rows_removed = 0
     valid_rows = 0
-    has_missing_required = bool(missing_required)
+    has_invalid_headers = bool(missing_required or duplicate_required)
 
     for row_number, row in enumerate(worksheet.iter_rows(min_row=2, values_only=True), start=2):
         if row_number > MAX_DATA_ROWS_PER_SHEET + 1:
@@ -171,79 +224,157 @@ def _parse_sheet(worksheet):
             continue
 
         if len(preview_rows) < PREVIEW_ROW_LIMIT:
-            preview_rows.append(_preview_row(row_number, row, column_indexes, preview_columns))
+            preview_rows.append(_preview_row(row_number, row, column_indexes, found_columns))
 
-        if has_missing_required:
+        if has_invalid_headers:
             continue
 
         row_errors = []
-        shipment = _parse_integer(shipment_value)
-        if shipment is None:
-            row_errors.append("Shipment must be a whole number.")
+        shipment_no = _parse_integer(shipment_value)
+        if shipment_no is None or shipment_no <= 0:
+            row_errors.append("Shipment must be a positive whole number.")
 
-        delivery = _parse_integer(delivery_value)
+        delivery_no = _parse_integer(delivery_value)
         if _is_blank(delivery_value):
             row_errors.append("Delivery is required.")
-        elif delivery is None:
-            row_errors.append("Delivery must be a whole number.")
+        elif delivery_no is None or delivery_no <= 0:
+            row_errors.append("Delivery must be a positive whole number.")
 
-        pc_value = _cell(row, column_indexes["pc."])
-        if not _is_number(pc_value):
-            row_errors.append("PC. must be a number.")
+        pc = _parse_integer(_cell(row, column_indexes["pc"]))
+        if pc is None or pc < 0:
+            row_errors.append("PC must be a non-negative whole number.")
 
-        material = _display_value(_cell(row, column_indexes["material"]))
-        material_key = material.upper()
-        if material and material_key not in EXPECTED_MATERIALS:
-            material_first_rows.setdefault(material, row_number)
+        customer_name = _display_value(_cell(row, column_indexes["name ship"]))
+        if not customer_name:
+            row_errors.append("Name ship is required.")
 
-        truck = _display_value(_cell(row, column_indexes["truck"]))
-        if shipment is not None and truck:
-            shipment_trucks.setdefault(shipment, {}).setdefault(
-                truck.casefold(), (truck, row_number)
-            )
+        material_code = _display_value(_cell(row, column_indexes["material"]))
+        material_key = material_code.upper()
+        if material_code and material_key not in EXPECTED_MATERIALS:
+            material_first_rows.setdefault(material_key, (material_code, row_number))
 
         if row_errors:
             errors.extend(ShipmentImportMessage(row_number, message) for message in row_errors)
             continue
 
+        truck_code = _truck_code(_cell(row, column_indexes["truck"]))
+        order_no = _display_value(_cell(row, column_indexes.get("order_no")))
+        ship_to = _display_value(_cell(row, column_indexes.get("ship_to")))
+        district = _display_value(_cell(row, column_indexes.get("district")))
+        description = _display_value(_cell(row, column_indexes.get("description")))
+        import_line = ShipmentImportLine(
+            source_sheet=worksheet.title,
+            source_row=row_number,
+            shipment_no=shipment_no,
+            delivery_no=delivery_no,
+            truck_code=truck_code,
+            order_no=order_no,
+            ship_to=ship_to,
+            customer_name=customer_name,
+            district=district,
+            material_code=material_code,
+            description=description,
+            pc=pc,
+        )
+        import_lines.append(import_line)
+        row_signatures[_row_signature(row, header_row)].append(import_line)
         valid_rows += 1
-        shipment_values.add(shipment)
-        delivery_values.add(delivery)
+        shipment_values.add(shipment_no)
+        delivery_values.add(delivery_no)
 
-    if not has_missing_required:
-        for material, row_number in material_first_rows.items():
-            warnings.append(
-                ShipmentImportMessage(
-                    row_number,
-                    f"Material code '{material}' is outside the expected list.",
-                )
+    for material_code, row_number in material_first_rows.values():
+        warnings.append(
+            ShipmentImportMessage(
+                row_number,
+                f"Material code '{material_code}' is outside the expected list.",
             )
-        for shipment, truck_rows in shipment_trucks.items():
-            if len(truck_rows) > 1:
-                trucks = ", ".join(truck_row[0] for truck_row in truck_rows.values())
-                first_row = min(truck_row[1] for truck_row in truck_rows.values())
-                warnings.append(
-                    ShipmentImportMessage(
-                        first_row,
-                        f"Shipment {shipment} appears under multiple trucks: {trucks}.",
-                    )
-                )
+        )
 
-    return ShipmentSheetResult(
-        sheet_name=worksheet.title,
-        found_columns=found_columns,
-        missing_required_columns=missing_required,
-        missing_recommended_columns=missing_recommended,
-        rows_read=rows_read,
-        total_rows_removed=total_rows_removed,
-        valid_rows=valid_rows,
-        unique_shipments=len(shipment_values),
-        unique_deliveries=len(delivery_values),
-        errors=errors,
-        warnings=warnings,
-        preview_columns=preview_columns,
-        preview_rows=preview_rows,
+    return (
+        ShipmentSheetResult(
+            sheet_name=worksheet.title,
+            found_columns=found_columns,
+            missing_required_columns=missing_required,
+            missing_recommended_columns=missing_recommended,
+            duplicate_required_columns=duplicate_required,
+            rows_read=rows_read,
+            total_rows_removed=total_rows_removed,
+            valid_rows=valid_rows,
+            unique_shipments=len(shipment_values),
+            unique_deliveries=len(delivery_values),
+            errors=errors,
+            warnings=warnings,
+            preview_columns=found_columns,
+            preview_rows=preview_rows,
+            import_lines=import_lines,
+        ),
+        row_signatures,
     )
+
+
+def _add_workbook_warnings(sheets, signatures):
+    warnings = []
+    sheets_by_name = {sheet.sheet_name: sheet for sheet in sheets}
+
+    def add_warning(source_sheet, warning):
+        warnings.append(warning)
+        sheets_by_name[source_sheet].warnings.append(warning)
+
+    lines_by_shipment = defaultdict(list)
+    for sheet in sheets:
+        for line in sheet.import_lines:
+            lines_by_shipment[line.shipment_no].append(line)
+
+    for shipment_no, lines in lines_by_shipment.items():
+        first_line = lines[0]
+        sheets_for_shipment = list(dict.fromkeys(line.source_sheet for line in lines))
+        if len(sheets_for_shipment) > 1:
+            add_warning(
+                first_line.source_sheet,
+                ShipmentImportMessage(
+                    first_line.source_row,
+                    f"Shipment {shipment_no} appears in multiple sheets: "
+                    f"{', '.join(sheets_for_shipment)}.",
+                ),
+            )
+
+        truck_codes = list(dict.fromkeys(line.truck_code for line in lines if line.truck_code))
+        if len(truck_codes) > 1:
+            add_warning(
+                first_line.source_sheet,
+                ShipmentImportMessage(
+                    first_line.source_row,
+                    f"Shipment {shipment_no} appears under multiple trucks: "
+                    f"{', '.join(truck_codes)}.",
+                ),
+            )
+
+    for duplicate_lines in signatures.values():
+        if len(duplicate_lines) < 2:
+            continue
+        first_line = duplicate_lines[0]
+        locations = ", ".join(
+            f"{line.source_sheet} row {line.source_row}" for line in duplicate_lines
+        )
+        add_warning(
+            first_line.source_sheet,
+            ShipmentImportMessage(
+                first_line.source_row,
+                f"Identical row appears more than once: {locations}.",
+            ),
+        )
+    return warnings
+
+
+def _group_shipments(sheets):
+    grouped = {}
+    for sheet in sheets:
+        for line in sheet.import_lines:
+            shipment = grouped.setdefault(
+                line.shipment_no, ShipmentImportShipment(shipment_no=line.shipment_no)
+            )
+            shipment.lines.append(line)
+    return list(grouped.values())
 
 
 def parse_shipment_workbook(file_obj):
@@ -260,12 +391,24 @@ def parse_shipment_workbook(file_obj):
     try:
         if not workbook.worksheets:
             raise ShipmentWorkbookError("The workbook does not contain any sheets.")
+        parsed_sheets = []
+        row_signatures = defaultdict(list)
+        for worksheet in workbook.worksheets:
+            sheet, sheet_signatures = _parse_sheet(worksheet)
+            parsed_sheets.append(sheet)
+            for signature, lines in sheet_signatures.items():
+                row_signatures[signature].extend(lines)
+
         try:
-            sheets = [_parse_sheet(worksheet) for worksheet in workbook.worksheets]
+            warnings = _add_workbook_warnings(parsed_sheets, row_signatures)
         except (BadZipFile, InvalidFileException, OSError, EOFError, ValueError) as error:
             raise ShipmentWorkbookError(
                 "The workbook could not be opened. Make sure it is a valid, unencrypted .xlsx file."
             ) from error
-        return ShipmentImportResult(sheets=sheets)
+        return ShipmentImportResult(
+            sheets=parsed_sheets,
+            shipments=_group_shipments(parsed_sheets),
+            warnings=warnings,
+        )
     finally:
         workbook.close()
