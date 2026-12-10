@@ -278,7 +278,21 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertContains(response, "Customer A")
         self.assertContains(response, "TỔNG:")
         html = response.content.decode()
-        self.assertIn("data-column-resizer", html)
+        for column in (
+            "rownum",
+            "truck",
+            "spacer",
+            "shipment",
+            "invoice",
+            "crate",
+            "pallet",
+            "co2",
+            "customers",
+        ):
+            self.assertIn(f'data-col="{column}"', html)
+        self.assertIn("data-resize-handle", html)
+        table_html = html.split("<table", 1)[1].split("</table>", 1)[0]
+        self.assertEqual(table_html.count("data-resize-handle"), 63)
         self.assertIn("statement-col-widths", html)
         self.assertIn("htmx:afterSettle", html)
         self.assertNotIn("Sẽ nộp", html)
@@ -287,7 +301,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertEqual(body.count("TRUCK-TEST-A"), 1)
         totals = html.split("<tfoot", 1)[1].split("</tfoot>", 1)[0]
         for total in (5, 5, 3, 6):
-            self.assertIn(f">{total}</td>", totals)
+            self.assertIn(f">{total}<span data-resize-handle", totals)
 
     def test_date_without_active_batch_shows_no_data_message(self):
         response = self.client.get(
