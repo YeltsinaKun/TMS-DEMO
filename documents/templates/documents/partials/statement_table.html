@@ -14,7 +14,7 @@
 {% else %}
   <section class="min-w-0 overflow-hidden rounded-xl border-1 border-slate-300 bg-white" aria-label="Shipment statement">
     <div class="max-w-full overflow-x-auto rounded-[10px]" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
-      <table class="w-full min-w-[960px] table-fixed border-collapse text-xs text-slate-900">
+      <table class="w-full min-w-[960px] table-auto border-collapse text-xs text-slate-900">
         <colgroup>
           <col style="width: 3%">
           <col style="width: 9.4%">
@@ -79,7 +79,7 @@
               <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.crate_count %}{{ row.crate_count }}{% endif %}</td>
               <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.pallet_count %}{{ row.pallet_count }}{% endif %}</td>
               <td class="border-r border-b border-slate-200 last:border-r-0 bg-white text-center tabular-nums">{% if row.co2_count %}{{ row.co2_count }}{% endif %}</td>
-              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white px-2 text-left text-xs whitespace-normal break-words">{{ row.customer_names }}</td>
+              <td class="border-r border-b border-slate-200 last:border-r-0 bg-white px-2 text-left text-xs whitespace-nowrap">{{ row.customer_names }}</td>
             </tr>
           {% endfor %}
         </tbody>
