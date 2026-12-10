@@ -90,24 +90,24 @@
 
           {% if sheet.errors %}
             <section class="rounded-lg border border-rose-200 bg-rose-50/70 p-3" aria-label="Errors">
-              <h4 class="text-xs font-semibold text-rose-800">Errors ({{ sheet.errors|length }})</h4>
+              <h4 class="text-xs font-semibold text-rose-800">Errors ({{ sheet.error_total }})</h4>
               <ul class="mt-2 space-y-1 text-xs leading-5 text-rose-800">
                 {% for issue in sheet.errors|slice:":20" %}
                   <li>{% if issue.row_number %}Row {{ issue.row_number }}:{% else %}Sheet:{% endif %} {{ issue.message|truncatechars:200 }}</li>
                 {% endfor %}
-                {% if sheet.errors|length > 20 %}<li class="font-medium">and {{ sheet.errors|length|add:"-20" }} more</li>{% endif %}
+                {% if sheet.error_total > 20 %}<li class="font-medium">and {{ sheet.error_total|add:"-20" }} more</li>{% endif %}
               </ul>
             </section>
           {% endif %}
 
           {% if sheet.warnings %}
             <section class="rounded-lg border border-amber-200 bg-amber-50/70 p-3" aria-label="Warnings">
-              <h4 class="text-xs font-semibold text-amber-800">Warnings ({{ sheet.warnings|length }})</h4>
+              <h4 class="text-xs font-semibold text-amber-800">Warnings ({{ sheet.warning_total }})</h4>
               <ul class="mt-2 space-y-1 text-xs leading-5 text-amber-800">
                 {% for issue in sheet.warnings|slice:":20" %}
                   <li>{% if issue.row_number %}Row {{ issue.row_number }}:{% else %}Sheet:{% endif %} {{ issue.message|truncatechars:200 }}</li>
                 {% endfor %}
-                {% if sheet.warnings|length > 20 %}<li class="font-medium">and {{ sheet.warnings|length|add:"-20" }} more</li>{% endif %}
+                {% if sheet.warning_total > 20 %}<li class="font-medium">and {{ sheet.warning_total|add:"-20" }} more</li>{% endif %}
               </ul>
             </section>
           {% endif %}

@@ -52,6 +52,8 @@ class PendingImport(models.Model):
     file_data = models.BinaryField(max_length=10 * 1024 * 1024)
     statement_date = models.DateField(null=True, blank=True)
     uploaded_at = models.DateTimeField(auto_now=True)
+    result_snapshot = models.JSONField(null=True, blank=True)
+    snapshot_version = models.PositiveSmallIntegerField(default=0)
 
     def __str__(self):
         return f"{self.source_filename} draft for {self.user}"

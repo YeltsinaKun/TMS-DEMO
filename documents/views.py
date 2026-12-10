@@ -14,6 +14,11 @@ from documents.services.shipment_import import (
     ShipmentWorkbookError,
     parse_shipment_workbook,
 )
+from documents.services.shipment_import_snapshot import (
+    SNAPSHOT_VERSION,
+    result_to_snapshot,
+    snapshot_to_display_result,
+)
 from documents.services.shipment_statement import build_shipment_statement
 from documents.services.shipment_statement_export import build_statement_workbook
 from documents.services.shipment_store import store_shipment_import
@@ -42,14 +47,32 @@ def _render_import_page(request):
         "selected_date": today.isoformat(),
         "recent_imports": _recent_imports(),
     }
-    pending = _get_pending_import(request.user)
+    pending = _get_pending_import(request.user, defer_file_data=True)
     if pending is not None:
-        try:
-            result = parse_shipment_workbook(BytesIO(bytes(pending.file_data)))
-        except ShipmentWorkbookError as error:
-            pending.delete()
-            context["error_message"] = str(error)
-        else:
+        result = None
+        if (
+            pending.snapshot_version == SNAPSHOT_VERSION
+            and isinstance(pending.result_snapshot, dict)
+            and pending.result_snapshot.get("sheets")
+        ):
+            try:
+                result = snapshot_to_display_result(pending.result_snapshot)
+            except (KeyError, TypeError, ValueError):
+                result = None
+
+        if result is None:
+            try:
+                result = parse_shipment_workbook(BytesIO(bytes(pending.file_data)))
+            except ShipmentWorkbookError as error:
+                pending.delete()
+                context["error_message"] = str(error)
+            else:
+                _set_message_totals(result)
+                pending.result_snapshot = result_to_snapshot(result)
+                pending.snapshot_version = SNAPSHOT_VERSION
+                pending.save(update_fields=("result_snapshot", "snapshot_version"))
+
+        if result is not None:
             context.update(
                 {
                     "pending_import": pending,
@@ -65,8 +88,11 @@ def _render_import_page(request):
     return render(request, "documents/import.html", context)
 
 
-def _get_pending_import(user):
-    pending = PendingImport.objects.filter(user=user).first()
+def _get_pending_import(user, *, defer_file_data=False):
+    pending_query = PendingImport.objects.filter(user=user)
+    if defer_file_data:
+        pending_query = pending_query.defer("file_data")
+    pending = pending_query.first()
     if pending and pending.uploaded_at <= timezone.now() - timedelta(days=7):
         pending.delete()
         return None
@@ -105,6 +131,8 @@ def _validate_uploaded_workbook(request):
             result = parse_shipment_workbook(BytesIO(file_data))
         except ShipmentWorkbookError as error:
             error_message = str(error)
+        else:
+            _set_message_totals(result)
 
     if error_message:
         return _render_import_result(
@@ -122,6 +150,8 @@ def _validate_uploaded_workbook(request):
             "file_sha256": file_sha256,
             "file_data": file_data,
             "statement_date": statement_date,
+            "result_snapshot": result_to_snapshot(result),
+            "snapshot_version": SNAPSHOT_VERSION,
         },
     )
     return _render_import_result(
@@ -137,7 +167,7 @@ def _validate_uploaded_workbook(request):
 
 
 def _handle_pending_import_action(request, action):
-    pending = PendingImport.objects.filter(user=request.user).first()
+    pending = _get_pending_import(request.user)
     submitted_sha256 = request.POST.get("draft_sha256", "")
     if pending is None or not compare_digest(pending.file_sha256, submitted_sha256):
         return _render_import_result(
@@ -178,6 +208,7 @@ def _handle_pending_import_action(request, action):
             filename=pending.source_filename,
             status=400,
         )
+    _set_message_totals(result)
 
     context = {
         "filename": pending.source_filename,
@@ -266,6 +297,12 @@ def _render_import_result(
 
 def _recent_imports():
     return ImportBatch.objects.select_related("imported_by").order_by("-imported_at")[:10]
+
+
+def _set_message_totals(result):
+    for sheet in result.sheets:
+        sheet.error_total = len(sheet.errors)
+        sheet.warning_total = len(sheet.warnings)
 
 
 @login_required
