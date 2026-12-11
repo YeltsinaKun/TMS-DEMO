@@ -20,5 +20,6 @@ node_modules/
 *.keystore
 static/css/app.css
 static/vendor/htmx.min.js
+staticfiles/
 docx_qa_render/
 ~$*
