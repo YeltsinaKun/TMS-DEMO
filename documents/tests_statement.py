@@ -257,6 +257,34 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             [820010, 820009],
         )
 
+    def test_switching_sheet_keeps_selected_statement_date(self):
+        batch = self.create_batch(statement_date=date(2026, 11, 11))
+        first_shipment = self.create_shipment(820010, batch=batch)
+        self.add_line(first_shipment)
+        second_sheet = ImportSheet.objects.create(
+            batch=batch, name="Second", position=1, line_count=1, shipment_count=1
+        )
+        shipment = self.create_shipment(820011, batch=batch)
+        ShipmentLine.objects.create(
+            shipment=shipment,
+            source_sheet=second_sheet.name,
+            source_row=2,
+            truck_code="TRUCK-B",
+            delivery_no=91011,
+            customer_name="Customer B",
+            material_code="1030HDC",
+            pc=1,
+        )
+
+        response = self.client.get(
+            self.url,
+            {"date": "2026-11-11", "sheet": 0},
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertContains(response, "date=2026-11-11")
+        self.assertContains(response, "sheet=1")
+
     def test_statement_renders_selected_date_grouped_trucks_totals_and_customer(self):
         batch = self.create_batch()
         first = self.create_shipment(830001, batch=batch)
