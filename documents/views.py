@@ -363,6 +363,7 @@ def shipment_statement(request):
             "statement_sheets": sheet_names,
             "sheet_index": sheet_index,
             "sheet_name": sheet_name,
+            "page_items": _statement_page_items(len(sheet_names), sheet_index),
             "statement_batches": ImportBatch.objects.filter(
                 statement_date=statement_date, is_active=True
             ).order_by("-imported_at", "-pk"),
@@ -426,6 +427,27 @@ def _statement_for_sheet(batch, sheet_name, sort_order):
         shipment__batch=batch, source_sheet=sheet_name
     ).select_related("shipment")
     return build_shipment_statement(lines, sort_order=sort_order)
+
+
+def _statement_page_items(total, current):
+    if total <= 1:
+        return []
+    if total <= 5:
+        pages = set(range(total))
+    elif current <= 2:
+        pages = set(range(4)) | {total - 1}
+    elif current >= total - 3:
+        pages = {0} | set(range(total - 4, total))
+    else:
+        pages = {0, current - 1, current, current + 1, total - 1}
+    items = []
+    previous = None
+    for page in sorted(pages):
+        if previous is not None and page - previous > 1:
+            items.append({"ellipsis": True})
+        items.append({"number": page + 1, "index": page, "current": page == current})
+        previous = page
+    return items
 
 
 def _safe_sheet_filename(sheet_name):
