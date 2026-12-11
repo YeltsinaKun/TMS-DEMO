@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from documents.models import ImportBatch, Shipment, ShipmentLine
+from documents.models import ImportBatch, ImportSheet, Shipment, ShipmentLine
 from documents.services.shipment_statement import build_shipment_statement
 
 
@@ -12,7 +12,7 @@ class ShipmentStatementTestData:
     statement_date = date(2026, 5, 10)
 
     def create_batch(self, *, statement_date=None, is_active=True):
-        return ImportBatch.objects.create(
+        batch = ImportBatch.objects.create(
             statement_date=statement_date or self.statement_date,
             source_filename="fake-workbook.xlsx",
             file_sha256="b" * 64,
@@ -22,6 +22,10 @@ class ShipmentStatementTestData:
             line_count=1,
             shipment_count=1,
         )
+        ImportSheet.objects.create(
+            batch=batch, name="Fake Sheet", position=0, line_count=1, shipment_count=1
+        )
+        return batch
 
     def create_shipment(self, shipment_no, *, batch=None):
         return Shipment.objects.create(

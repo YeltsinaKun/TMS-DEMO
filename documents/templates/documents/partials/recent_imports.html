@@ -45,7 +45,7 @@
               </td>
               <td class="whitespace-nowrap px-4 py-3 text-right">
                 {% if batch.is_active %}
-                  <a href="{% url 'documents:shipment_statement' %}?date={{ batch.statement_date|date:'Y-m-d' }}" class="font-medium text-primary hover:underline">View statement</a>
+                  <a href="{% url 'documents:shipment_statement' %}?date={{ batch.statement_date|date:'Y-m-d' }}&amp;batch={{ batch.pk }}" class="font-medium text-primary hover:underline">View statement</a>
                 {% endif %}
               </td>
             </tr>

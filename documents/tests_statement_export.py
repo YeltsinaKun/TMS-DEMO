@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from openpyxl import load_workbook
 
-from documents.models import ImportBatch, Shipment, ShipmentLine
+from documents.models import ImportBatch, ImportSheet, Shipment, ShipmentLine
 from documents.services.shipment_statement import (
     ShipmentStatement,
     StatementRow,
@@ -158,7 +158,7 @@ class ShipmentStatementExportViewTests(TestCase):
         self.client.force_login(self.user)
 
     def create_batch(self, *, active=True):
-        return ImportBatch.objects.create(
+        batch = ImportBatch.objects.create(
             statement_date=self.statement_date,
             source_filename="fake-workbook.xlsx",
             file_sha256="c" * 64,
@@ -168,6 +168,10 @@ class ShipmentStatementExportViewTests(TestCase):
             line_count=1,
             shipment_count=1,
         )
+        ImportSheet.objects.create(
+            batch=batch, name="Fake Sheet", position=0, line_count=1, shipment_count=1
+        )
+        return batch
 
     def add_shipment(self, batch, number, *, truck="TRUCK-DEMO", source_row=2):
         shipment = Shipment.objects.create(batch=batch, shipment_no=number)

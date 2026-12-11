@@ -12,17 +12,17 @@
     <h2 class="text-sm font-semibold text-slate-900">No shipment rows in this batch</h2>
   </div>
 {% else %}
-  <nav class="mb-3 flex flex-wrap gap-2" aria-label="Statement pages">
+  {% if statement_sheets|length > 1 %}<nav class="mb-3 flex flex-wrap gap-2" aria-label="Statement pages">
     {% for name in statement_sheets %}
       <a href="?date={{ selected_date|date:'Y-m-d' }}&amp;sort={{ sort_order }}&amp;batch={{ batch.pk }}&amp;sheet={{ forloop.counter0 }}"
          hx-get="?date={{ selected_date|date:'Y-m-d' }}&amp;sort={{ sort_order }}&amp;batch={{ batch.pk }}&amp;sheet={{ forloop.counter0 }}"
          hx-target="#statement-results" hx-swap="innerHTML" hx-push-url="true"
          aria-current="{% if forloop.counter0 == sheet_index %}page{% endif %}"
-         class="rounded-lg px-3 py-2 text-sm {% if forloop.counter0 == sheet_index %}bg-blue-50 font-semibold text-blue-700{% else %}bg-white text-slate-600 hover:bg-slate-50{% endif %}">
+         class="rounded-lg px-3 py-2 text-sm {% if forloop.counter0 == sheet_index %}bg-primary-light font-semibold text-primary{% else %}bg-white text-slate-600 hover:bg-slate-50{% endif %}">
         Trang {{ forloop.counter }} · {{ name }}
       </a>
     {% endfor %}
-  </nav>
+  </nav>{% endif %}
   <section class="min-w-0 overflow-hidden rounded-xl border-1 border-slate-300 bg-white" aria-label="Shipment statement">
     <div class="max-w-full overflow-x-auto rounded-[10px]" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
       <table class="statement-grid w-full min-w-[960px] table-auto border-collapse text-xs text-slate-900">
@@ -111,4 +111,5 @@
 {% endif %}
 {% if is_htmx %}
   {% include "documents/partials/statement_export_button.html" with oob=True %}
+  {% include "documents/partials/statement_batch_select.html" with oob=True %}
 {% endif %}
