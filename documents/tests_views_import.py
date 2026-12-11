@@ -101,6 +101,8 @@ class ShipmentImportViewTests(TestCase):
         self.assertContains(response, "Rows read")
         self.assertContains(response, ">1</p>")
         self.assertContains(response, "Import")
+        self.assertContains(response, 'data-import-valid="true"')
+        self.assertNotContains(response, 'data-import-valid="true" disabled')
         pending = PendingImport.objects.get(user=self.user)
         self.assertEqual(pending.source_filename, "warehouse.xlsx")
         self.assertIsNone(pending.statement_date)

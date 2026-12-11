@@ -56,20 +56,4 @@
 
     {% include "documents/partials/recent_imports.html" %}
   </main>
-  <script>
-    (() => {
-      const updateImportButton = () => {
-        const dateInput = document.getElementById("statement-date");
-      document.querySelectorAll("[data-import-button]").forEach((button) => {
-          button.disabled = button.dataset.importValid !== "true";
-        });
-      };
-
-      document.addEventListener("change", (event) => {
-        if (event.target.id === "statement-date") updateImportButton();
-      });
-      document.body.addEventListener("htmx:afterSettle", updateImportButton);
-      updateImportButton();
-    })();
-  </script>
 {% endblock %}
