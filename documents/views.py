@@ -1,4 +1,5 @@
 import hashlib
+import re
 from datetime import date, timedelta
 from hmac import compare_digest
 from io import BytesIO
@@ -8,6 +9,7 @@ from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from documents.models import ImportBatch, PendingImport, Shipment, ShipmentLine
@@ -396,9 +398,8 @@ def shipment_statement_export(request):
         build_statement_workbook(statement, statement_date),
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
-    response["Content-Disposition"] = (
-        f'attachment; filename="BANG_KE_{statement_date:%d.%m}_{sheet_name}.xlsx"'
-    )
+    filename = f"BANG_KE_{statement_date:%d.%m}_{_safe_sheet_filename(sheet_name)}.xlsx"
+    response["Content-Disposition"] = content_disposition_header(True, filename)
     return response
 
 
@@ -425,6 +426,12 @@ def _statement_for_sheet(batch, sheet_name, sort_order):
         shipment__batch=batch, source_sheet=sheet_name
     ).select_related("shipment")
     return build_shipment_statement(lines, sort_order=sort_order)
+
+
+def _safe_sheet_filename(sheet_name):
+    safe = re.sub(r'[\\/:*?"<>|\x00-\x1f\x7f]', "_", sheet_name)
+    safe = re.sub(r"\s+", " ", safe).strip()[:60].strip()
+    return safe or "Sheet"
 
 
 def _statement_template(request):

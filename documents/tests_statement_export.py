@@ -16,6 +16,7 @@ from documents.services.shipment_statement_export import (
     COLUMN_WIDTHS,
     build_statement_workbook,
 )
+from documents.views import _safe_sheet_filename
 
 
 def make_statement(row_count=1):
@@ -193,6 +194,12 @@ class ShipmentStatementExportViewTests(TestCase):
         response = self.client.get(self.export_url)
 
         self.assertRedirects(response, f"/accounts/login/?next={self.export_url}")
+
+    def test_sheet_filename_is_sanitized_and_limited(self):
+        self.assertEqual(_safe_sheet_filename("Sheet1"), "Sheet1")
+        self.assertEqual(_safe_sheet_filename('bad":/name'), "bad___name")
+        self.assertEqual(_safe_sheet_filename("   "), "Sheet")
+        self.assertEqual(len(_safe_sheet_filename("x" * 100)), 60)
 
     def test_export_returns_xlsx_for_selected_date_and_sort_order(self):
         batch = self.create_batch()
