@@ -29,13 +29,6 @@ class ImportBatch(models.Model):
     class Meta:
         ordering = ("statement_date", "imported_at")
         indexes = [models.Index(fields=("statement_date",), name="doc_batch_date_idx")]
-        constraints = [
-            models.UniqueConstraint(
-                fields=("statement_date",),
-                condition=Q(is_active=True),
-                name="one_active_batch_per_date",
-            ),
-        ]
 
     def __str__(self):
         return f"{self.statement_date:%Y-%m-%d} import #{self.pk or 'new'}"

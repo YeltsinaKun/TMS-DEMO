@@ -1,4 +1,5 @@
 import hashlib
+import re
 from datetime import date, timedelta
 from hmac import compare_digest
 from io import BytesIO
@@ -126,6 +127,9 @@ def _validate_uploaded_workbook(request):
     elif upload.size > MAX_UPLOAD_SIZE:
         error_message = "The file is larger than the 10 MB limit."
     else:
+        filename_date = _statement_date_from_filename(upload.name)
+        if filename_date is not None:
+            statement_date = filename_date
         file_data = upload.read()
         file_sha256 = hashlib.sha256(file_data).hexdigest()
         try:
@@ -185,6 +189,9 @@ def _handle_pending_import_action(request, action):
         return _render_import_result(request, discarded=True)
 
     raw_statement_date = request.POST.get("statement_date", "").strip()
+    filename_date = _statement_date_from_filename(pending.source_filename)
+    if filename_date is not None:
+        raw_statement_date = filename_date.isoformat()
     if not raw_statement_date:
         return _render_import_result(
             request,
@@ -225,6 +232,7 @@ def _handle_pending_import_action(request, action):
 
     active_batch = ImportBatch.objects.filter(
         statement_date=statement_date,
+        file_sha256=pending.file_sha256,
         is_active=True,
     ).first()
     confirmed_batch_id = request.POST.get("confirm_batch_id", "")
@@ -324,6 +332,17 @@ def _set_message_totals(result):
         sheet.warning_total = len(sheet.warnings)
 
 
+def _statement_date_from_filename(filename):
+    match = re.search(r"(?<!\d)(\d{1,2})\.(\d{1,2})(?!\d)", filename)
+    if not match:
+        return None
+    day, month = (int(part) for part in match.groups())
+    try:
+        return date(timezone.localdate().year, month, day)
+    except ValueError:
+        return None
+
+
 @login_required
 @require_GET
 def shipment_statement(request):
@@ -346,7 +365,13 @@ def shipment_statement(request):
             status=400,
         )
 
-    batch, statement = _get_statement_data(statement_date, sort_order)
+    batch, sheets = _get_statement_data(statement_date, sort_order, request.GET.get("batch"))
+    try:
+        sheet_index = int(request.GET.get("sheet", "0"))
+    except ValueError:
+        sheet_index = 0
+    sheet_index = max(0, min(sheet_index, len(sheets) - 1)) if sheets else 0
+    sheet_name, statement = sheets[sheet_index] if sheets else (None, None)
     can_export = bool(batch and statement and statement.rows)
 
     return render(
@@ -357,6 +382,12 @@ def shipment_statement(request):
             "sort_order": sort_order,
             "batch": batch,
             "statement": statement,
+            "statement_sheets": [name for name, _statement in sheets],
+            "sheet_index": sheet_index,
+            "sheet_name": sheet_name,
+            "statement_batches": ImportBatch.objects.filter(
+                statement_date=statement_date, is_active=True
+            ).order_by("-imported_at", "-pk"),
             "is_htmx": is_htmx,
             "can_export": can_export,
         },
@@ -373,7 +404,14 @@ def shipment_statement_export(request):
         return HttpResponseBadRequest("Choose a valid date.")
 
     sort_order = _statement_sort_order(request)
-    batch, statement = _get_statement_data(statement_date, sort_order)
+    batch, sheets = _get_statement_data(statement_date, sort_order, request.GET.get("batch"))
+    try:
+        sheet_index = int(request.GET.get("sheet", "0"))
+    except ValueError:
+        sheet_index = 0
+    if not 0 <= sheet_index < len(sheets):
+        return HttpResponseNotFound("No shipment statement data for this sheet.")
+    sheet_name, statement = sheets[sheet_index]
     if batch is None or statement is None or not statement.rows:
         return HttpResponseNotFound("No shipment statement data for this date.")
 
@@ -382,7 +420,7 @@ def shipment_statement_export(request):
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
     response["Content-Disposition"] = (
-        f'attachment; filename="BANG_KE_{statement_date:%d-%m-%Y}.xlsx"'
+        f'attachment; filename="BANG_KE_{statement_date:%d.%m}_{sheet_name}.xlsx"'
     )
     return response
 
@@ -392,12 +430,19 @@ def _statement_sort_order(request):
     return sort_order if sort_order in {"asc", "desc"} else "asc"
 
 
-def _get_statement_data(statement_date, sort_order):
-    batch = ImportBatch.objects.filter(statement_date=statement_date, is_active=True).first()
+def _get_statement_data(statement_date, sort_order, batch_id=None):
+    batches = ImportBatch.objects.filter(statement_date=statement_date, is_active=True)
+    batch = batches.filter(pk=batch_id).first() if batch_id else None
     if batch is None:
-        return None, None
+        batch = batches.order_by("-imported_at", "-pk").first()
+    if batch is None:
+        return None, []
     lines = ShipmentLine.objects.filter(shipment__batch=batch).select_related("shipment")
-    return batch, build_shipment_statement(lines, sort_order=sort_order)
+    sheet_names = list(lines.order_by("source_sheet").values_list("source_sheet", flat=True).distinct())
+    return batch, [
+        (name, build_shipment_statement(lines.filter(source_sheet=name), sort_order=sort_order))
+        for name in sheet_names
+    ]
 
 
 def _statement_template(request):
