@@ -20,7 +20,7 @@
       {% if duplicate_file %}
         <p>This file has already been imported for {{ statement_date|date:"d/m/Y" }} (import #{{ active_import_number }}).</p>
       {% endif %}
-      <p>{{ statement_date|date:"d/m/Y" }} already has active data imported at {{ active_batch.imported_at|date:"H:i" }} by {{ active_batch.imported_by.get_username }}. Import the new version and move the previous one to history?</p>
+      <p>The file {{ active_batch.source_filename }} was imported for {{ statement_date|date:"d/m/Y" }} at {{ active_batch.imported_at|date:"H:i" }} by {{ active_batch.imported_by.get_username }}. Save the new version and move the previous one to history?</p>
       <div class="flex flex-wrap gap-2">
         <input type="hidden" name="draft_sha256" value="{{ draft_sha256 }}">
         <input type="hidden" name="confirm_batch_id" value="{{ active_batch.pk }}">

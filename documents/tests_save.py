@@ -38,10 +38,12 @@ class ShipmentImportModelConstraintTests(TestCase):
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(username="model-test-user")
 
-    def create_batch(self, *, statement_date=date(2026, 1, 15), is_active=True):
+    def create_batch(
+        self, *, statement_date=date(2026, 1, 15), is_active=True, source_filename="sample.xlsx"
+    ):
         return ImportBatch.objects.create(
             statement_date=statement_date,
-            source_filename="sample.xlsx",
+            source_filename=source_filename,
             file_sha256="a" * 64,
             imported_by=self.user,
             is_active=is_active,
@@ -62,12 +64,13 @@ class ShipmentImportModelConstraintTests(TestCase):
             pc=1,
         )
 
-    def test_only_one_active_batch_per_date_is_allowed(self):
+    def test_active_batches_are_unique_per_date_and_filename(self):
         self.create_batch()
 
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.create_batch()
 
+        self.create_batch(source_filename="other.xlsx")
         self.create_batch(is_active=False)
 
     def test_import_batch_with_shipments_cannot_be_deleted(self):
@@ -163,6 +166,10 @@ class ShipmentImportSaveViewTests(TestCase):
         self.assertEqual(batch.sheet_count, 1)
         self.assertEqual(batch.line_count, 3)
         self.assertEqual(batch.shipment_count, 2)
+        self.assertEqual(
+            list(batch.sheets.values_list("name", "position", "line_count", "shipment_count")),
+            [("Test Sheet", 0, 3, 2)],
+        )
         self.assertEqual(Shipment.objects.filter(batch=batch).count(), 2)
         self.assertEqual(ShipmentLine.objects.filter(shipment__batch=batch).count(), 3)
 
@@ -193,7 +200,7 @@ class ShipmentImportSaveViewTests(TestCase):
 
         self.assertEqual(confirmation.status_code, 200)
         self.assertContains(confirmation, "already been imported")
-        self.assertContains(confirmation, "already has active data")
+        self.assertContains(confirmation, "was imported for 10/05/2026")
         self.assertEqual(ImportBatch.objects.count(), 1)
         self.assertTrue(old_batch.is_active)
 
@@ -222,6 +229,10 @@ class ShipmentImportSaveViewTests(TestCase):
         self.assertEqual(
             ImportBatch.objects.filter(statement_date=self.statement_date, is_active=True).count(),
             1,
+        )
+        self.assertEqual(
+            list(old_batch.sheets.values_list("name", "position", "line_count", "shipment_count")),
+            [("Test Sheet", 0, 1, 1)],
         )
         self.assertEqual(ImportBatch.objects.count(), 2)
         self.assertEqual(Shipment.objects.count(), 2)

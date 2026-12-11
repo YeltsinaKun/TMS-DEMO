@@ -230,9 +230,7 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
             [(line.source_sheet, line.source_row) for line in result.shipments[0].lines],
             [("First", 2), ("Second", 2)],
         )
-        self.assertTrue(
-            any("multiple sheets: First, Second" in item.message for item in result.warnings)
-        )
+        self.assertFalse(any("multiple sheets" in item.message for item in result.warnings))
 
     def test_same_shipment_delivery_material_with_different_pc_is_not_duplicate(self):
         first = shipment_row(shipment=44, delivery=72, material="1748")

@@ -307,49 +307,37 @@ def _add_workbook_warnings(sheets, signatures):
         warnings.append(warning)
         sheets_by_name[source_sheet].warnings.append(warning)
 
-    lines_by_shipment = defaultdict(list)
     for sheet in sheets:
+        lines_by_shipment = defaultdict(list)
         for line in sheet.import_lines:
             lines_by_shipment[line.shipment_no].append(line)
+        for shipment_no, lines in lines_by_shipment.items():
+            truck_codes = list(dict.fromkeys(line.truck_code for line in lines if line.truck_code))
+            if len(truck_codes) > 1:
+                first_line = lines[0]
+                add_warning(
+                    sheet.sheet_name,
+                    ShipmentImportMessage(
+                        first_line.source_row,
+                        f"Shipment {shipment_no} appears under multiple trucks: "
+                        f"{', '.join(truck_codes)}.",
+                    ),
+                )
 
-    for shipment_no, lines in lines_by_shipment.items():
-        first_line = lines[0]
-        sheets_for_shipment = list(dict.fromkeys(line.source_sheet for line in lines))
-        if len(sheets_for_shipment) > 1:
+        for signature_lines in signatures.get(sheet.sheet_name, {}).values():
+            if len(signature_lines) < 2:
+                continue
+            first_line = signature_lines[0]
+            locations = ", ".join(
+                f"{line.source_sheet} row {line.source_row}" for line in signature_lines
+            )
             add_warning(
-                first_line.source_sheet,
+                sheet.sheet_name,
                 ShipmentImportMessage(
                     first_line.source_row,
-                    f"Shipment {shipment_no} appears in multiple sheets: "
-                    f"{', '.join(sheets_for_shipment)}.",
+                    f"Identical row appears more than once: {locations}.",
                 ),
             )
-
-        truck_codes = list(dict.fromkeys(line.truck_code for line in lines if line.truck_code))
-        if len(truck_codes) > 1:
-            add_warning(
-                first_line.source_sheet,
-                ShipmentImportMessage(
-                    first_line.source_row,
-                    f"Shipment {shipment_no} appears under multiple trucks: "
-                    f"{', '.join(truck_codes)}.",
-                ),
-            )
-
-    for duplicate_lines in signatures.values():
-        if len(duplicate_lines) < 2:
-            continue
-        first_line = duplicate_lines[0]
-        locations = ", ".join(
-            f"{line.source_sheet} row {line.source_row}" for line in duplicate_lines
-        )
-        add_warning(
-            first_line.source_sheet,
-            ShipmentImportMessage(
-                first_line.source_row,
-                f"Identical row appears more than once: {locations}.",
-            ),
-        )
     return warnings
 
 
@@ -379,12 +367,11 @@ def parse_shipment_workbook(file_obj):
         if not workbook.worksheets:
             raise ShipmentWorkbookError("The workbook does not contain any sheets.")
         parsed_sheets = []
-        row_signatures = defaultdict(list)
+        row_signatures = {}
         for worksheet in workbook.worksheets:
             sheet, sheet_signatures = _parse_sheet(worksheet)
             parsed_sheets.append(sheet)
-            for signature, lines in sheet_signatures.items():
-                row_signatures[signature].extend(lines)
+            row_signatures[worksheet.title] = sheet_signatures
 
         try:
             warnings = _add_workbook_warnings(parsed_sheets, row_signatures)

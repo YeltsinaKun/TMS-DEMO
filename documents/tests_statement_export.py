@@ -207,7 +207,7 @@ class ShipmentStatementExportViewTests(TestCase):
         )
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_10-05-2026.xlsx"',
+            'attachment; filename="BANG_KE_10.05_Fake Sheet.xlsx"',
         )
         sheet = load_workbook(BytesIO(response.content), data_only=False)["BẢNG KÊ"]
         self.assertEqual([sheet["C6"].value, sheet["C7"].value], [92002, 92001])

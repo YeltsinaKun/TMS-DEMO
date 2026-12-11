@@ -232,7 +232,7 @@ def _handle_pending_import_action(request, action):
 
     active_batch = ImportBatch.objects.filter(
         statement_date=statement_date,
-        file_sha256=pending.file_sha256,
+        source_filename=pending.source_filename,
         is_active=True,
     ).first()
     confirmed_batch_id = request.POST.get("confirm_batch_id", "")
@@ -438,7 +438,9 @@ def _get_statement_data(statement_date, sort_order, batch_id=None):
     if batch is None:
         return None, []
     lines = ShipmentLine.objects.filter(shipment__batch=batch).select_related("shipment")
-    sheet_names = list(lines.order_by("source_sheet").values_list("source_sheet", flat=True).distinct())
+    sheet_names = list(
+        lines.order_by("source_sheet").values_list("source_sheet", flat=True).distinct()
+    )
     return batch, [
         (name, build_shipment_statement(lines.filter(source_sheet=name), sort_order=sort_order))
         for name in sheet_names
