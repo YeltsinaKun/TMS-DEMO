@@ -1,9 +1,0 @@
-<label id="statement-batch-control" for="statement-batch" class="min-w-0 sm:w-64"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
-  <span class="mb-1.5 block text-xs font-medium text-slate-700">Import file</span>
-  {% if statement_batches|length > 1 %}
-    <select id="statement-batch" name="batch" class="block min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-light">
-      <option value="">Latest import</option>
-      {% for item in statement_batches %}<option value="{{ item.pk }}" {% if batch.pk == item.pk %}selected{% endif %}>{{ item.source_filename }}</option>{% endfor %}
-    </select>
-  {% else %}<input id="statement-batch" type="hidden" name="batch" value="{{ batch.pk|default:'' }}">{% endif %}
-</label>

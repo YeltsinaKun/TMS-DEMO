@@ -19,7 +19,7 @@
          hx-target="#statement-results" hx-swap="innerHTML" hx-push-url="true"
          aria-current="{% if forloop.counter0 == sheet_index %}page{% endif %}"
          class="rounded-lg px-3 py-2 text-sm {% if forloop.counter0 == sheet_index %}bg-primary-light font-semibold text-primary{% else %}bg-white text-slate-600 hover:bg-slate-50{% endif %}">
-        Trang {{ forloop.counter }} · {{ name }}
+        {{ forloop.counter }}
       </a>
     {% endfor %}
   </nav>{% endif %}
@@ -111,5 +111,4 @@
 {% endif %}
 {% if is_htmx %}
   {% include "documents/partials/statement_export_button.html" with oob=True %}
-  {% include "documents/partials/statement_batch_select.html" with oob=True %}
 {% endif %}
