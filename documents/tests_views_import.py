@@ -103,7 +103,7 @@ class ShipmentImportViewTests(TestCase):
         self.assertContains(response, "Import")
         pending = PendingImport.objects.get(user=self.user)
         self.assertEqual(pending.source_filename, "warehouse.xlsx")
-        self.assertEqual(pending.statement_date.isoformat(), "2026-05-10")
+        self.assertIsNone(pending.statement_date)
 
     def test_invalid_row_is_reported_with_excel_row_number(self):
         invalid_row = self.valid_row.copy()
@@ -170,7 +170,7 @@ class ShipmentImportViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'value="2026-05-10"')
+        self.assertContains(response, 'value=""')
         self.assertContains(response, "restored.xlsx")
         self.assertContains(response, "Validation passed. Ready to import.")
         self.assertContains(response, 'name="draft_sha256"')

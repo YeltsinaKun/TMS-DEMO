@@ -1,5 +1,4 @@
 import hashlib
-import re
 from datetime import date, timedelta
 from hmac import compare_digest
 from io import BytesIO
@@ -24,6 +23,7 @@ from documents.services.shipment_import_snapshot import (
 from documents.services.shipment_statement import build_shipment_statement
 from documents.services.shipment_statement_export import build_statement_workbook
 from documents.services.shipment_store import store_shipment_import
+from documents.services.statement_date import statement_date_from_filename
 from documents.upload_handlers import MAX_UPLOAD_SIZE
 
 
@@ -81,7 +81,9 @@ def _render_import_page(request):
                     "filename": pending.source_filename,
                     "draft_sha256": pending.file_sha256,
                     "statement_date": pending.statement_date,
-                    "selected_date": (pending.statement_date or today).isoformat(),
+                    "selected_date": pending.statement_date.isoformat()
+                    if pending.statement_date
+                    else "",
                     "uploaded_at": pending.uploaded_at,
                     "result": result,
                     "can_import": result.is_valid and pending.statement_date is not None,
@@ -102,18 +104,7 @@ def _get_pending_import(user, *, defer_file_data=False):
 
 
 def _validate_uploaded_workbook(request):
-    raw_statement_date = request.POST.get("statement_date", "").strip()
     statement_date = None
-    if raw_statement_date:
-        try:
-            statement_date = date.fromisoformat(raw_statement_date)
-        except ValueError:
-            return _render_import_result(
-                request,
-                error_message="Choose a valid statement date.",
-                status=400,
-            )
-
     upload = request.FILES.get("workbook")
     error_message = None
     if upload is None and any(
@@ -127,9 +118,7 @@ def _validate_uploaded_workbook(request):
     elif upload.size > MAX_UPLOAD_SIZE:
         error_message = "The file is larger than the 10 MB limit."
     else:
-        filename_date = _statement_date_from_filename(upload.name)
-        if filename_date is not None:
-            statement_date = filename_date
+        statement_date = statement_date_from_filename(upload.name, timezone.localdate())
         file_data = upload.read()
         file_sha256 = hashlib.sha256(file_data).hexdigest()
         try:
@@ -189,9 +178,6 @@ def _handle_pending_import_action(request, action):
         return _render_import_result(request, discarded=True)
 
     raw_statement_date = request.POST.get("statement_date", "").strip()
-    filename_date = _statement_date_from_filename(pending.source_filename)
-    if filename_date is not None:
-        raw_statement_date = filename_date.isoformat()
     if not raw_statement_date:
         return _render_import_result(
             request,
@@ -330,17 +316,6 @@ def _set_message_totals(result):
     for sheet in result.sheets:
         sheet.error_total = len(sheet.errors)
         sheet.warning_total = len(sheet.warnings)
-
-
-def _statement_date_from_filename(filename):
-    match = re.search(r"(?<!\d)(\d{1,2})\.(\d{1,2})(?!\d)", filename)
-    if not match:
-        return None
-    day, month = (int(part) for part in match.groups())
-    try:
-        return date(timezone.localdate().year, month, day)
-    except ValueError:
-        return None
 
 
 @login_required
