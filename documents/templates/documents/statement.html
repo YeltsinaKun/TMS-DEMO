@@ -17,6 +17,7 @@
             hx-target="#statement-results"
             hx-swap="innerHTML"
             hx-push-url="true"
+            hx-on::before-swap="if (event.detail.xhr.status === 400) event.detail.shouldSwap = true"
             class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end">
         <label for="statement-date" class="min-w-0 sm:w-48">
           <span class="mb-1.5 block text-xs font-medium text-slate-700">Statement date</span>

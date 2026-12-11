@@ -24,7 +24,7 @@
     {% endfor %}
   </nav>{% endif %}
   <section class="min-w-0 overflow-hidden rounded-xl border-1 border-slate-300 bg-white" aria-label="Shipment statement">
-    <div class="max-w-full overflow-x-auto rounded-[10px]" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
+    <div class="max-w-full overflow-x-auto rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light" tabindex="0" role="region" aria-label="Shipment statement table; scroll horizontally to view all columns">
       <table class="statement-grid w-full min-w-[960px] table-auto border-collapse text-xs text-slate-900">
         <colgroup>
           <col style="width: 3%">
@@ -47,7 +47,7 @@
           <tr class="h-5">
             <th scope="col" class="bg-slate-50 text-center text-xs text-slate-500">1</th>
             <th scope="col" rowspan="2" class="bg-white"></th>
-            <th scope="col" colspan="6" rowspan="2" class="bg-white text-center font-bold text-primary">BẢNG KÊ</th>
+            <th scope="col" colspan="6" rowspan="2" class="bg-white text-center font-bold text-primary">BẢNG KÊ NGÀY</th>
             <th scope="col" rowspan="2" class="bg-white"></th>
           </tr>
           <tr class="h-5">

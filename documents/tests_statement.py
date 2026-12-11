@@ -284,9 +284,10 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         html = response.content.decode()
         statement_html = html.split("<section class=", 1)[1].split("</section>", 1)[0]
         table_html = html.split("<table", 1)[1].split("</table>", 1)[0]
-        self.assertNotIn('tabindex="0"', table_html)
+        self.assertIn("BẢNG KÊ NGÀY", html)
+        self.assertIn('tabindex="0"', html)
         self.assertNotIn("sticky", table_html)
-        self.assertNotIn("focus-visible", table_html)
+        self.assertIn("focus-visible:ring-2", html)
         self.assertIn("statement-grid", table_html)
         self.assertNotIn("<script", statement_html)
         self.assertNotIn("data-resize-handle", table_html)
