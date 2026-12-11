@@ -105,15 +105,15 @@
             </tr>
           {% endfor %}
         </tbody>
-        <tfoot class="bg-slate-50 font-bold text-slate-900 [&_th]:border-b-0 [&_td]:border-b-0">
+        <tfoot class="bg-slate-100 font-bold text-slate-900 [&_th]:border-b-0 [&_td]:border-b-0">
           <tr class="h-5">
-            <th scope="row" class="bg-slate-50 text-center text-xs font-normal tabular-nums text-slate-500">{{ statement.rows|length|add:6 }}</th>
-            <th colspan="3" class="bg-slate-50 text-center font-bold">TỔNG:</th>
-            <td class="bg-slate-50 text-center tabular-nums">{% if statement.totals.invoice_count %}{{ statement.totals.invoice_count }}{% endif %}</td>
-            <td class="bg-slate-50 text-center tabular-nums">{% if statement.totals.crate_count %}{{ statement.totals.crate_count }}{% endif %}</td>
-            <td class="bg-slate-50 text-center tabular-nums">{% if statement.totals.pallet_count %}{{ statement.totals.pallet_count }}{% endif %}</td>
-            <td class="bg-slate-50 text-center tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
-            <td class="bg-slate-50"></td>
+            <th scope="row" class="bg-slate-100 text-center text-xs font-normal tabular-nums text-slate-500">{{ statement.rows|length|add:6 }}</th>
+            <th colspan="3" class="bg-slate-100 text-center font-bold">TỔNG:</th>
+            <td class="bg-slate-100 text-center tabular-nums">{% if statement.totals.invoice_count %}{{ statement.totals.invoice_count }}{% endif %}</td>
+            <td class="bg-slate-100 text-center tabular-nums">{% if statement.totals.crate_count %}{{ statement.totals.crate_count }}{% endif %}</td>
+            <td class="bg-slate-100 text-center tabular-nums">{% if statement.totals.pallet_count %}{{ statement.totals.pallet_count }}{% endif %}</td>
+            <td class="bg-slate-100 text-center tabular-nums">{% if statement.totals.co2_count %}{{ statement.totals.co2_count }}{% endif %}</td>
+            <td class="bg-slate-100"></td>
           </tr>
         </tfoot>
       </table>
