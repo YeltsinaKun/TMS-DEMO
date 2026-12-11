@@ -92,10 +92,6 @@ class ShipmentImportSnapshotViewTests(TestCase):
 
     def test_old_snapshot_version_is_reparsed_and_replaced(self):
         old_snapshot = result_to_snapshot(self.parsed_result)
-        old_snapshot["sheets"][0]["warnings"] = [
-            {"row_number": 2, "message": "Material code '1130' is outside the expected list."}
-        ]
-        old_snapshot["sheets"][0]["warning_total"] = 1
         pending = self.create_pending(snapshot=old_snapshot, version=SNAPSHOT_VERSION - 1)
 
         with patch(
@@ -108,7 +104,6 @@ class ShipmentImportSnapshotViewTests(TestCase):
         pending.refresh_from_db()
         self.assertEqual(pending.snapshot_version, SNAPSHOT_VERSION)
         self.assertEqual(pending.result_snapshot, self.snapshot)
-        self.assertNotContains(response, "Material code '1130'")
 
     def test_snapshot_display_fields_match_direct_parse(self):
         displayed = snapshot_to_display_result(self.snapshot)

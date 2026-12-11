@@ -1,11 +1,16 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from documents import views
 
 app_name = "documents"
 
 urlpatterns = [
-    path("shipment/import/", views.shipment_import, name="shipment_import"),
+    path("shipment/create-statement/", views.shipment_import, name="shipment_import"),
+    path(
+        "shipment/import/",
+        RedirectView.as_view(pattern_name="documents:shipment_import", permanent=False),
+    ),
     path(
         "shipment/import/clear-history/",
         views.shipment_import_clear_history,

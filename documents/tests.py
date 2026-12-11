@@ -76,9 +76,14 @@ class ShipmentDocumentNavigationTests(TestCase):
 
         response = self.client.get(reverse("documents:shipment_import"))
 
-        for label in ("Documents", "Shipment", "Import", "Statement"):
+        for label in ("Documents", "Shipment", "Create Statement", "Statement"):
             with self.subTest(label=label):
                 self.assertContains(response, label)
+
+        self.assertEqual(
+            reverse("documents:shipment_import"),
+            "/documents/shipment/create-statement/",
+        )
 
     def test_import_page_activates_link_and_opens_both_groups(self):
         user = get_user_model().objects.create_user(username="import-staff", password="test-pass")

@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#DF601B">
+    <link rel="icon" type="image/png" href="{% static 'images/brand-logo.png' %}">
     <title>{% block title %}TMS Demo{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <style>
@@ -142,18 +143,18 @@
           <section aria-labelledby="operations-heading">
             <h2 id="operations-heading" class="sidebar-section-title" data-sidebar-section>Operations</h2>
             <div class="flex flex-col gap-1">
-              <a href="{% url 'dashboard' %}" class="sidebar-menu-item sidebar-menu-item-link relative {% if request.resolver_match.url_name == 'dashboard' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Dashboard" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dashboard" aria-disabled="true">
                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                 <span data-sidebar-label>Dashboard</span>
-              </a>
-              <a href="{% url 'orders:list' %}" class="sidebar-menu-item sidebar-menu-item-link relative {% if request.resolver_match.namespace == 'orders' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Orders" {% if request.resolver_match.namespace == 'orders' %}aria-current="page"{% endif %}>
+              </span>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Orders" aria-disabled="true">
                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8v8l9 5 9-5V8M12 13v8"/></svg>
                 <span data-sidebar-label>Orders</span>
-              </a>
-              <a href="{% url 'dispatch:list' %}" class="sidebar-menu-item sidebar-menu-item-link relative {% if request.resolver_match.namespace == 'dispatch' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Dispatch" {% if request.resolver_match.namespace == 'dispatch' %}aria-current="page"{% endif %}>
+              </span>
+              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dispatch" aria-disabled="true">
                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3m9 0h3l3-5h2v5h-2m-4-8h4l3 3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
                 <span data-sidebar-label>Dispatch</span>
-              </a>
+              </span>
             </div>
           </section>
 
@@ -190,9 +191,9 @@
                 <svg class="size-4 shrink-0 text-slate-400" data-sidebar-chevron viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
               <div class="sidebar-submenu mt-1 {% if request.resolver_match.namespace == 'documents' %}flex{% else %}hidden{% endif %} flex-col gap-1">
-                <a href="{% url 'documents:shipment_import' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_import' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Import" {% if request.resolver_match.url_name == 'shipment_import' %}aria-current="page"{% endif %}>
+                <a href="{% url 'documents:shipment_import' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_import' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Create Statement" {% if request.resolver_match.url_name == 'shipment_import' %}aria-current="page"{% endif %}>
                   <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
-                  <span data-sidebar-label>Import</span>
+                  <span data-sidebar-label>Create Statement</span>
                 </a>
                 <a href="{% url 'documents:shipment_statement' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_statement' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Statement" {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>
                   <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
