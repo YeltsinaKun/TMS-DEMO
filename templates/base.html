@@ -9,6 +9,28 @@
     <title>{% block title %}TMS Demo{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <style>
+      html {
+        overflow-y: scroll;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+      body { min-height: calc(100vh + 1px); }
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar { width: 10px; height: 10px; }
+      html::-webkit-scrollbar-track,
+      body::-webkit-scrollbar-track { background: transparent; }
+      html::-webkit-scrollbar-thumb,
+      body::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 9999px;
+        background: #cbd5e1;
+        background-clip: content-box;
+      }
+      html::-webkit-scrollbar-thumb:hover,
+      body::-webkit-scrollbar-thumb:hover { background: var(--color-primary); background-clip: content-box; }
+      html::-webkit-scrollbar-corner,
+      body::-webkit-scrollbar-corner { background: transparent; }
       /* Figma Sidebar 6: 272px frame width, including 16px side padding. */
       @media (min-width: 1024px) {
         #app-sidebar { width: 272px; }
@@ -145,15 +167,15 @@
             <div class="flex flex-col gap-1">
               <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dashboard" aria-disabled="true">
                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                <span data-sidebar-label>Dashboard</span>
+                <span data-sidebar-label>Dashboard</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
               <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Orders" aria-disabled="true">
                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8v8l9 5 9-5V8M12 13v8"/></svg>
-                <span data-sidebar-label>Orders</span>
+                <span data-sidebar-label>Orders</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
               <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dispatch" aria-disabled="true">
                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3m9 0h3l3-5h2v5h-2m-4-8h4l3 3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
-                <span data-sidebar-label>Dispatch</span>
+                <span data-sidebar-label>Dispatch</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
               </span>
             </div>
           </section>
@@ -195,7 +217,7 @@
                   <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>
                   <span data-sidebar-label>Create Statement</span>
                 </a>
-                <a href="{% url 'documents:shipment_statement' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_statement' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Statement" {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>
+                <a href="{% url 'documents:shipment_statement' %}" class="sidebar-menu-item sidebar-menu-item-link sidebar-menu-item-indented relative {% if request.resolver_match.url_name == 'shipment_statement' %}sidebar-menu-item-active{% endif %}" data-sidebar-tooltip="Statement" data-statement-nav {% if request.resolver_match.url_name == 'shipment_statement' %}aria-current="page"{% endif %}>
                   <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
                   <span data-sidebar-label>Statement</span>
                 </a>
@@ -277,6 +299,74 @@
             submenu.classList.toggle("flex", isOpen);
           });
         });
+      })();
+    </script>
+    <script>
+      (() => {
+        const storageKey = "tms-statement-return-state";
+        const navigation = performance.getEntriesByType("navigation")[0];
+        const isReload = navigation?.type === "reload";
+        const statementLink = document.querySelector("[data-statement-nav]");
+        const dateInput = document.querySelector("#statement-filter-form #statement-date");
+        const query = new URLSearchParams(window.location.search);
+
+        try {
+          if (isReload) sessionStorage.removeItem(storageKey);
+        } catch (error) {}
+
+        if (!statementLink) return;
+
+        if (dateInput) {
+          if (isReload && query.has("date")) {
+            window.location.replace(window.location.pathname);
+            return;
+          }
+
+          if (query.get("return_to_statement") === "1") {
+            window.history.replaceState(window.history.state, "", window.location.pathname);
+            try {
+              sessionStorage.removeItem(storageKey);
+            } catch (error) {}
+          }
+
+          const saveStatementState = () => {
+            const currentUrl = new URL(window.location.href);
+            const exportUrl = document.querySelector("#statement-export a")?.href;
+            const currentPage = document.querySelector('[aria-current="page"][href*="sheet="]')?.href;
+            const exportParams = new URL(exportUrl || currentUrl.href).searchParams;
+            const pageParams = new URL(currentPage || currentUrl.href).searchParams;
+            const state = {
+              date: dateInput.value,
+              sort: document.getElementById("statement-sort")?.value || "asc",
+              batch: exportParams.get("batch") || currentUrl.searchParams.get("batch"),
+              sheet: pageParams.get("sheet") || currentUrl.searchParams.get("sheet") || "0",
+            };
+            try {
+              sessionStorage.setItem(storageKey, JSON.stringify(state));
+            } catch (error) {}
+          };
+
+          saveStatementState();
+          document.addEventListener("htmx:afterSettle", saveStatementState);
+          document.getElementById("app-sidebar")?.addEventListener("click", (event) => {
+            if (event.target.closest("a[href]") && !event.target.closest("[data-statement-nav]")) {
+              saveStatementState();
+            }
+          });
+        } else {
+          try {
+            const state = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+            if (!state?.date) return;
+
+            const target = new URL(statementLink.href, window.location.origin);
+            target.searchParams.set("date", state.date);
+            target.searchParams.set("sort", state.sort);
+            if (state.batch) target.searchParams.set("batch", state.batch);
+            if (state.sheet) target.searchParams.set("sheet", state.sheet);
+            target.searchParams.set("return_to_statement", "1");
+            statementLink.href = target.href;
+          } catch (error) {}
+        }
       })();
     </script>
     <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
