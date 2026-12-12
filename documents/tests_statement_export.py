@@ -14,7 +14,9 @@ from documents.services.shipment_statement import (
 )
 from documents.services.shipment_statement_export import (
     COLUMN_WIDTHS,
+    _unique_sheet_title,
     build_statement_workbook,
+    build_statement_workbook_for_sheets,
     export_date_for,
 )
 from documents.statement_views import _safe_sheet_filename
@@ -164,6 +166,28 @@ class ShipmentStatementWorkbookTests(TestCase):
         self.assertIsNone(workbook.properties.creator)
         self.assertIsNone(workbook.properties.lastModifiedBy)
 
+    def test_multi_sheet_export_preserves_clean_unique_source_titles(self):
+        workbook = load_workbook(
+            BytesIO(
+                build_statement_workbook_for_sheets(
+                    [
+                        ("Fake Sheet", make_statement()),
+                        ("Second:Sheet/Name", make_statement()),
+                        ("Second:Sheet/Name", make_statement()),
+                    ],
+                    self.statement_date,
+                )
+            )
+        )
+
+        self.assertEqual(
+            workbook.sheetnames,
+            ["Fake Sheet", "Second_Sheet_Name", "Second_Sheet_Name (2)"],
+        )
+        self.assertEqual(workbook["Fake Sheet"]["B1"].value, "BẢNG KÊ NGÀY")
+        self.assertEqual(workbook["Second_Sheet_Name"]["E3"].value, "NGÀY: 10/05/2026")
+        self.assertEqual(_unique_sheet_title("x" * 40, set()), "x" * 31)
+
     def test_user_text_that_looks_like_a_formula_remains_literal(self):
         statement = make_statement()
         formula_like_row = StatementRow(
@@ -211,11 +235,13 @@ class ShipmentStatementExportViewTests(TestCase):
         )
         return batch
 
-    def add_shipment(self, batch, number, *, truck="TRUCK-DEMO", source_row=2):
+    def add_shipment(
+        self, batch, number, *, truck="TRUCK-DEMO", source_row=2, source_sheet="Fake Sheet"
+    ):
         shipment = Shipment.objects.create(batch=batch, shipment_no=number)
         ShipmentLine.objects.create(
             shipment=shipment,
-            source_sheet="Fake Sheet",
+            source_sheet=source_sheet,
             source_row=source_row,
             truck_code=truck,
             delivery_no=92001 + number,
@@ -255,9 +281,11 @@ class ShipmentStatementExportViewTests(TestCase):
         )
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_10.05_Fake Sheet.xlsx"',
+            'attachment; filename="BANG_KE_10.05_fake-workbook.xlsx"',
         )
-        sheet = load_workbook(BytesIO(response.content), data_only=False)["BẢNG KÊ"]
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        self.assertEqual(workbook.sheetnames, ["Fake Sheet"])
+        sheet = workbook["Fake Sheet"]
         self.assertEqual([sheet["C6"].value, sheet["C7"].value], [92002, 92001])
 
     def test_saturday_export_uses_monday_date_in_filename_and_workbook(self):
@@ -270,10 +298,60 @@ class ShipmentStatementExportViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_14.12_Fake Sheet.xlsx"',
+            'attachment; filename="BANG_KE_14.12_fake-workbook.xlsx"',
         )
-        sheet = load_workbook(BytesIO(response.content), data_only=False)["BẢNG KÊ"]
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        self.assertEqual(workbook.sheetnames, ["Fake Sheet"])
+        sheet = workbook["Fake Sheet"]
         self.assertEqual(sheet["E3"].value, "NGÀY: 14/12/2026")
+
+    def test_default_export_contains_every_sheet_in_source_order_and_uses_monday(self):
+        saturday = date(2026, 12, 12)
+        batch = self.create_batch(statement_date=saturday)
+        second_sheet = ImportSheet.objects.create(
+            batch=batch, name="Second Sheet", position=1, line_count=2, shipment_count=2
+        )
+        sheet_numbers = {
+            "Fake Sheet": (92001, 92002),
+            second_sheet.name: (92003, 92004),
+        }
+        for source_sheet, numbers in sheet_numbers.items():
+            self.add_shipment(batch, numbers[0], source_sheet=source_sheet)
+            self.add_shipment(batch, numbers[1], source_sheet=source_sheet, source_row=3)
+
+        response = self.client.get(
+            self.export_url,
+            {"date": saturday.isoformat(), "sort": "desc", "batch": batch.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Disposition"],
+            'attachment; filename="BANG_KE_14.12_fake-workbook.xlsx"',
+        )
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        self.assertEqual(workbook.sheetnames, ["Fake Sheet", "Second Sheet"])
+        for sheet_name, numbers in sheet_numbers.items():
+            sheet = workbook[sheet_name]
+            self.assertEqual(sheet["E3"].value, "NGÀY: 14/12/2026")
+            self.assertEqual([sheet["C6"].value, sheet["C7"].value], list(reversed(numbers)))
+
+    def test_explicit_sheet_parameter_keeps_single_sheet_export(self):
+        batch = self.create_batch()
+        self.add_shipment(batch, 92001)
+
+        response = self.client.get(
+            self.export_url,
+            {"date": batch.statement_date.isoformat(), "batch": batch.pk, "sheet": 0},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Disposition"],
+            'attachment; filename="BANG_KE_10.05_Fake Sheet.xlsx"',
+        )
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        self.assertEqual(workbook.sheetnames, ["BẢNG KÊ"])
 
     def test_saturday_reminder_tracks_selected_date_and_htmx_updates(self):
         saturday = date(2026, 12, 12)
@@ -381,6 +459,12 @@ class ShipmentStatementExportViewTests(TestCase):
             full_page,
             f"{self.export_url}?date={batch.statement_date:%Y-%m-%d}&amp;sort=desc",
         )
+        self.assertContains(
+            full_page,
+            f"{self.export_url}?date={batch.statement_date:%Y-%m-%d}&amp;sort=desc&amp;batch={batch.pk}&amp;sheet=0",
+        )
+        self.assertContains(full_page, "Xuất tất cả sheet")
+        self.assertContains(full_page, "Xuất sheet này")
         self.assertNotContains(full_page, "hx-swap-oob")
 
         htmx_response = self.client.get(

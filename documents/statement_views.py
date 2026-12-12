@@ -12,6 +12,7 @@ from documents.models import ImportBatch, ShipmentLine
 from documents.services.shipment_statement import build_shipment_statement
 from documents.services.shipment_statement_export import (
     build_statement_workbook,
+    build_statement_workbook_for_sheets,
     export_date_for,
 )
 
@@ -34,6 +35,7 @@ def shipment_statement(request):
                 "sort_order": sort_order,
                 "is_htmx": is_htmx,
                 "can_export": False,
+                "can_export_sheet": False,
                 "batch": None,
                 "statement_batches": [],
                 "selected_batch_id": "",
@@ -49,7 +51,10 @@ def shipment_statement(request):
     sheet_index = max(0, min(sheet_index, len(sheet_names) - 1)) if sheet_names else 0
     sheet_name = sheet_names[sheet_index] if sheet_names else None
     statement = _statement_for_sheet(batch, sheet_name, sort_order)
-    can_export = bool(batch and statement and statement.rows)
+    can_export = bool(
+        batch and sheet_names and ShipmentLine.objects.filter(shipment__batch=batch).exists()
+    )
+    can_export_sheet = bool(batch and statement and statement.rows)
     requested_batch_id = _parse_batch_id(request.GET.get("batch"))
     selected_batch_id = batch.pk if batch is not None and requested_batch_id == batch.pk else None
     statement_batches = ImportBatch.objects.filter(
@@ -74,6 +79,7 @@ def shipment_statement(request):
             "selected_batch_id": selected_batch_id,
             "is_htmx": is_htmx,
             "can_export": can_export,
+            "can_export_sheet": can_export_sheet,
         },
     )
 
@@ -93,23 +99,38 @@ def shipment_statement_export(request):
     batch_id = _parse_batch_id(raw_batch_id)
     if raw_batch_id is not None and (batch_id is None or batch is None or batch.pk != batch_id):
         return HttpResponseNotFound("No shipment statement data for this batch.")
-    try:
-        sheet_index = int(request.GET.get("sheet", "0"))
-    except ValueError:
-        sheet_index = 0
-    if not 0 <= sheet_index < len(sheet_names):
-        return HttpResponseNotFound("No shipment statement data for this sheet.")
-    sheet_name = sheet_names[sheet_index]
-    statement = _statement_for_sheet(batch, sheet_name, sort_order)
-    if batch is None or statement is None or not statement.rows:
-        return HttpResponseNotFound("No shipment statement data for this date.")
-
     export_date = export_date_for(statement_date)
+    raw_sheet_index = request.GET.get("sheet")
+    if raw_sheet_index is None:
+        if batch is None or not sheet_names:
+            return HttpResponseNotFound("No shipment statement data for this date.")
+        statements = [
+            (sheet_name, _statement_for_sheet(batch, sheet_name, sort_order))
+            for sheet_name in sheet_names
+        ]
+        if not any(statement and statement.rows for _, statement in statements):
+            return HttpResponseNotFound("No shipment statement data for this date.")
+        workbook_content = build_statement_workbook_for_sheets(statements, export_date)
+        source_name = batch.source_filename.rsplit(".", 1)[0]
+        filename = f"BANG_KE_{export_date:%d.%m}_{_safe_sheet_filename(source_name)}.xlsx"
+    else:
+        try:
+            sheet_index = int(raw_sheet_index)
+        except ValueError:
+            sheet_index = 0
+        if not 0 <= sheet_index < len(sheet_names):
+            return HttpResponseNotFound("No shipment statement data for this sheet.")
+        sheet_name = sheet_names[sheet_index]
+        statement = _statement_for_sheet(batch, sheet_name, sort_order)
+        if batch is None or statement is None or not statement.rows:
+            return HttpResponseNotFound("No shipment statement data for this date.")
+        workbook_content = build_statement_workbook(statement, export_date)
+        filename = f"BANG_KE_{export_date:%d.%m}_{_safe_sheet_filename(sheet_name)}.xlsx"
+
     response = HttpResponse(
-        build_statement_workbook(statement, export_date),
+        workbook_content,
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
-    filename = f"BANG_KE_{export_date:%d.%m}_{_safe_sheet_filename(sheet_name)}.xlsx"
     response["Content-Disposition"] = content_disposition_header(True, filename)
     return response
 

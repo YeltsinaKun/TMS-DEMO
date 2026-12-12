@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 from io import BytesIO
 
@@ -37,10 +38,30 @@ def build_statement_workbook(statement, statement_date) -> bytes:
         raise ValueError("Cannot export an empty shipment statement.")
 
     workbook = Workbook()
-    workbook.properties.creator = ""
-    workbook.properties.lastModifiedBy = ""
     worksheet = workbook.active
     worksheet.title = "BẢNG KÊ"
+    _populate_statement_worksheet(worksheet, statement, statement_date)
+    return _serialize_workbook(workbook)
+
+
+def build_statement_workbook_for_sheets(sheet_statements, statement_date) -> bytes:
+    """Build one workbook containing each named statement in source-sheet order."""
+    sheet_statements = list(sheet_statements)
+    if not sheet_statements:
+        raise ValueError("Cannot export a workbook without sheets.")
+
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    used_titles = set()
+    for source_name, statement in sheet_statements:
+        title = _unique_sheet_title(source_name, used_titles)
+        worksheet = workbook.create_sheet(title=title)
+        _populate_statement_worksheet(worksheet, statement, statement_date)
+    return _serialize_workbook(workbook)
+
+
+def _populate_statement_worksheet(worksheet, statement, statement_date):
+    """Apply the existing BẢNG KÊ layout to one worksheet."""
 
     for column, width in COLUMN_WIDTHS.items():
         worksheet.column_dimensions[column].width = width
@@ -133,9 +154,26 @@ def build_statement_workbook(statement, statement_date) -> bytes:
     worksheet.page_setup.fitToHeight = 0
     worksheet.sheet_properties.pageSetUpPr.fitToPage = True
 
+
+def _serialize_workbook(workbook):
+    workbook.properties.creator = ""
+    workbook.properties.lastModifiedBy = ""
     output = BytesIO()
     workbook.save(output)
     return output.getvalue()
+
+
+def _unique_sheet_title(source_name, used_titles):
+    title = re.sub(r"[\\/*?:\[\]\x00-\x1f]", "_", str(source_name))
+    title = title.strip("'")[:31].strip("'") or "Sheet"
+    candidate = title
+    suffix_number = 2
+    while candidate.casefold() in used_titles:
+        suffix = f" ({suffix_number})"
+        candidate = f"{title[: 31 - len(suffix)].rstrip(chr(39))}{suffix}"
+        suffix_number += 1
+    used_titles.add(candidate.casefold())
+    return candidate
 
 
 def _set_text(cell, value):
