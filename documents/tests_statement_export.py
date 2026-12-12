@@ -244,6 +244,41 @@ class ShipmentStatementExportViewTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_export_rejects_malformed_or_foreign_batch_ids(self):
+        foreign_user = get_user_model().objects.create_user(username="foreign-export-user")
+        foreign_batch = ImportBatch.objects.create(
+            statement_date=self.statement_date,
+            source_filename="foreign.xlsx",
+            file_sha256="f" * 64,
+            imported_by=foreign_user,
+            sheet_count=1,
+            line_count=1,
+            shipment_count=1,
+        )
+        ImportSheet.objects.create(
+            batch=foreign_batch, name="Fake Sheet", position=0, line_count=1, shipment_count=1
+        )
+        foreign_shipment = Shipment.objects.create(batch=foreign_batch, shipment_no=92003)
+        ShipmentLine.objects.create(
+            shipment=foreign_shipment,
+            source_sheet="Fake Sheet",
+            source_row=2,
+            truck_code="OTHER-TRUCK",
+            delivery_no=92004,
+            customer_name="Other User",
+            material_code="1030HDC",
+            pc=1,
+        )
+
+        for batch_id in ("abc", str(foreign_batch.pk)):
+            with self.subTest(batch_id=batch_id):
+                response = self.client.get(
+                    self.export_url,
+                    {"date": self.statement_date.isoformat(), "batch": batch_id},
+                )
+
+                self.assertEqual(response.status_code, 404)
+
     def test_export_link_state_and_oob_update_follow_statement_filters(self):
         batch = self.create_batch()
         self.add_shipment(batch, 92001)

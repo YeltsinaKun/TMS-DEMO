@@ -237,6 +237,39 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertNotContains(response, "820001")
         self.assertNotContains(response, "Customer Old")
 
+    def test_malformed_or_foreign_batch_falls_back_to_latest_owned_batch(self):
+        own_batch = self.create_batch()
+        own_shipment = self.create_shipment(820003, batch=own_batch)
+        self.add_line(own_shipment)
+
+        other_user = get_user_model().objects.create_user(username="other-statement-user")
+        foreign_batch = ImportBatch.objects.create(
+            statement_date=self.statement_date,
+            source_filename="private.xlsx",
+            file_sha256="f" * 64,
+            imported_by=other_user,
+            sheet_count=1,
+            line_count=1,
+            shipment_count=1,
+        )
+        ImportSheet.objects.create(
+            batch=foreign_batch, name="Fake Sheet", position=0, line_count=1, shipment_count=1
+        )
+        foreign_shipment = Shipment.objects.create(batch=foreign_batch, shipment_no=820004)
+        self.add_line(foreign_shipment)
+
+        for batch_id in ("abc", str(foreign_batch.pk)):
+            with self.subTest(batch_id=batch_id):
+                response = self.client.get(
+                    self.url,
+                    {"date": self.statement_date.isoformat(), "batch": batch_id},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["batch"], own_batch)
+                self.assertContains(response, str(own_shipment.shipment_no))
+                self.assertNotContains(response, str(foreign_shipment.shipment_no))
+
     def test_selected_date_and_sort_use_htmx_fragment(self):
         batch = self.create_batch()
         later = self.create_shipment(820010, batch=batch)

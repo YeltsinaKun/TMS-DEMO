@@ -31,7 +31,7 @@ class ImportBatch(models.Model):
         indexes = [models.Index(fields=("statement_date",), name="doc_batch_date_idx")]
         constraints = [
             models.UniqueConstraint(
-                fields=("statement_date", "source_filename"),
+                fields=("imported_by", "statement_date", "source_filename"),
                 condition=Q(is_active=True),
                 name="one_active_batch_per_date_and_file",
             ),

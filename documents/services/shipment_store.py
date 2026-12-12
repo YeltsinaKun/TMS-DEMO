@@ -11,7 +11,12 @@ def store_shipment_import(*, result, statement_date, source_filename, file_sha25
 
     active_batch = (
         ImportBatch.objects.select_for_update()
-        .filter(statement_date=statement_date, source_filename=source_filename, is_active=True)
+        .filter(
+            imported_by=user,
+            statement_date=statement_date,
+            source_filename=source_filename,
+            is_active=True,
+        )
         .first()
     )
     if active_batch:
@@ -20,7 +25,9 @@ def store_shipment_import(*, result, statement_date, source_filename, file_sha25
         active_batch.deactivated_by = user
         active_batch.save(update_fields=("is_active", "deactivated_at", "deactivated_by"))
 
-    batch_number = ImportBatch.objects.filter(statement_date=statement_date).count() + 1
+    batch_number = (
+        ImportBatch.objects.filter(imported_by=user, statement_date=statement_date).count() + 1
+    )
     lines = [line for shipment_group in result.shipments for line in shipment_group.lines]
     batch = ImportBatch.objects.create(
         statement_date=statement_date,

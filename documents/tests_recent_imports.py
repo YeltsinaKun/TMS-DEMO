@@ -76,11 +76,52 @@ class RecentImportTests(TestCase):
         self.assertContains(response, "View statement")
         self.assertContains(response, f"{self.statement_url}?date=2026-01-11")
         self.assertNotContains(response, f"{self.statement_url}?date=2026-01-12")
-        self.assertContains(response, 'hx-confirm="Delete all import history')
+        self.assertContains(response, 'hx-confirm="Delete your import history')
+
+    def test_recent_list_only_shows_batches_owned_by_current_user(self):
+        self.create_batch(0)
+        other_user = get_user_model().objects.create_user(username="other-recent-import-user")
+        ImportBatch.objects.create(
+            statement_date=date(2026, 1, 1),
+            source_filename="private-other-user.xlsx",
+            file_sha256="f" * 64,
+            imported_by=other_user,
+            sheet_count=1,
+            line_count=1,
+            shipment_count=1,
+        )
+
+        response = self.client.get(self.import_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "demo-0.xlsx")
+        self.assertNotContains(response, "private-other-user.xlsx")
+        self.assertNotContains(response, other_user.username)
 
     def test_clear_all_imports_deletes_history_and_statement_rows_but_keeps_draft(self):
         batch = self.create_batch(0)
         self.create_batch(1, active=False)
+        other_user = get_user_model().objects.create_user(username="other-history-user")
+        other_batch = ImportBatch.objects.create(
+            statement_date=date(2026, 1, 1),
+            source_filename="other-user.xlsx",
+            file_sha256="e" * 64,
+            imported_by=other_user,
+            sheet_count=1,
+            line_count=1,
+            shipment_count=1,
+        )
+        other_shipment = Shipment.objects.create(batch=other_batch, shipment_no=88002)
+        other_line = ShipmentLine.objects.create(
+            shipment=other_shipment,
+            source_sheet="Other sheet",
+            source_row=2,
+            truck_code="TRUCK-OTHER",
+            delivery_no=99002,
+            customer_name="Other Customer",
+            material_code="1030HDC",
+            pc=1,
+        )
         shipment = Shipment.objects.create(batch=batch, shipment_no=88001)
         ShipmentLine.objects.create(
             shipment=shipment,
@@ -105,9 +146,12 @@ class RecentImportTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="recent-imports"')
         self.assertContains(response, "No imports yet")
-        self.assertEqual(ImportBatch.objects.count(), 0)
-        self.assertEqual(Shipment.objects.count(), 0)
-        self.assertEqual(ShipmentLine.objects.count(), 0)
+        self.assertEqual(ImportBatch.objects.count(), 1)
+        self.assertEqual(Shipment.objects.count(), 1)
+        self.assertEqual(ShipmentLine.objects.count(), 1)
+        self.assertTrue(ImportBatch.objects.filter(pk=other_batch.pk).exists())
+        self.assertTrue(Shipment.objects.filter(pk=other_shipment.pk).exists())
+        self.assertTrue(ShipmentLine.objects.filter(pk=other_line.pk).exists())
         self.assertEqual(PendingImport.objects.count(), 1)
 
     def test_clear_all_imports_requires_login_and_post(self):

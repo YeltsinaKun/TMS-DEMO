@@ -44,7 +44,7 @@ def _render_import_page(request):
     context = {
         "today": today.isoformat(),
         "selected_date": today.isoformat(),
-        "recent_imports": _recent_imports(),
+        "recent_imports": _recent_imports(request.user),
     }
     pending = _get_pending_import(request.user, defer_file_data=True)
     if pending is not None:
@@ -214,6 +214,7 @@ def _handle_pending_import_action(request, action):
         return _render_import_result(request, **context)
 
     active_batch = ImportBatch.objects.filter(
+        imported_by=request.user,
         statement_date=statement_date,
         source_filename=pending.source_filename,
         is_active=True,
@@ -232,7 +233,7 @@ def _handle_pending_import_action(request, action):
             {
                 "active_batch": active_batch,
                 "active_import_number": ImportBatch.objects.filter(
-                    statement_date=statement_date
+                    imported_by=request.user, statement_date=statement_date
                 ).count(),
                 "duplicate_file": active_batch.file_sha256 == pending.file_sha256,
                 "confirmation_required": True,
@@ -278,7 +279,7 @@ def _render_import_result(
         **context,
     }
     if result_context.get("refresh_recent_imports"):
-        result_context["recent_imports"] = _recent_imports()
+        result_context["recent_imports"] = _recent_imports(request.user)
     return render(
         request,
         "documents/partials/import_result.html",
@@ -287,24 +288,26 @@ def _render_import_result(
     )
 
 
-def _recent_imports():
-    return ImportBatch.objects.select_related("imported_by").order_by("-imported_at")[:10]
+def _recent_imports(user):
+    return ImportBatch.objects.filter(imported_by=user).order_by("-imported_at")[:10]
 
 
 @login_required
 @require_POST
 def shipment_import_clear_history(request):
     with transaction.atomic():
-        batch_ids = list(ImportBatch.objects.values_list("pk", flat=True))
+        batch_ids = list(
+            ImportBatch.objects.filter(imported_by=request.user).values_list("pk", flat=True)
+        )
         ShipmentLine.objects.filter(shipment__batch_id__in=batch_ids).delete()
         Shipment.objects.filter(batch_id__in=batch_ids).delete()
-        ImportBatch.objects.filter(pk__in=batch_ids).delete()
+        ImportBatch.objects.filter(imported_by=request.user, pk__in=batch_ids).delete()
 
     if request.headers.get("HX-Request") == "true":
         return render(
             request,
             "documents/partials/recent_imports.html",
-            {"recent_imports": _recent_imports()},
+            {"recent_imports": _recent_imports(request.user)},
         )
     return redirect("documents:shipment_import")
 

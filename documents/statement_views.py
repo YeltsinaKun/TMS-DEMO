@@ -35,7 +35,7 @@ def shipment_statement(request):
             status=400,
         )
 
-    batch, sheet_names = _get_statement_data(statement_date, request.GET.get("batch"))
+    batch, sheet_names = _get_statement_data(statement_date, request.user, request.GET.get("batch"))
     try:
         sheet_index = int(request.GET.get("sheet", "0"))
     except ValueError:
@@ -58,7 +58,7 @@ def shipment_statement(request):
             "sheet_name": sheet_name,
             "page_items": _statement_page_items(len(sheet_names), sheet_index),
             "statement_batches": ImportBatch.objects.filter(
-                statement_date=statement_date, is_active=True
+                imported_by=request.user, statement_date=statement_date, is_active=True
             ).order_by("-imported_at", "-pk"),
             "is_htmx": is_htmx,
             "can_export": can_export,
@@ -76,7 +76,11 @@ def shipment_statement_export(request):
         return HttpResponseBadRequest("Choose a valid date.")
 
     sort_order = _statement_sort_order(request)
-    batch, sheet_names = _get_statement_data(statement_date, request.GET.get("batch"))
+    raw_batch_id = request.GET.get("batch")
+    batch, sheet_names = _get_statement_data(statement_date, request.user, raw_batch_id)
+    batch_id = _parse_batch_id(raw_batch_id)
+    if raw_batch_id is not None and (batch_id is None or batch is None or batch.pk != batch_id):
+        return HttpResponseNotFound("No shipment statement data for this batch.")
     try:
         sheet_index = int(request.GET.get("sheet", "0"))
     except ValueError:
@@ -102,15 +106,25 @@ def _statement_sort_order(request):
     return sort_order if sort_order in {"asc", "desc"} else "asc"
 
 
-def _get_statement_data(statement_date, batch_id=None):
-    batches = ImportBatch.objects.filter(statement_date=statement_date, is_active=True)
-    batch = batches.filter(pk=batch_id).first() if batch_id else None
+def _get_statement_data(statement_date, user, batch_id=None):
+    batches = ImportBatch.objects.filter(
+        imported_by=user, statement_date=statement_date, is_active=True
+    )
+    batch_id = _parse_batch_id(batch_id)
+    batch = batches.filter(pk=batch_id).first() if batch_id is not None else None
     if batch is None:
         batch = batches.order_by("-imported_at", "-pk").first()
     if batch is None:
         return None, []
     sheet_names = list(batch.sheets.order_by("position").values_list("name", flat=True))
     return batch, sheet_names
+
+
+def _parse_batch_id(raw_batch_id):
+    try:
+        return int(raw_batch_id)
+    except (TypeError, ValueError):
+        return None
 
 
 def _statement_for_sheet(batch, sheet_name, sort_order):

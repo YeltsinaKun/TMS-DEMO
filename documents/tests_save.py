@@ -39,13 +39,18 @@ class ShipmentImportModelConstraintTests(TestCase):
         cls.user = get_user_model().objects.create_user(username="model-test-user")
 
     def create_batch(
-        self, *, statement_date=date(2026, 1, 15), is_active=True, source_filename="sample.xlsx"
+        self,
+        *,
+        statement_date=date(2026, 1, 15),
+        is_active=True,
+        source_filename="sample.xlsx",
+        imported_by=None,
     ):
         return ImportBatch.objects.create(
             statement_date=statement_date,
             source_filename=source_filename,
             file_sha256="a" * 64,
-            imported_by=self.user,
+            imported_by=imported_by or self.user,
             is_active=is_active,
             sheet_count=1,
             line_count=1,
@@ -72,6 +77,39 @@ class ShipmentImportModelConstraintTests(TestCase):
 
         self.create_batch(source_filename="other.xlsx")
         self.create_batch(is_active=False)
+
+        other_user = get_user_model().objects.create_user(username="other-model-test-user")
+        self.create_batch(imported_by=other_user)
+
+    def test_same_named_file_can_be_active_for_two_users(self):
+        result = parse_shipment_workbook(
+            BytesIO(workbook_bytes([SHIPMENT_HEADERS, shipment_row()]))
+        )
+        other_user = get_user_model().objects.create_user(username="other-import-user")
+
+        first, _ = store_shipment_import(
+            result=result,
+            statement_date=date(2026, 1, 15),
+            source_filename="sample.xlsx",
+            file_sha256="a" * 64,
+            user=self.user,
+        )
+        second, _ = store_shipment_import(
+            result=result,
+            statement_date=date(2026, 1, 15),
+            source_filename="sample.xlsx",
+            file_sha256="b" * 64,
+            user=other_user,
+        )
+
+        self.assertTrue(first.is_active)
+        self.assertTrue(second.is_active)
+        self.assertEqual(
+            ImportBatch.objects.filter(
+                statement_date=date(2026, 1, 15), source_filename="sample.xlsx", is_active=True
+            ).count(),
+            2,
+        )
 
     def test_import_batch_with_shipments_cannot_be_deleted(self):
         batch = self.create_batch()
