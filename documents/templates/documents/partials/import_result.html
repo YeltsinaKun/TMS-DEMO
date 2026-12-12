@@ -7,10 +7,8 @@
     Draft discarded.
   </div>
 {% elif result %}
-  {% if statement_date %}
-    <p class="mb-3 text-xs text-slate-600">Statement date set to {{ statement_date|date:"d/m/Y" }} from the file name. You can change it before importing.</p>
-  {% else %}
-    <p class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">No DD.MM date found in the file name. Choose the statement date.</p>
+  {% if filename_date_mismatch %}
+    <p class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">The date in the file name is {{ filename_date|date:"d/m/Y" }}, but today is {{ today|date:"d/m/Y" }}. Check the statement date before importing.</p>
   {% endif %}
   {% if saved_batch %}
     <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">

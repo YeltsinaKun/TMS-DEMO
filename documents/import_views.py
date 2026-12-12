@@ -42,7 +42,7 @@ def shipment_import(request):
 def _render_import_page(request):
     today = timezone.localdate()
     context = {
-        "today": today.isoformat(),
+        "today": today,
         "selected_date": today.isoformat(),
         "recent_imports": _recent_imports(request.user),
     }
@@ -78,6 +78,10 @@ def _render_import_page(request):
                     "filename": pending.source_filename,
                     "draft_sha256": pending.file_sha256,
                     "statement_date": pending.statement_date,
+                    "filename_date": pending.filename_date,
+                    "filename_date_mismatch": (
+                        pending.filename_date is not None and pending.filename_date != today
+                    ),
                     "selected_date": pending.statement_date.isoformat()
                     if pending.statement_date
                     else "",
@@ -101,9 +105,22 @@ def _get_pending_import(user, *, defer_file_data=False):
 
 
 def _validate_uploaded_workbook(request):
-    statement_date = None
+    today = timezone.localdate()
+    raw_statement_date = request.POST.get("statement_date")
+    statement_date = today if raw_statement_date is None else None
+    if raw_statement_date and raw_statement_date.strip():
+        try:
+            statement_date = date.fromisoformat(raw_statement_date.strip())
+        except ValueError:
+            return _render_import_result(
+                request,
+                error_message="Choose a valid date.",
+                status=400,
+            )
+
     upload = request.FILES.get("workbook")
     error_message = None
+    filename_date = None
     if upload is None and any(
         getattr(handler, "oversized", False) for handler in request.upload_handlers
     ):
@@ -115,7 +132,7 @@ def _validate_uploaded_workbook(request):
     elif upload.size > MAX_UPLOAD_SIZE:
         error_message = "The file is larger than the 10 MB limit."
     else:
-        statement_date = statement_date_from_filename(upload.name, timezone.localdate())
+        filename_date = statement_date_from_filename(upload.name, today)
         file_data = upload.read()
         file_sha256 = hashlib.sha256(file_data).hexdigest()
         try:
@@ -131,6 +148,7 @@ def _validate_uploaded_workbook(request):
             error_message=error_message,
             filename=upload.name if upload else None,
             statement_date=statement_date,
+            filename_date=filename_date,
             status=400,
         )
 
@@ -141,6 +159,7 @@ def _validate_uploaded_workbook(request):
             "file_sha256": file_sha256,
             "file_data": file_data,
             "statement_date": statement_date,
+            "filename_date": filename_date,
             "result_snapshot": result_to_snapshot(result),
             "snapshot_version": SNAPSHOT_VERSION,
         },
@@ -151,6 +170,7 @@ def _validate_uploaded_workbook(request):
         file_sha256=file_sha256,
         result=result,
         statement_date=statement_date,
+        filename_date=filename_date,
         pending_import=pending,
         draft_sha256=pending.file_sha256,
         uploaded_at=pending.uploaded_at,
@@ -209,6 +229,7 @@ def _handle_pending_import_action(request, action):
         "uploaded_at": pending.uploaded_at,
         "result": result,
         "statement_date": statement_date,
+        "filename_date": pending.filename_date,
     }
     if not result.is_valid:
         return _render_import_result(request, **context)
@@ -275,9 +296,14 @@ def _render_import_result(
         "filename": filename,
         "result": result,
         "statement_date": statement_date,
+        "today": timezone.localdate(),
         "is_htmx": request.headers.get("HX-Request") == "true",
         **context,
     }
+    filename_date = result_context.get("filename_date")
+    result_context["filename_date_mismatch"] = (
+        filename_date is not None and filename_date != result_context["today"]
+    )
     if result_context.get("refresh_recent_imports"):
         result_context["recent_imports"] = _recent_imports(request.user)
     return render(

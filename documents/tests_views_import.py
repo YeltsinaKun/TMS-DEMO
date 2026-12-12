@@ -1,4 +1,6 @@
+from datetime import date
 from io import BytesIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -7,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import Workbook
 
-from documents.models import PendingImport
+from documents.models import ImportBatch, PendingImport
 
 
 def make_workbook(rows, sheet_name="Warehouse"):
@@ -51,6 +53,7 @@ class ShipmentImportViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "documents/import.html")
+        self.assertContains(response, f'value="{timezone.localdate():%Y-%m-%d}"')
         self.assertContains(response, 'accept=".xlsx"')
         self.assertContains(response, 'hx-encoding="multipart/form-data"')
         self.assertContains(response, 'hx-target="#import-result"')
@@ -103,9 +106,63 @@ class ShipmentImportViewTests(TestCase):
         self.assertContains(response, "Import")
         self.assertContains(response, 'data-import-valid="true"')
         self.assertNotContains(response, 'data-import-valid="true" disabled')
+        self.assertNotContains(response, "The date in the file name is")
+        self.assertNotContains(response, "Statement date set to")
+        self.assertNotContains(response, "No DD.MM date found")
         pending = PendingImport.objects.get(user=self.user)
         self.assertEqual(pending.source_filename, "warehouse.xlsx")
-        self.assertIsNone(pending.statement_date)
+        self.assertEqual(pending.statement_date, date(2026, 5, 10))
+        self.assertIsNone(pending.filename_date)
+
+    @patch("documents.import_views.timezone.localdate", return_value=date(2026, 12, 13))
+    def test_filename_date_mismatch_warns_but_user_selected_date_is_imported(self, _today):
+        upload = make_upload("DON_HANG_11.12_FAKE.xlsx", [self.headers, self.valid_row])
+
+        response = self.client.post(
+            self.url,
+            {
+                "workbook": upload,
+                "statement_date": "2026-12-10",
+                "action": "validate",
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "The date in the file name is 11/12/2026, but today is 13/12/2026. "
+            "Check the statement date before importing.",
+        )
+        self.assertContains(response, 'value="2026-12-10"')
+        self.assertContains(response, 'data-import-valid="true"')
+        self.assertNotContains(response, 'data-import-valid="true" disabled')
+        pending = PendingImport.objects.get(user=self.user)
+        self.assertEqual(pending.statement_date, date(2026, 12, 10))
+        self.assertEqual(pending.filename_date, date(2026, 12, 11))
+
+        with patch("documents.import_views.timezone.localdate", return_value=date(2026, 12, 14)):
+            restored = self.client.get(self.url)
+
+        self.assertContains(restored, 'value="2026-12-10"')
+        self.assertContains(
+            restored,
+            "The date in the file name is 11/12/2026, but today is 14/12/2026. "
+            "Check the statement date before importing.",
+        )
+
+        saved = self.client.post(
+            self.url,
+            {
+                "action": "save",
+                "draft_sha256": pending.file_sha256,
+                "statement_date": "2026-12-10",
+            },
+        )
+
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(ImportBatch.objects.get().statement_date, date(2026, 12, 10))
+        self.assertFalse(PendingImport.objects.exists())
 
     def test_invalid_row_is_reported_with_excel_row_number(self):
         invalid_row = self.valid_row.copy()
@@ -172,7 +229,7 @@ class ShipmentImportViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'value=""')
+        self.assertContains(response, 'value="2026-05-10"')
         self.assertContains(response, "restored.xlsx")
         self.assertContains(response, "Validation passed. Ready to import.")
         self.assertContains(response, 'name="draft_sha256"')
