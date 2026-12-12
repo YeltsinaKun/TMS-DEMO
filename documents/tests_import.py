@@ -38,6 +38,7 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
             "Ship-to",
             "Customer Name",
             "Material",
+            "District",
             "Material Desc",
             "QTY..",
             "PALET.",
@@ -51,6 +52,7 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
             "SHIP-FAKE",
             "Fake Customer",
             514,
+            "Fake District",
             "Fake material",
             3,
             99,
@@ -69,6 +71,37 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
         self.assertEqual(line.customer_name, "Fake Customer")
         self.assertEqual(line.order_no, "ORDER-FAKE")
         self.assertEqual(line.ship_to, "SHIP-FAKE")
+
+    def test_new_order_headers_without_district_keep_missing_column_warning(self):
+        headers = [
+            "Truck",
+            "Shipment",
+            "Order No",
+            "Delivery No.",
+            "Ship-to",
+            "Customer Name",
+            "Material",
+            "Material Desc",
+            "QTY..",
+        ]
+        row = [
+            "TRUCK-FAKE",
+            123456,
+            "ORDER-FAKE",
+            654321,
+            "SHIP-FAKE",
+            "Fake Customer",
+            514,
+            "Fake material",
+            3,
+        ]
+
+        sheet = parse_shipment_workbook(make_workbook([("No district", [headers, row])])).sheets[0]
+
+        self.assertIn(
+            "Recommended column is missing: District.",
+            {warning.message for warning in sheet.warnings},
+        )
 
     def test_legacy_headers_keep_existing_recommended_column_warnings(self):
         sheet = parse_shipment_workbook(

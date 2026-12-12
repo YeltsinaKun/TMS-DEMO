@@ -187,13 +187,6 @@ def _preview_row(row_number, row, column_indexes, preview_columns):
 
 def _parse_sheet(worksheet):
     header_row = next(worksheet.iter_rows(min_row=1, max_row=1, values_only=True), ())
-    normalized_headers = {_header_key(value) for value in header_row}
-    is_new_order_export = {
-        "deliveryno",
-        "qty",
-        "customername",
-        "materialdesc",
-    }.issubset(normalized_headers)
     column_indexes = {}
     header_counts = defaultdict(int)
     for index, value in enumerate(header_row):
@@ -215,7 +208,6 @@ def _parse_sheet(worksheet):
         column
         for column in RECOMMENDED_COLUMNS
         if CANONICAL_COLUMN_KEYS[column] not in column_indexes
-        and not (is_new_order_export and column == "District")
     )
     found_columns = tuple(
         column for column in PREVIEW_COLUMNS if CANONICAL_COLUMN_KEYS[column] in column_indexes
