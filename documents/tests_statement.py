@@ -130,6 +130,17 @@ class ShipmentStatementLogicTests(ShipmentStatementTestData, TestCase):
 
         self.assertEqual(row.customer_names, "Customer A, Customer B")
 
+    def test_blank_customer_names_are_omitted_from_statement_list(self):
+        shipment = self.create_shipment(800022)
+        self.add_line(shipment, customer="")
+        self.add_line(shipment, customer="   ", source_row=3)
+        self.add_line(shipment, customer="Customer A", source_row=4)
+
+        row = self.statement_for().rows[0]
+
+        self.assertEqual(row.customer_names, "Customer A")
+        self.assertNotIn('""', row.customer_names)
+
     def test_customer_names_rank_by_frequency_then_first_source_row_and_limit_three(self):
         shipment = self.create_shipment(800020)
         rows = [

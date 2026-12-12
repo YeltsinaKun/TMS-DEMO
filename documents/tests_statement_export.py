@@ -119,6 +119,30 @@ class ShipmentStatementWorkbookTests(TestCase):
         with self.assertRaises(ValueError):
             build_statement_workbook(empty_statement, self.statement_date)
 
+    def test_blank_customer_names_export_as_an_empty_cell(self):
+        statement = ShipmentStatement(
+            rows=(
+                StatementRow(
+                    truck_code="TRUCK-FAKE",
+                    shipment_no=123456,
+                    invoice_count=1,
+                    crate_count=None,
+                    pallet_count=None,
+                    co2_count=None,
+                    customer_names="",
+                ),
+            ),
+            totals=StatementTotals(
+                invoice_count=1, crate_count=None, pallet_count=None, co2_count=None
+            ),
+        )
+
+        sheet = load_workbook(BytesIO(build_statement_workbook(statement, self.statement_date)))[
+            "BẢNG KÊ"
+        ]
+
+        self.assertFalse(sheet["H6"].value)
+
     def test_workbook_author_metadata_is_blank(self):
         workbook = load_workbook(
             BytesIO(build_statement_workbook(make_statement(), self.statement_date))

@@ -4,7 +4,7 @@ from django.test import SimpleTestCase
 from openpyxl import Workbook
 
 from documents.models import Shipment, ShipmentLine
-from documents.services.shipment_import import ShipmentImportMessage, parse_shipment_workbook
+from documents.services.shipment_import import parse_shipment_workbook
 from documents.services.shipment_statement import build_shipment_statement
 
 REQUIRED_HEADERS = ["Truck", "Shipment", "Delivery", "Material", "PC.", "Name ship"]
@@ -143,6 +143,76 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
         self.assertEqual(sheet.valid_rows, 0)
         self.assertEqual(sheet.errors, [])
 
+    def test_old_and_new_formats_parse_validly_across_multiple_sheets(self):
+        old_headers = [
+            "Truck",
+            "Shipment",
+            "Delivery",
+            "Material",
+            " PC.",
+            "Name ship",
+            "Order_no",
+            "Ship_to",
+            "District",
+            "Description",
+        ]
+        new_headers = [
+            "Truck",
+            "Shipment",
+            "Delivery No.",
+            "Material",
+            "QTY..",
+            "Customer Name",
+            "Order No",
+            "Ship-to",
+            "District",
+            "Material Desc",
+        ]
+        old_rows = [
+            old_headers,
+            [
+                "TRUCK-FAKE",
+                123456,
+                654321,
+                "514",
+                3,
+                "Fake Old Customer",
+                "ORDER-OLD",
+                "SHIP-OLD",
+                "FAKE-DISTRICT",
+                "Old description",
+            ],
+            ["TRUCK-FAKE", "123456 Total", 0, None, None, None, None, None, None, None],
+        ]
+        new_rows = [
+            new_headers,
+            [
+                "TRUCK-FAKE",
+                123457,
+                654322,
+                "514",
+                4,
+                "Fake New Customer",
+                "ORDER-NEW",
+                "SHIP-NEW",
+                "FAKE-DISTRICT",
+                "New description",
+            ],
+            ["TRUCK-FAKE", "123457 Total", 0, None, None, None, None, None, None, None],
+        ]
+
+        result = parse_shipment_workbook(
+            make_workbook([("Old format", old_rows), ("New format", new_rows)])
+        )
+
+        self.assertTrue(result.is_valid)
+        self.assertEqual([sheet.valid_rows for sheet in result.sheets], [1, 1])
+        self.assertEqual([sheet.total_rows_removed for sheet in result.sheets], [1, 1])
+        self.assertEqual(
+            [line.customer_name for sheet in result.sheets for line in sheet.import_lines],
+            ["Fake Old Customer", "Fake New Customer"],
+        )
+
     def test_alias_columns_with_same_meaning_are_reported_as_duplicates(self):
         headers = [
             "Truck",
@@ -273,9 +343,21 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
         ).sheets[0]
 
         self.assertFalse(sheet.is_valid)
-        self.assertEqual(sheet.missing_required_columns, ("PC", "Name ship"))
-        self.assertEqual(len(sheet.errors), 2)
+        self.assertEqual(sheet.missing_required_columns, ("PC",))
+        self.assertEqual(len(sheet.errors), 1)
         self.assertEqual(sheet.errors[0].row_number, None)
+
+    def test_missing_truck_reports_canonical_required_column_name(self):
+        headers = ["Shipment", "Delivery", "Material", "PC"]
+        row = [123456, 654321, "514", 3]
+
+        sheet = parse_shipment_workbook(make_workbook([("Missing truck", [headers, row])])).sheets[
+            0
+        ]
+
+        self.assertFalse(sheet.is_valid)
+        self.assertEqual(sheet.missing_required_columns, ("Truck",))
+        self.assertIn("Missing required column: Truck.", {error.message for error in sheet.errors})
 
     def test_non_integer_shipment_reports_excel_row(self):
         sheet = parse_shipment_workbook(
@@ -389,18 +471,51 @@ class ShipmentWorkbookParserTests(SimpleTestCase):
         self.assertEqual([issue.row_number for issue in sheet.errors], [2, 3])
         self.assertEqual(sheet.import_lines[0].pc, 0)
 
-    def test_blank_name_ship_is_a_row_error(self):
-        row = shipment_row()
-        row[5] = "  "
+    def test_blank_name_ship_is_allowed_without_errors_or_warnings(self):
+        headers = [
+            "Truck",
+            "Shipment",
+            "Order No",
+            "Delivery No.",
+            "Ship-to",
+            "Customer Name",
+            "Material",
+            "District",
+            "Material Desc",
+            "QTY..",
+        ]
+        row = [
+            "TRUCK-FAKE",
+            123456,
+            "ORDER-FAKE",
+            654321,
+            "SHIP-FAKE",
+            "",
+            "514",
+            "FAKE-DISTRICT",
+            "Fake description",
+            3,
+        ]
+        sheet = parse_shipment_workbook(make_workbook([("Blank customer", [headers, row])])).sheets[
+            0
+        ]
+
+        self.assertTrue(sheet.is_valid)
+        self.assertEqual(sheet.errors, [])
+        self.assertEqual(sheet.warnings, [])
+        self.assertEqual(sheet.valid_rows, 1)
+        self.assertEqual(sheet.import_lines[0].customer_name, "")
+
+    def test_customer_name_column_can_be_absent(self):
+        headers = ["Truck", "Shipment", "Delivery", "Material", "PC", "District"]
+        row = ["TRUCK-FAKE", 123456, 654321, "514", 3, "FAKE-DISTRICT"]
+
         sheet = parse_shipment_workbook(
-            make_workbook([("MissingName", [REQUIRED_HEADERS, row])])
+            make_workbook([("No customer column", [headers, row])])
         ).sheets[0]
 
-        self.assertFalse(sheet.is_valid)
-        self.assertIn(
-            ShipmentImportMessage(2, "Name ship is required."),
-            sheet.errors,
-        )
+        self.assertTrue(sheet.is_valid)
+        self.assertEqual(sheet.import_lines[0].customer_name, "")
 
     def test_truck_code_is_trimmed_before_underscore(self):
         row = shipment_row(truck="51D 05372 _NN 16PL")

@@ -7,9 +7,10 @@ from zipfile import BadZipFile
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
-REQUIRED_COLUMNS = ("Truck", "Shipment", "Delivery", "Material", "PC", "Name ship")
+REQUIRED_COLUMNS = ("Truck", "Shipment", "Delivery", "Material", "PC")
+OPTIONAL_COLUMNS = ("Name ship",)
 RECOMMENDED_COLUMNS = ("Order_no", "Ship_to", "District", "Description")
-PREVIEW_COLUMNS = REQUIRED_COLUMNS + RECOMMENDED_COLUMNS
+PREVIEW_COLUMNS = REQUIRED_COLUMNS + OPTIONAL_COLUMNS + RECOMMENDED_COLUMNS
 MAX_DATA_ROWS_PER_SHEET = 50_000
 PREVIEW_ROW_LIMIT = 10
 COLUMN_ALIASES = {
@@ -27,9 +28,7 @@ COLUMN_ALIASES = {
 ALIAS_TO_COLUMN = {
     alias: canonical for canonical, aliases in COLUMN_ALIASES.items() for alias in aliases
 }
-CANONICAL_COLUMN_KEYS = dict(
-    zip(REQUIRED_COLUMNS + RECOMMENDED_COLUMNS, COLUMN_ALIASES, strict=True)
-)
+CANONICAL_COLUMN_KEYS = dict(zip(PREVIEW_COLUMNS, COLUMN_ALIASES, strict=True))
 
 
 @dataclass(frozen=True)
@@ -201,6 +200,9 @@ def _parse_sheet(worksheet):
     duplicate_required = tuple(
         column for column in REQUIRED_COLUMNS if header_counts[CANONICAL_COLUMN_KEYS[column]] > 1
     )
+    duplicate_optional = tuple(
+        column for column in OPTIONAL_COLUMNS if header_counts[CANONICAL_COLUMN_KEYS[column]] > 1
+    )
     duplicate_recommended = tuple(
         column for column in RECOMMENDED_COLUMNS if header_counts[CANONICAL_COLUMN_KEYS[column]] > 1
     )
@@ -222,6 +224,10 @@ def _parse_sheet(worksheet):
         for column in duplicate_required
     )
     errors.extend(
+        ShipmentImportMessage(None, f"Duplicate optional column: {column}.")
+        for column in duplicate_optional
+    )
+    errors.extend(
         ShipmentImportMessage(None, f"Duplicate recommended column: {column}.")
         for column in duplicate_recommended
     )
@@ -237,7 +243,9 @@ def _parse_sheet(worksheet):
     rows_read = 0
     total_rows_removed = 0
     valid_rows = 0
-    has_invalid_headers = bool(missing_required or duplicate_required or duplicate_recommended)
+    has_invalid_headers = bool(
+        missing_required or duplicate_required or duplicate_optional or duplicate_recommended
+    )
 
     for row_number, row in enumerate(worksheet.iter_rows(min_row=2, values_only=True), start=2):
         if row_number > MAX_DATA_ROWS_PER_SHEET + 1:
@@ -279,9 +287,7 @@ def _parse_sheet(worksheet):
         if pc is None or pc < 0:
             row_errors.append("PC must be a non-negative whole number.")
 
-        customer_name = _display_value(_cell(row, column_indexes["nameship"]))
-        if not customer_name:
-            row_errors.append("Name ship is required.")
+        customer_name = _display_value(_cell(row, column_indexes.get("nameship")))
 
         material_code = _display_value(_cell(row, column_indexes["material"]))
 
