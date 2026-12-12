@@ -49,9 +49,9 @@
         {% for value, label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
     </label>
-    <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" aria-label="Mật độ bảng">
-      <button type="button" aria-pressed="true" class="rounded-md bg-primary-light px-2.5 py-1 text-xs font-semibold text-primary shadow-sm">Thoáng</button>
-      <button type="button" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-500">Gọn</button>
+    <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Mật độ bảng" data-density-group>
+      <button type="button" data-density="comfortable" aria-pressed="true" class="rounded-md bg-primary-light px-2.5 py-1 text-xs font-semibold text-primary shadow-sm">Thoáng</button>
+      <button type="button" data-density="compact" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-500">Gọn</button>
     </div>
     <label class="ml-auto flex items-center gap-2 text-xs text-slate-500">
       Số dòng
@@ -67,7 +67,7 @@
     <p class="px-4 py-2 text-xs text-slate-500 lg:hidden">Bảng có thể cuộn ngang để xem các cột còn lại.</p>
     <div class="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" tabindex="0" role="region" aria-label="Bảng đơn hàng có thể cuộn ngang">
       <!-- Minimum width keeps all nine columns legible; this wrapper owns horizontal scrolling. -->
-      <table class="w-full min-w-[1280px] border-collapse text-left text-sm">
+      <table data-orders-table class="w-full min-w-[1280px] border-collapse text-left text-sm">
         <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
           <tr>
             <th scope="col" class="px-3 py-3"><a href="{{ sort_urls.code }}" hx-get="{{ sort_urls.code }}" hx-target="#orders-panel" hx-select="#orders-panel" hx-swap="outerHTML" hx-push-url="true">Mã đơn</a></th>
@@ -188,4 +188,35 @@
       <footer class="border-t border-slate-200 px-5 py-3 text-[10px] text-slate-400">Chỉ xem · các thao tác chỉnh sửa sẽ có ở bước sau</footer>
     </aside>
   {% endif %}
+  <script>
+    (() => {
+      const panel = document.getElementById("orders-panel");
+      if (!panel) return;
+      const group = panel.querySelector("[data-density-group]");
+      const table = panel.querySelector("[data-orders-table]");
+      if (!group || !table) return;
+
+      const activeClasses = ["bg-primary-light", "font-semibold", "text-primary", "shadow-sm"];
+      const inactiveClasses = ["font-medium", "text-slate-500"];
+
+      const applyDensity = (mode) => {
+        const isCompact = mode === "compact";
+        table.querySelectorAll("tbody td, thead th").forEach((cell) => {
+          cell.classList.toggle("py-3", !isCompact);
+          cell.classList.toggle("py-1.5", isCompact);
+        });
+        group.querySelectorAll("[data-density]").forEach((btn) => {
+          const active = btn.dataset.density === mode;
+          btn.setAttribute("aria-pressed", String(active));
+          activeClasses.forEach((c) => btn.classList.toggle(c, active));
+          inactiveClasses.forEach((c) => btn.classList.toggle(c, !active));
+        });
+      };
+
+      group.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-density]");
+        if (btn) applyDensity(btn.dataset.density);
+      });
+    })();
+  </script>
 </main>
