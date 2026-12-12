@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
@@ -11,6 +12,24 @@ RECOMMENDED_COLUMNS = ("Order_no", "Ship_to", "District", "Description")
 PREVIEW_COLUMNS = REQUIRED_COLUMNS + RECOMMENDED_COLUMNS
 MAX_DATA_ROWS_PER_SHEET = 50_000
 PREVIEW_ROW_LIMIT = 10
+COLUMN_ALIASES = {
+    "truck": ("truck",),
+    "shipment": ("shipment",),
+    "delivery": ("delivery", "deliveryno"),
+    "material": ("material",),
+    "pc": ("pc", "qty"),
+    "nameship": ("nameship", "customername"),
+    "orderno": ("orderno",),
+    "shipto": ("shipto",),
+    "district": ("district",),
+    "description": ("description", "materialdesc"),
+}
+ALIAS_TO_COLUMN = {
+    alias: canonical for canonical, aliases in COLUMN_ALIASES.items() for alias in aliases
+}
+CANONICAL_COLUMN_KEYS = dict(
+    zip(REQUIRED_COLUMNS + RECOMMENDED_COLUMNS, COLUMN_ALIASES, strict=True)
+)
 
 
 @dataclass(frozen=True)
@@ -88,7 +107,12 @@ class ShipmentWorkbookError(ValueError):
 def _header_key(value):
     if value is None:
         return ""
-    return str(value).strip().rstrip(".").strip().casefold()
+    return "".join(character for character in str(value).casefold() if character.isalnum())
+
+
+def _column_key(value):
+    header_key = _header_key(value)
+    return ALIAS_TO_COLUMN.get(header_key, header_key)
 
 
 def _display_value(value):
@@ -126,9 +150,12 @@ def _truck_code(value):
 
 
 def _is_total_row(shipment_value, delivery_value):
-    if not _is_blank(delivery_value) or not isinstance(shipment_value, str):
+    if not isinstance(shipment_value, str):
         return False
-    return shipment_value.strip().casefold().endswith(" total")
+    shipment_label = shipment_value.strip().casefold()
+    if re.fullmatch(r"\d+\s+total", shipment_label):
+        return True
+    return _is_blank(delivery_value) and shipment_label.endswith(" total")
 
 
 def _row_signature(row, header_row):
@@ -137,7 +164,7 @@ def _row_signature(row, header_row):
     for index, value in enumerate(row):
         if _is_blank(value):
             continue
-        key = _header_key(_cell(header_row, index))
+        key = _column_key(_cell(header_row, index))
         if key:
             occurrence = occurrences[key]
             occurrences[key] += 1
@@ -150,8 +177,9 @@ def _row_signature(row, header_row):
 def _preview_row(row_number, row, column_indexes, preview_columns):
     values = []
     for column in preview_columns:
-        value = _cell(row, column_indexes.get(_header_key(column)))
-        if _header_key(column) == "truck":
+        column_key = CANONICAL_COLUMN_KEYS[column]
+        value = _cell(row, column_indexes.get(column_key))
+        if column_key == "truck":
             value = _truck_code(value)
         values.append(_display_value(value))
     return ShipmentPreviewRow(row_number=row_number, values=tuple(values))
@@ -159,25 +187,38 @@ def _preview_row(row_number, row, column_indexes, preview_columns):
 
 def _parse_sheet(worksheet):
     header_row = next(worksheet.iter_rows(min_row=1, max_row=1, values_only=True), ())
+    normalized_headers = {_header_key(value) for value in header_row}
+    is_new_order_export = {
+        "deliveryno",
+        "qty",
+        "customername",
+        "materialdesc",
+    }.issubset(normalized_headers)
     column_indexes = {}
     header_counts = defaultdict(int)
     for index, value in enumerate(header_row):
-        key = _header_key(value)
+        key = _column_key(value)
         if key:
             header_counts[key] += 1
             column_indexes.setdefault(key, index)
 
     missing_required = tuple(
-        column for column in REQUIRED_COLUMNS if _header_key(column) not in column_indexes
+        column for column in REQUIRED_COLUMNS if CANONICAL_COLUMN_KEYS[column] not in column_indexes
     )
     duplicate_required = tuple(
-        column for column in REQUIRED_COLUMNS if header_counts[_header_key(column)] > 1
+        column for column in REQUIRED_COLUMNS if header_counts[CANONICAL_COLUMN_KEYS[column]] > 1
+    )
+    duplicate_recommended = tuple(
+        column for column in RECOMMENDED_COLUMNS if header_counts[CANONICAL_COLUMN_KEYS[column]] > 1
     )
     missing_recommended = tuple(
-        column for column in RECOMMENDED_COLUMNS if _header_key(column) not in column_indexes
+        column
+        for column in RECOMMENDED_COLUMNS
+        if CANONICAL_COLUMN_KEYS[column] not in column_indexes
+        and not (is_new_order_export and column == "District")
     )
     found_columns = tuple(
-        column for column in PREVIEW_COLUMNS if _header_key(column) in column_indexes
+        column for column in PREVIEW_COLUMNS if CANONICAL_COLUMN_KEYS[column] in column_indexes
     )
 
     errors = [
@@ -187,6 +228,10 @@ def _parse_sheet(worksheet):
     errors.extend(
         ShipmentImportMessage(None, f"Duplicate required column: {column}.")
         for column in duplicate_required
+    )
+    errors.extend(
+        ShipmentImportMessage(None, f"Duplicate recommended column: {column}.")
+        for column in duplicate_recommended
     )
     warnings = [
         ShipmentImportMessage(None, f"Recommended column is missing: {column}.")
@@ -200,7 +245,7 @@ def _parse_sheet(worksheet):
     rows_read = 0
     total_rows_removed = 0
     valid_rows = 0
-    has_invalid_headers = bool(missing_required or duplicate_required)
+    has_invalid_headers = bool(missing_required or duplicate_required or duplicate_recommended)
 
     for row_number, row in enumerate(worksheet.iter_rows(min_row=2, values_only=True), start=2):
         if row_number > MAX_DATA_ROWS_PER_SHEET + 1:
@@ -242,7 +287,7 @@ def _parse_sheet(worksheet):
         if pc is None or pc < 0:
             row_errors.append("PC must be a non-negative whole number.")
 
-        customer_name = _display_value(_cell(row, column_indexes["name ship"]))
+        customer_name = _display_value(_cell(row, column_indexes["nameship"]))
         if not customer_name:
             row_errors.append("Name ship is required.")
 
@@ -253,8 +298,8 @@ def _parse_sheet(worksheet):
             continue
 
         truck_code = _truck_code(_cell(row, column_indexes["truck"]))
-        order_no = _display_value(_cell(row, column_indexes.get("order_no")))
-        ship_to = _display_value(_cell(row, column_indexes.get("ship_to")))
+        order_no = _display_value(_cell(row, column_indexes.get("orderno")))
+        ship_to = _display_value(_cell(row, column_indexes.get("shipto")))
         district = _display_value(_cell(row, column_indexes.get("district")))
         description = _display_value(_cell(row, column_indexes.get("description")))
         import_line = ShipmentImportLine(

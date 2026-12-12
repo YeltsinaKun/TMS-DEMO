@@ -3,7 +3,9 @@ from io import BytesIO
 from django.test import SimpleTestCase
 from openpyxl import Workbook
 
+from documents.models import Shipment, ShipmentLine
 from documents.services.shipment_import import ShipmentImportMessage, parse_shipment_workbook
+from documents.services.shipment_statement import build_shipment_statement
 
 REQUIRED_HEADERS = ["Truck", "Shipment", "Delivery", "Material", "PC.", "Name ship"]
 
@@ -27,6 +29,166 @@ def shipment_row(truck="TRUCK-1", shipment=5319303, delivery=71001, material=514
 
 
 class ShipmentWorkbookParserTests(SimpleTestCase):
+    def test_new_order_headers_map_to_canonical_columns_and_ignore_extras(self):
+        headers = [
+            "Truck",
+            "Shipment",
+            "Order No",
+            "Delivery No.",
+            "Ship-to",
+            "Customer Name",
+            "Material",
+            "Material Desc",
+            "QTY..",
+            "PALET.",
+            "Kg/Tan",
+        ]
+        row = [
+            "TRUCK-FAKE",
+            123456,
+            "ORDER-FAKE",
+            654321,
+            "SHIP-FAKE",
+            "Fake Customer",
+            514,
+            "Fake material",
+            3,
+            99,
+            12,
+        ]
+
+        sheet = parse_shipment_workbook(make_workbook([("New format", [headers, row])])).sheets[0]
+
+        self.assertTrue(sheet.is_valid)
+        self.assertEqual(sheet.valid_rows, 1)
+        self.assertFalse(
+            any("Recommended column is missing" in warning.message for warning in sheet.warnings)
+        )
+        line = sheet.import_lines[0]
+        self.assertEqual(line.pc, 3)
+        self.assertEqual(line.customer_name, "Fake Customer")
+        self.assertEqual(line.order_no, "ORDER-FAKE")
+        self.assertEqual(line.ship_to, "SHIP-FAKE")
+
+    def test_legacy_headers_keep_existing_recommended_column_warnings(self):
+        sheet = parse_shipment_workbook(
+            make_workbook([("Legacy", [REQUIRED_HEADERS, shipment_row()])])
+        ).sheets[0]
+
+        self.assertEqual(
+            [warning.message for warning in sheet.warnings],
+            [
+                "Recommended column is missing: Order_no.",
+                "Recommended column is missing: Ship_to.",
+                "Recommended column is missing: District.",
+                "Recommended column is missing: Description.",
+            ],
+        )
+
+    def test_order_number_header_separators_normalize_to_the_same_column(self):
+        for header in ("Order No", "Order_no", "order-no"):
+            with self.subTest(header=header):
+                headers = [*REQUIRED_HEADERS, header]
+                row = [*shipment_row(), "ORDER-FAKE"]
+                sheet = parse_shipment_workbook(
+                    make_workbook([("Order number", [headers, row])])
+                ).sheets[0]
+
+                self.assertEqual(sheet.import_lines[0].order_no, "ORDER-FAKE")
+
+    def test_new_format_total_row_is_skipped_without_row_errors(self):
+        headers = ["Truck", "Shipment", "Delivery No.", "Material", "QTY..", "Customer Name"]
+        rows = [
+            headers,
+            ["TRUCK-FAKE", "5324956 Total", 456, None, None, None],
+        ]
+
+        sheet = parse_shipment_workbook(make_workbook([("Totals", rows)])).sheets[0]
+
+        self.assertTrue(sheet.is_valid)
+        self.assertEqual(sheet.total_rows_removed, 1)
+        self.assertEqual(sheet.valid_rows, 0)
+        self.assertEqual(sheet.errors, [])
+
+    def test_alias_columns_with_same_meaning_are_reported_as_duplicates(self):
+        headers = [
+            "Truck",
+            "Shipment",
+            "Delivery",
+            "Delivery No.",
+            "Material",
+            "PC",
+            "Name ship",
+        ]
+
+        sheet = parse_shipment_workbook(
+            make_workbook(
+                [("Duplicate aliases", [headers, ["TRUCK-FAKE", 123, 10, 10, 514, 1, "Fake"]])]
+            )
+        ).sheets[0]
+
+        self.assertFalse(sheet.is_valid)
+        self.assertEqual(sheet.duplicate_required_columns, ("Delivery",))
+        self.assertIn(
+            "Duplicate required column: Delivery.", {item.message for item in sheet.errors}
+        )
+
+    def test_duplicate_optional_aliases_are_rejected(self):
+        headers = [*REQUIRED_HEADERS, "Order No", "Order_no"]
+        row = [*shipment_row(), "ORDER-ONE", "ORDER-TWO"]
+
+        sheet = parse_shipment_workbook(
+            make_workbook([("Duplicate order aliases", [headers, row])])
+        ).sheets[0]
+
+        self.assertFalse(sheet.is_valid)
+        self.assertIn(
+            "Duplicate recommended column: Order_no.", {item.message for item in sheet.errors}
+        )
+
+    def test_missing_pc_and_qty_reports_canonical_required_column_name(self):
+        headers = ["Truck", "Shipment", "Delivery No.", "Material", "Customer Name"]
+
+        sheet = parse_shipment_workbook(
+            make_workbook([("Missing quantity", [headers, ["TRUCK-FAKE", 123, 456, 514, "Fake"]])])
+        ).sheets[0]
+
+        self.assertFalse(sheet.is_valid)
+        self.assertEqual(sheet.missing_required_columns, ("PC",))
+        self.assertIn("Missing required column: PC.", {item.message for item in sheet.errors})
+
+    def test_pallet_count_comes_from_pc_and_material_not_palet_column(self):
+        headers = [
+            "Truck",
+            "Shipment",
+            "Delivery No.",
+            "Material",
+            "QTY..",
+            "Customer Name",
+            "PALET.",
+        ]
+        row = ["TRUCK-FAKE", 123456, 654321, 514, 3, "Fake Customer", 99]
+        parsed_line = (
+            parse_shipment_workbook(make_workbook([("Pallets", [headers, row])]))
+            .sheets[0]
+            .import_lines[0]
+        )
+        shipment = Shipment(shipment_no=parsed_line.shipment_no)
+        line = ShipmentLine(
+            shipment=shipment,
+            source_sheet=parsed_line.source_sheet,
+            source_row=parsed_line.source_row,
+            truck_code=parsed_line.truck_code,
+            delivery_no=parsed_line.delivery_no,
+            customer_name=parsed_line.customer_name,
+            material_code=parsed_line.material_code,
+            pc=parsed_line.pc,
+        )
+
+        statement = build_shipment_statement([line])
+
+        self.assertEqual(statement.rows[0].pallet_count, 3)
+
     def test_valid_sheet_counts_data_totals_and_unique_ids(self):
         rows = [
             REQUIRED_HEADERS,
