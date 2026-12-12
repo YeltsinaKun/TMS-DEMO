@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
-from documents.models import ImportBatch, PendingImport, Shipment, ShipmentLine
+from documents.models import ImportBatch, ImportSheet, PendingImport, Shipment, ShipmentLine
 from documents.services.shipment_import import (
     ShipmentWorkbookError,
     parse_shipment_workbook,
@@ -289,7 +289,11 @@ def _render_import_result(
 
 
 def _recent_imports(user):
-    return ImportBatch.objects.filter(imported_by=user).order_by("-imported_at")[:10]
+    return (
+        ImportBatch.objects.filter(imported_by=user)
+        .select_related("imported_by")
+        .order_by("-imported_at")[:10]
+    )
 
 
 @login_required
@@ -301,6 +305,7 @@ def shipment_import_clear_history(request):
         )
         ShipmentLine.objects.filter(shipment__batch_id__in=batch_ids).delete()
         Shipment.objects.filter(batch_id__in=batch_ids).delete()
+        ImportSheet.objects.filter(batch_id__in=batch_ids).delete()
         ImportBatch.objects.filter(imported_by=request.user, pk__in=batch_ids).delete()
 
     if request.headers.get("HX-Request") == "true":

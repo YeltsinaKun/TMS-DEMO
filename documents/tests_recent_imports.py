@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import Workbook
 
-from documents.models import ImportBatch, PendingImport, Shipment, ShipmentLine
+from documents.models import ImportBatch, ImportSheet, PendingImport, Shipment, ShipmentLine
 
 
 def make_workbook():
@@ -98,8 +98,22 @@ class RecentImportTests(TestCase):
         self.assertNotContains(response, "private-other-user.xlsx")
         self.assertNotContains(response, other_user.username)
 
+    def test_recent_import_query_count_does_not_grow_with_batch_count(self):
+        for index in range(10):
+            self.create_batch(index)
+
+        with self.assertNumQueries(4):
+            self.client.get(self.import_url)
+
     def test_clear_all_imports_deletes_history_and_statement_rows_but_keeps_draft(self):
         batch = self.create_batch(0)
+        sheet = ImportSheet.objects.create(
+            batch=batch,
+            name="Demo sheet",
+            position=0,
+            line_count=1,
+            shipment_count=1,
+        )
         self.create_batch(1, active=False)
         other_user = get_user_model().objects.create_user(username="other-history-user")
         other_batch = ImportBatch.objects.create(
@@ -112,6 +126,13 @@ class RecentImportTests(TestCase):
             shipment_count=1,
         )
         other_shipment = Shipment.objects.create(batch=other_batch, shipment_no=88002)
+        other_sheet = ImportSheet.objects.create(
+            batch=other_batch,
+            name="Other sheet",
+            position=0,
+            line_count=1,
+            shipment_count=1,
+        )
         other_line = ShipmentLine.objects.create(
             shipment=other_shipment,
             source_sheet="Other sheet",
@@ -147,6 +168,13 @@ class RecentImportTests(TestCase):
         self.assertContains(response, 'id="recent-imports"')
         self.assertContains(response, "No imports yet")
         self.assertEqual(ImportBatch.objects.count(), 1)
+        self.assertFalse(ImportBatch.objects.filter(imported_by=self.user).exists())
+        self.assertFalse(ImportSheet.objects.filter(pk=sheet.pk).exists())
+        self.assertTrue(ImportSheet.objects.filter(pk=other_sheet.pk).exists())
+        self.assertFalse(Shipment.objects.filter(batch__imported_by=self.user).exists())
+        self.assertFalse(
+            ShipmentLine.objects.filter(shipment__batch__imported_by=self.user).exists()
+        )
         self.assertEqual(Shipment.objects.count(), 1)
         self.assertEqual(ShipmentLine.objects.count(), 1)
         self.assertTrue(ImportBatch.objects.filter(pk=other_batch.pk).exists())
