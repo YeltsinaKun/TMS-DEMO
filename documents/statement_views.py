@@ -10,7 +10,10 @@ from django.views.decorators.http import require_GET
 
 from documents.models import ImportBatch, ShipmentLine
 from documents.services.shipment_statement import build_shipment_statement
-from documents.services.shipment_statement_export import build_statement_workbook
+from documents.services.shipment_statement_export import (
+    build_statement_workbook,
+    export_date_for,
+)
 
 
 @login_required
@@ -58,6 +61,8 @@ def shipment_statement(request):
         _statement_template(request),
         {
             "selected_date": statement_date,
+            "export_date": export_date_for(statement_date),
+            "is_saturday": statement_date.weekday() == 5,
             "sort_order": sort_order,
             "batch": batch,
             "statement": statement,
@@ -99,11 +104,12 @@ def shipment_statement_export(request):
     if batch is None or statement is None or not statement.rows:
         return HttpResponseNotFound("No shipment statement data for this date.")
 
+    export_date = export_date_for(statement_date)
     response = HttpResponse(
-        build_statement_workbook(statement, statement_date),
+        build_statement_workbook(statement, export_date),
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
-    filename = f"BANG_KE_{statement_date:%d.%m}_{_safe_sheet_filename(sheet_name)}.xlsx"
+    filename = f"BANG_KE_{export_date:%d.%m}_{_safe_sheet_filename(sheet_name)}.xlsx"
     response["Content-Disposition"] = content_disposition_header(True, filename)
     return response
 

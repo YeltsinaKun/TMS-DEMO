@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import BytesIO
 
 from openpyxl import Workbook
@@ -21,6 +22,13 @@ THIN_BORDER = Border(
     top=Side(style="thin", color="000000"),
     bottom=Side(style="thin", color="000000"),
 )
+
+
+def export_date_for(statement_date):
+    """Move Saturday statement exports to the following Monday."""
+    if statement_date.weekday() == 5:
+        return statement_date + timedelta(days=2)
+    return statement_date
 
 
 def build_statement_workbook(statement, statement_date) -> bytes:

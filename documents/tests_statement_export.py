@@ -15,6 +15,7 @@ from documents.services.shipment_statement import (
 from documents.services.shipment_statement_export import (
     COLUMN_WIDTHS,
     build_statement_workbook,
+    export_date_for,
 )
 from documents.statement_views import _safe_sheet_filename
 
@@ -40,6 +41,18 @@ def make_statement(row_count=1):
 
 class ShipmentStatementWorkbookTests(TestCase):
     statement_date = date(2026, 5, 10)
+
+    def test_export_date_moves_only_saturday_to_monday(self):
+        cases = (
+            (date(2026, 12, 12), date(2026, 12, 14)),
+            (date(2026, 12, 13), date(2026, 12, 13)),
+            (date(2026, 12, 14), date(2026, 12, 14)),
+            (date(2026, 12, 11), date(2026, 12, 11)),
+        )
+
+        for selected_date, expected_export_date in cases:
+            with self.subTest(selected_date=selected_date):
+                self.assertEqual(export_date_for(selected_date), expected_export_date)
 
     def load_export(self, row_count=1):
         workbook_bytes = build_statement_workbook(make_statement(row_count), self.statement_date)
@@ -182,9 +195,9 @@ class ShipmentStatementExportViewTests(TestCase):
         self.statement_url = reverse("documents:shipment_statement")
         self.client.force_login(self.user)
 
-    def create_batch(self, *, active=True):
+    def create_batch(self, *, active=True, statement_date=None):
         batch = ImportBatch.objects.create(
-            statement_date=self.statement_date,
+            statement_date=statement_date or self.statement_date,
             source_filename="fake-workbook.xlsx",
             file_sha256="c" * 64,
             imported_by=self.user,
@@ -246,6 +259,51 @@ class ShipmentStatementExportViewTests(TestCase):
         )
         sheet = load_workbook(BytesIO(response.content), data_only=False)["BẢNG KÊ"]
         self.assertEqual([sheet["C6"].value, sheet["C7"].value], [92002, 92001])
+
+    def test_saturday_export_uses_monday_date_in_filename_and_workbook(self):
+        saturday = date(2026, 12, 12)
+        batch = self.create_batch(statement_date=saturday)
+        self.add_shipment(batch, 92002)
+
+        response = self.client.get(self.export_url, {"date": saturday.isoformat()})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Disposition"],
+            'attachment; filename="BANG_KE_14.12_Fake Sheet.xlsx"',
+        )
+        sheet = load_workbook(BytesIO(response.content), data_only=False)["BẢNG KÊ"]
+        self.assertEqual(sheet["E3"].value, "NGÀY: 14/12/2026")
+
+    def test_saturday_reminder_tracks_selected_date_and_htmx_updates(self):
+        saturday = date(2026, 12, 12)
+        batch = self.create_batch(statement_date=saturday)
+        self.add_shipment(batch, 92002)
+        expected_reminder = (
+            "12/12/2026 is a Saturday. The Excel file will be dated Monday 14/12/2026."
+        )
+
+        full_page = self.client.get(self.statement_url, {"date": saturday.isoformat()})
+        self.assertContains(full_page, expected_reminder)
+        self.assertContains(full_page, 'value="2026-12-12"')
+        self.assertContains(
+            full_page,
+            f"{self.export_url}?date=2026-12-12&amp;sort=asc",
+        )
+
+        htmx_page = self.client.get(
+            self.statement_url,
+            {"date": saturday.isoformat()},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertContains(htmx_page, 'id="statement-export" hx-swap-oob="true"')
+        self.assertContains(htmx_page, expected_reminder)
+
+        sunday = date(2026, 12, 13)
+        sunday_batch = self.create_batch(statement_date=sunday)
+        self.add_shipment(sunday_batch, 92003)
+        sunday_page = self.client.get(self.statement_url, {"date": sunday.isoformat()})
+        self.assertNotContains(sunday_page, "is a Saturday")
 
     def test_invalid_date_returns_400_and_missing_or_empty_batch_returns_404(self):
         invalid = self.client.get(self.export_url, {"date": "not-a-date"})
