@@ -1,6 +1,7 @@
 {% if is_htmx %}
   {% include "documents/partials/statement_batch_select.html" with oob=True %}
   {% include "documents/partials/statement_export_button.html" with oob=True %}
+  {% include "documents/partials/statement_export_reminder.html" with oob=True %}
 {% endif %}
 {% if error_message %}
   <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
