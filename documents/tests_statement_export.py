@@ -19,7 +19,7 @@ from documents.services.shipment_statement_export import (
     build_statement_workbook_for_sheets,
     export_date_for,
 )
-from documents.statement_views import _safe_sheet_filename
+from documents.statement_views import _statement_export_filename
 
 
 def make_statement(row_count=1):
@@ -258,11 +258,8 @@ class ShipmentStatementExportViewTests(TestCase):
 
         self.assertRedirects(response, f"/accounts/login/?next={self.export_url}")
 
-    def test_sheet_filename_is_sanitized_and_limited(self):
-        self.assertEqual(_safe_sheet_filename("Sheet1"), "Sheet1")
-        self.assertEqual(_safe_sheet_filename('bad":/name'), "bad___name")
-        self.assertEqual(_safe_sheet_filename("   "), "Sheet")
-        self.assertEqual(len(_safe_sheet_filename("x" * 100)), 60)
+    def test_export_filename_contains_only_the_formatted_export_date(self):
+        self.assertEqual(_statement_export_filename(date(2026, 12, 14)), "BANG_KE_14.12.xlsx")
 
     def test_export_returns_xlsx_for_selected_date_and_sort_order(self):
         batch = self.create_batch()
@@ -281,7 +278,7 @@ class ShipmentStatementExportViewTests(TestCase):
         )
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_10.05_fake-workbook.xlsx"',
+            'attachment; filename="BANG_KE_10.05.xlsx"',
         )
         workbook = load_workbook(BytesIO(response.content), data_only=False)
         self.assertEqual(workbook.sheetnames, ["Fake Sheet"])
@@ -298,7 +295,7 @@ class ShipmentStatementExportViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_14.12_fake-workbook.xlsx"',
+            'attachment; filename="BANG_KE_14.12.xlsx"',
         )
         workbook = load_workbook(BytesIO(response.content), data_only=False)
         self.assertEqual(workbook.sheetnames, ["Fake Sheet"])
@@ -327,7 +324,7 @@ class ShipmentStatementExportViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_14.12_fake-workbook.xlsx"',
+            'attachment; filename="BANG_KE_14.12.xlsx"',
         )
         workbook = load_workbook(BytesIO(response.content), data_only=False)
         self.assertEqual(workbook.sheetnames, ["Fake Sheet", "Second Sheet"])
@@ -348,7 +345,7 @@ class ShipmentStatementExportViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Disposition"],
-            'attachment; filename="BANG_KE_10.05_Fake Sheet.xlsx"',
+            'attachment; filename="BANG_KE_10.05.xlsx"',
         )
         workbook = load_workbook(BytesIO(response.content), data_only=False)
         self.assertEqual(workbook.sheetnames, ["BẢNG KÊ"])

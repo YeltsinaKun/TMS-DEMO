@@ -1,4 +1,3 @@
-import re
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
@@ -111,8 +110,7 @@ def shipment_statement_export(request):
         if not any(statement and statement.rows for _, statement in statements):
             return HttpResponseNotFound("No shipment statement data for this date.")
         workbook_content = build_statement_workbook_for_sheets(statements, export_date)
-        source_name = batch.source_filename.rsplit(".", 1)[0]
-        filename = f"BANG_KE_{export_date:%d.%m}_{_safe_sheet_filename(source_name)}.xlsx"
+        filename = _statement_export_filename(export_date)
     else:
         try:
             sheet_index = int(raw_sheet_index)
@@ -125,7 +123,7 @@ def shipment_statement_export(request):
         if batch is None or statement is None or not statement.rows:
             return HttpResponseNotFound("No shipment statement data for this date.")
         workbook_content = build_statement_workbook(statement, export_date)
-        filename = f"BANG_KE_{export_date:%d.%m}_{_safe_sheet_filename(sheet_name)}.xlsx"
+        filename = _statement_export_filename(export_date)
 
     response = HttpResponse(
         workbook_content,
@@ -202,10 +200,8 @@ def _statement_page_items(total, current):
     return items
 
 
-def _safe_sheet_filename(sheet_name):
-    safe = re.sub(r'[\\/:*?"<>|\x00-\x1f\x7f]', "_", sheet_name)
-    safe = re.sub(r"\s+", " ", safe).strip()[:60].strip()
-    return safe or "Sheet"
+def _statement_export_filename(export_date):
+    return f"BANG_KE_{export_date:%d.%m}.xlsx"
 
 
 def _statement_template(request):
