@@ -24,6 +24,7 @@
               hx-encoding="multipart/form-data"
               hx-target="#import-result"
               hx-swap="innerHTML"
+              hx-indicator="#import-upload-indicator"
               hx-on::before-swap="if (event.detail.xhr.status === 400) event.detail.shouldSwap = true"
               class="min-w-0 flex-1">
           {% csrf_token %}
@@ -33,6 +34,7 @@
             <input id="workbook-file" name="workbook" type="file" accept=".xlsx"
                    class="block min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:h-10 file:border-0 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light">
           </label>
+          <p id="import-upload-indicator" class="htmx-indicator mt-2 text-xs text-primary" role="status">Validating workbook…</p>
         </form>
       </div>
     </section>
@@ -41,8 +43,10 @@
           hx-post="{% url 'documents:shipment_import' %}"
           hx-target="#import-result"
           hx-swap="innerHTML"
+          hx-indicator="#import-actions-indicator"
           hx-on::before-swap="if (event.detail.xhr.status === 400) event.detail.shouldSwap = true">
       {% csrf_token %}
+      <p id="import-actions-indicator" class="htmx-indicator mt-3 text-xs text-primary" role="status">Processing import…</p>
       <div id="import-result" class="mt-5 min-w-0" aria-live="polite" aria-atomic="true">
         {% if result or error_message %}
           {% include "documents/partials/import_result.html" %}
