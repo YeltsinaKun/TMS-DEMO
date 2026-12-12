@@ -31,6 +31,9 @@ def shipment_statement(request):
                 "sort_order": sort_order,
                 "is_htmx": is_htmx,
                 "can_export": False,
+                "batch": None,
+                "statement_batches": [],
+                "selected_batch_id": "",
             },
             status=400,
         )
@@ -44,6 +47,11 @@ def shipment_statement(request):
     sheet_name = sheet_names[sheet_index] if sheet_names else None
     statement = _statement_for_sheet(batch, sheet_name, sort_order)
     can_export = bool(batch and statement and statement.rows)
+    requested_batch_id = _parse_batch_id(request.GET.get("batch"))
+    selected_batch_id = batch.pk if batch is not None and requested_batch_id == batch.pk else None
+    statement_batches = ImportBatch.objects.filter(
+        imported_by=request.user, statement_date=statement_date, is_active=True
+    ).order_by("-imported_at", "-pk")
 
     return render(
         request,
@@ -57,9 +65,8 @@ def shipment_statement(request):
             "sheet_index": sheet_index,
             "sheet_name": sheet_name,
             "page_items": _statement_page_items(len(sheet_names), sheet_index),
-            "statement_batches": ImportBatch.objects.filter(
-                imported_by=request.user, statement_date=statement_date, is_active=True
-            ).order_by("-imported_at", "-pk"),
+            "statement_batches": statement_batches,
+            "selected_batch_id": selected_batch_id,
             "is_htmx": is_htmx,
             "can_export": can_export,
         },
@@ -137,7 +144,7 @@ def _statement_for_sheet(batch, sheet_name, sort_order):
 
 
 def _statement_page_items(total, current):
-    if total <= 1:
+    if total <= 0:
         return []
     if total <= 5:
         pages = set(range(total))
@@ -150,8 +157,19 @@ def _statement_page_items(total, current):
     items = []
     previous = None
     for page in sorted(pages):
-        if previous is not None and page - previous > 1:
-            items.append({"ellipsis": True})
+        if previous is not None:
+            gap = page - previous
+            if gap == 2:
+                missing_page = previous + 1
+                items.append(
+                    {
+                        "number": missing_page + 1,
+                        "index": missing_page,
+                        "current": missing_page == current,
+                    }
+                )
+            elif gap > 2:
+                items.append({"ellipsis": True})
         items.append({"number": page + 1, "index": page, "current": page == current})
         previous = page
     return items

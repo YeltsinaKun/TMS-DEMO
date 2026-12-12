@@ -6,15 +6,18 @@ from django.urls import reverse
 
 from documents.models import ImportBatch, ImportSheet, Shipment, ShipmentLine
 from documents.services.shipment_statement import build_shipment_statement
+from documents.statement_views import _statement_page_items
 
 
 class ShipmentStatementTestData:
     statement_date = date(2026, 5, 10)
 
-    def create_batch(self, *, statement_date=None, is_active=True):
+    def create_batch(
+        self, *, statement_date=None, is_active=True, source_filename="fake-workbook.xlsx"
+    ):
         batch = ImportBatch.objects.create(
             statement_date=statement_date or self.statement_date,
-            source_filename="fake-workbook.xlsx",
+            source_filename=source_filename,
             file_sha256="b" * 64,
             imported_by=self.user,
             is_active=is_active,
@@ -237,6 +240,95 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertNotContains(response, "820001")
         self.assertNotContains(response, "Customer Old")
 
+    def test_single_sheet_shows_one_page_without_navigation_arrows(self):
+        batch = self.create_batch()
+        shipment = self.create_shipment(820005, batch=batch)
+        self.add_line(shipment)
+
+        response = self.client.get(self.url, {"date": self.statement_date.isoformat()})
+
+        self.assertContains(response, '<nav class="mb-3 ml-auto flex w-fit gap-1.5"')
+        self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, ">1</a>")
+        self.assertNotContains(response, 'aria-label="Previous page"')
+        self.assertNotContains(response, 'aria-label="Next page"')
+        self.assertNotContains(response, "…")
+
+    def test_batch_selector_hides_single_file_and_updates_oob_for_new_date(self):
+        first_date = self.statement_date
+        only_batch = self.create_batch(
+            statement_date=date(2026, 5, 11), source_filename="single-file.xlsx"
+        )
+        one_file_page = self.client.get(self.url, {"date": only_batch.statement_date.isoformat()})
+        self.assertContains(
+            one_file_page,
+            f'type="hidden" name="batch" value="{only_batch.pk}"',
+        )
+        self.assertNotContains(one_file_page, '<select id="statement-batch"')
+
+        old_batch = self.create_batch(statement_date=first_date, source_filename="old-file.xlsx")
+        self.create_batch(statement_date=first_date, source_filename="new-file.xlsx")
+        response = self.client.get(
+            self.url,
+            {"date": only_batch.statement_date.isoformat(), "batch": old_batch.pk},
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertContains(response, 'id="statement-batch-control"')
+        self.assertContains(response, 'hx-swap-oob="outerHTML"')
+        self.assertContains(
+            response,
+            f'type="hidden" name="batch" value="{only_batch.pk}"',
+        )
+
+    def test_batch_selector_lists_current_users_files_and_chosen_file_updates_export(self):
+        first = self.create_batch(source_filename="first-file.xlsx")
+        first_shipment = self.create_shipment(820006, batch=first)
+        self.add_line(first_shipment)
+        second = self.create_batch(source_filename="second-file.xlsx")
+        second_shipment = self.create_shipment(820007, batch=second)
+        self.add_line(second_shipment)
+
+        other_user = get_user_model().objects.create_user(username="other-picker-user")
+        ImportBatch.objects.create(
+            statement_date=self.statement_date,
+            source_filename="private-file.xlsx",
+            file_sha256="f" * 64,
+            imported_by=other_user,
+            sheet_count=1,
+            line_count=1,
+            shipment_count=1,
+        )
+
+        page = self.client.get(self.url, {"date": self.statement_date.isoformat()})
+        self.assertContains(page, '<select id="statement-batch" name="batch"')
+        self.assertContains(page, "Latest import")
+        self.assertContains(page, "first-file.xlsx")
+        self.assertContains(page, "second-file.xlsx")
+        self.assertNotContains(page, "private-file.xlsx")
+
+        selected = self.client.get(
+            self.url,
+            {"date": self.statement_date.isoformat(), "batch": first.pk},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertEqual(selected.context["batch"], first)
+        self.assertContains(selected, str(first_shipment.shipment_no))
+        self.assertNotContains(selected, str(second_shipment.shipment_no))
+        self.assertContains(selected, f"batch={first.pk}")
+
+    def test_page_number_ranges_only_use_ellipsis_for_two_or_more_hidden_pages(self):
+        def display(total, current):
+            return [
+                "…" if item.get("ellipsis") else item["number"]
+                for item in _statement_page_items(total, current)
+            ]
+
+        self.assertEqual(display(1, 0), [1])
+        self.assertEqual(display(6, 3), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(display(10, 4), [1, "…", 4, 5, 6, "…", 10])
+        self.assertEqual(display(10, 0), [1, 2, 3, 4, "…", 10])
+
     def test_malformed_or_foreign_batch_falls_back_to_latest_owned_batch(self):
         own_batch = self.create_batch()
         own_shipment = self.create_shipment(820003, batch=own_batch)
@@ -311,11 +403,13 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
 
         response = self.client.get(
             self.url,
-            {"date": "2026-11-11", "sheet": 0},
+            {"date": "2026-11-11", "sort": "desc", "batch": batch.pk, "sheet": 0},
             HTTP_HX_REQUEST="true",
         )
 
         self.assertContains(response, "date=2026-11-11")
+        self.assertContains(response, "sort=desc")
+        self.assertContains(response, f"batch={batch.pk}")
         self.assertContains(response, "sheet=1")
 
     def test_statement_renders_selected_date_grouped_trucks_totals_and_customer(self):
