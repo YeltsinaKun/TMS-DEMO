@@ -16,7 +16,7 @@ from documents.services.shipment_statement_export import (
     COLUMN_WIDTHS,
     build_statement_workbook,
 )
-from documents.views import _safe_sheet_filename
+from documents.statement_views import _safe_sheet_filename
 
 
 def make_statement(row_count=1):

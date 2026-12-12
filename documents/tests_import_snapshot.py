@@ -60,7 +60,7 @@ class ShipmentImportSnapshotViewTests(TestCase):
     def test_get_uses_current_snapshot_without_loading_blob_or_parsing(self):
         self.create_pending(snapshot=self.snapshot)
 
-        with patch("documents.views.parse_shipment_workbook") as parse_mock:
+        with patch("documents.import_views.parse_shipment_workbook") as parse_mock:
             response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
@@ -77,7 +77,7 @@ class ShipmentImportSnapshotViewTests(TestCase):
         pending = self.create_pending(snapshot=None, version=0)
 
         with patch(
-            "documents.views.parse_shipment_workbook", wraps=parse_shipment_workbook
+            "documents.import_views.parse_shipment_workbook", wraps=parse_shipment_workbook
         ) as parser:
             first = self.client.get(self.url)
             self.assertEqual(first.status_code, 200)
@@ -95,7 +95,7 @@ class ShipmentImportSnapshotViewTests(TestCase):
         pending = self.create_pending(snapshot=old_snapshot, version=SNAPSHOT_VERSION - 1)
 
         with patch(
-            "documents.views.parse_shipment_workbook", wraps=parse_shipment_workbook
+            "documents.import_views.parse_shipment_workbook", wraps=parse_shipment_workbook
         ) as parser:
             response = self.client.get(self.url)
 
@@ -182,9 +182,11 @@ class ShipmentImportSnapshotViewTests(TestCase):
 
         with (
             patch(
-                "documents.views.parse_shipment_workbook", wraps=parse_shipment_workbook
+                "documents.import_views.parse_shipment_workbook", wraps=parse_shipment_workbook
             ) as parser,
-            patch("documents.views.store_shipment_import", wraps=store_shipment_import) as store,
+            patch(
+                "documents.import_views.store_shipment_import", wraps=store_shipment_import
+            ) as store,
         ):
             response = self.client.post(
                 self.url,
