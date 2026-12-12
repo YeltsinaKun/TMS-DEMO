@@ -6,7 +6,7 @@
         <option value="asc" {% if sort_order == "asc" %}selected{% endif %}>Ascending</option>
         <option value="desc" {% if sort_order == "desc" %}selected{% endif %}>Descending</option>
       </select>
-      <svg class="pointer-events-none absolute right-8 top-1/2 size-4 -translate-y-1/2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="pointer-events-none absolute right-10 top-1/2 size-4 -translate-y-1/2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         {% if sort_order == "desc" %}<path d="M12 5v14m-7-7 7 7 7-7" />{% else %}<path d="M12 19V5m-7 7 7-7 7 7" />{% endif %}
       </svg>
     </span>
