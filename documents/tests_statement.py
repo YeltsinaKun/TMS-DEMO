@@ -254,17 +254,16 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
         self.assertNotContains(response, 'aria-label="Next page"')
         self.assertNotContains(response, "…")
 
-    def test_batch_selector_hides_single_file_and_updates_oob_for_new_date(self):
+    def test_batch_selector_shows_one_file_and_updates_oob_for_new_date(self):
         first_date = self.statement_date
         only_batch = self.create_batch(
             statement_date=date(2026, 5, 11), source_filename="single-file.xlsx"
         )
         one_file_page = self.client.get(self.url, {"date": only_batch.statement_date.isoformat()})
-        self.assertContains(
-            one_file_page,
-            f'type="hidden" name="batch" value="{only_batch.pk}"',
-        )
-        self.assertNotContains(one_file_page, '<select id="statement-batch"')
+        self.assertContains(one_file_page, "View recent file import")
+        self.assertContains(one_file_page, '<select id="statement-batch" name="batch"')
+        self.assertContains(one_file_page, "Latest import")
+        self.assertContains(one_file_page, "single-file.xlsx")
 
         old_batch = self.create_batch(statement_date=first_date, source_filename="old-file.xlsx")
         self.create_batch(statement_date=first_date, source_filename="new-file.xlsx")
@@ -276,10 +275,18 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
 
         self.assertContains(response, 'id="statement-batch-control"')
         self.assertContains(response, 'hx-swap-oob="outerHTML"')
-        self.assertContains(
-            response,
-            f'type="hidden" name="batch" value="{only_batch.pk}"',
+        self.assertContains(response, "View recent file import")
+        self.assertContains(response, "Latest import")
+        self.assertContains(response, "single-file.xlsx")
+
+        no_files = self.client.get(
+            self.url,
+            {"date": "2026-05-12"},
+            HTTP_HX_REQUEST="true",
         )
+        self.assertContains(no_files, 'id="statement-batch-control" hx-swap-oob="outerHTML"')
+        self.assertNotContains(no_files, "View recent file import")
+        self.assertNotContains(no_files, '<select id="statement-batch"')
 
     def test_batch_selector_lists_current_users_files_and_chosen_file_updates_export(self):
         first = self.create_batch(source_filename="first-file.xlsx")
