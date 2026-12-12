@@ -56,4 +56,38 @@
 
     {% include "documents/partials/recent_imports.html" %}
   </main>
+  <script>
+    (() => {
+      const selectedDate = document.getElementById("statement-date");
+      if (!selectedDate) return;
+
+      const refreshWarnings = () => {
+        document.querySelectorAll("[data-filename-date-warning]").forEach((warning) => {
+          const selectedDateText = warning.querySelector("[data-selected-statement-date]");
+          const [year, month, day] = selectedDate.value.split("-");
+          if (selectedDateText && year && month && day) {
+            selectedDateText.textContent = `${day}/${month}/${year}`;
+          }
+          warning.hidden = warning.dataset.fileDate === selectedDate.value;
+        });
+      };
+
+      document.addEventListener("click", (event) => {
+        const keepButton = event.target.closest("[data-keep-selected-date]");
+        const fileDateButton = event.target.closest("[data-use-file-date]");
+        if (keepButton) {
+          const warning = keepButton.closest("[data-filename-date-warning]");
+          if (warning) warning.hidden = true;
+        } else if (fileDateButton) {
+          selectedDate.value = fileDateButton.dataset.filenameDate;
+          selectedDate.dispatchEvent(new Event("change", { bubbles: true }));
+          refreshWarnings();
+        }
+      });
+
+      selectedDate.addEventListener("change", refreshWarnings);
+      document.addEventListener("htmx:afterSwap", refreshWarnings);
+      refreshWarnings();
+    })();
+  </script>
 {% endblock %}

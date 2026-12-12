@@ -271,7 +271,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             statement_date=date(2026, 5, 11), source_filename="single-file.xlsx"
         )
         one_file_page = self.client.get(self.url, {"date": only_batch.statement_date.isoformat()})
-        self.assertContains(one_file_page, "Recent imports")
+        self.assertContains(one_file_page, "View recent file import")
         self.assertContains(one_file_page, '<select id="statement-batch" name="batch"')
         self.assertContains(one_file_page, "Latest import")
         self.assertContains(one_file_page, "single-file.xlsx")
@@ -286,7 +286,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
 
         self.assertContains(response, 'id="statement-batch-control"')
         self.assertContains(response, 'hx-swap-oob="outerHTML"')
-        self.assertContains(response, "Recent imports")
+        self.assertContains(response, "View recent file import")
         self.assertContains(response, "Latest import")
         self.assertContains(response, "single-file.xlsx")
 
@@ -296,7 +296,7 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             HTTP_HX_REQUEST="true",
         )
         self.assertContains(no_files, 'id="statement-batch-control" hx-swap-oob="outerHTML"')
-        self.assertNotContains(no_files, "Recent imports")
+        self.assertNotContains(no_files, "View recent file import")
         self.assertNotContains(no_files, '<select id="statement-batch"')
 
     def test_batch_selector_lists_current_users_files_and_chosen_file_updates_export(self):
@@ -399,6 +399,9 @@ class ShipmentStatementViewTests(ShipmentStatementTestData, TestCase):
             [row.shipment_no for row in response.context["statement"].rows],
             [820010, 820009],
         )
+        self.assertContains(response, 'id="statement-sort-control" hx-swap-oob="outerHTML"')
+        self.assertContains(response, 'value="desc" selected')
+        self.assertContains(response, '<path d="M12 5v14m-7-7 7 7 7-7" />')
 
     def test_switching_sheet_keeps_selected_statement_date(self):
         batch = self.create_batch(statement_date=date(2026, 11, 11))

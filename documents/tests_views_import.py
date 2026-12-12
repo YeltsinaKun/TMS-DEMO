@@ -131,9 +131,11 @@ class ShipmentImportViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            "The date in the file name is 11/12/2026, but today is 13/12/2026. "
-            "Check the statement date before importing.",
+            "The date in the file name is 11/12/2026, but the selected statement date is",
         )
+        self.assertContains(response, "10/12/2026</span>. Choose which date to use.")
+        self.assertContains(response, "Keep selected date")
+        self.assertContains(response, "Use file date")
         self.assertContains(response, 'value="2026-12-10"')
         self.assertContains(response, 'data-import-valid="true"')
         self.assertNotContains(response, 'data-import-valid="true" disabled')
@@ -147,9 +149,9 @@ class ShipmentImportViewTests(TestCase):
         self.assertContains(restored, 'value="2026-12-10"')
         self.assertContains(
             restored,
-            "The date in the file name is 11/12/2026, but today is 14/12/2026. "
-            "Check the statement date before importing.",
+            "The date in the file name is 11/12/2026, but the selected statement date is",
         )
+        self.assertContains(restored, "10/12/2026</span>. Choose which date to use.")
 
         saved = self.client.post(
             self.url,
@@ -162,7 +164,29 @@ class ShipmentImportViewTests(TestCase):
 
         self.assertEqual(saved.status_code, 200)
         self.assertEqual(ImportBatch.objects.get().statement_date, date(2026, 12, 10))
+        self.assertContains(
+            saved,
+            f'href="{reverse("documents:shipment_statement")}?date=2026-12-10&amp;batch=',
+        )
+        self.assertContains(saved, "Xem bảng kê 10/12/2026")
         self.assertFalse(PendingImport.objects.exists())
+
+    @patch("documents.import_views.timezone.localdate", return_value=date(2026, 12, 13))
+    def test_filename_date_matching_selected_date_has_no_warning(self, _today):
+        upload = make_upload("DON_HANG_11.12_FAKE.xlsx", [self.headers, self.valid_row])
+
+        response = self.client.post(
+            self.url,
+            {
+                "workbook": upload,
+                "statement_date": "2026-12-11",
+                "action": "validate",
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Choose which date to use.")
 
     def test_invalid_row_is_reported_with_excel_row_number(self):
         invalid_row = self.valid_row.copy()

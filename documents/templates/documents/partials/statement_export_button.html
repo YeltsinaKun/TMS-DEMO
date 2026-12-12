@@ -10,4 +10,9 @@
       Xuất Excel
     </span>
   {% endif %}
+  <div id="statement-export-reminder" class="mt-2" aria-live="polite" aria-atomic="true">
+    {% if is_saturday %}
+      <p class="max-w-xs text-xs leading-5 text-slate-600">{{ selected_date|date:"d/m/Y" }} is a Saturday. The Excel file will be dated Monday {{ export_date|date:"d/m/Y" }}.</p>
+    {% endif %}
+  </div>
 </div>

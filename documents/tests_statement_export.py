@@ -291,8 +291,10 @@ class ShipmentStatementExportViewTests(TestCase):
             f"{self.export_url}?date=2026-12-12&amp;sort=asc",
         )
         html = full_page.content.decode()
+        self.assertLess(
+            html.index('id="statement-export-reminder"'), html.index('id="statement-results"')
+        )
         self.assertLess(html.index('id="statement-export"'), html.index('id="statement-results"'))
-        self.assertLess(html.index("</table>"), html.index('id="statement-export-reminder"'))
 
         htmx_page = self.client.get(
             self.statement_url,
@@ -300,7 +302,8 @@ class ShipmentStatementExportViewTests(TestCase):
             HTTP_HX_REQUEST="true",
         )
         self.assertContains(htmx_page, 'id="statement-export" hx-swap-oob="true"')
-        self.assertContains(htmx_page, 'id="statement-export-reminder" hx-swap-oob="true"')
+        self.assertContains(htmx_page, 'id="statement-export-reminder"')
+        self.assertNotContains(htmx_page, 'id="statement-export-reminder" hx-swap-oob="true"')
         self.assertContains(htmx_page, expected_reminder)
 
         sunday = date(2026, 12, 13)

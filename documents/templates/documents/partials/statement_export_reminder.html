@@ -1,5 +1,0 @@
-<div id="statement-export-reminder"{% if oob %} hx-swap-oob="true"{% endif %} aria-live="polite" aria-atomic="true">
-  {% if is_saturday %}
-    <p class="mt-3 text-xs text-amber-800">{{ selected_date|date:"d/m/Y" }} is a Saturday. The Excel file will be dated Monday {{ export_date|date:"d/m/Y" }}.</p>
-  {% endif %}
-</div>

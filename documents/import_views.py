@@ -80,13 +80,15 @@ def _render_import_page(request):
                     "statement_date": pending.statement_date,
                     "filename_date": pending.filename_date,
                     "filename_date_mismatch": (
-                        pending.filename_date is not None and pending.filename_date != today
+                        pending.filename_date is not None
+                        and pending.filename_date != pending.statement_date
                     ),
                     "selected_date": pending.statement_date.isoformat()
                     if pending.statement_date
                     else "",
                     "uploaded_at": pending.uploaded_at,
                     "result": result,
+                    **_import_summary(result),
                     "can_import": result.is_valid and pending.statement_date is not None,
                 }
             )
@@ -174,6 +176,7 @@ def _validate_uploaded_workbook(request):
         pending_import=pending,
         draft_sha256=pending.file_sha256,
         uploaded_at=pending.uploaded_at,
+        **_import_summary(result),
     )
 
 
@@ -230,6 +233,7 @@ def _handle_pending_import_action(request, action):
         "result": result,
         "statement_date": statement_date,
         "filename_date": pending.filename_date,
+        **_import_summary(result),
     }
     if not result.is_valid:
         return _render_import_result(request, **context)
@@ -302,8 +306,10 @@ def _render_import_result(
     }
     filename_date = result_context.get("filename_date")
     result_context["filename_date_mismatch"] = (
-        filename_date is not None and filename_date != result_context["today"]
+        filename_date is not None and filename_date != statement_date
     )
+    if result is not None:
+        result_context.update(_import_summary(result))
     if result_context.get("refresh_recent_imports"):
         result_context["recent_imports"] = _recent_imports(request.user)
     return render(
@@ -347,3 +353,12 @@ def _set_message_totals(result):
     for sheet in result.sheets:
         sheet.error_total = len(sheet.errors)
         sheet.warning_total = len(sheet.warnings)
+
+
+def _import_summary(result):
+    sheets = result.sheets
+    return {
+        "import_sheet_count": len(sheets),
+        "import_valid_rows": sum(sheet.valid_rows for sheet in sheets),
+        "import_shipment_count": sum(sheet.unique_shipments for sheet in sheets),
+    }
