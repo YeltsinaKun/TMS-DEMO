@@ -13,7 +13,7 @@
         overflow-y: scroll;
         scrollbar-gutter: stable;
         scrollbar-width: thin;
-        scrollbar-color: #cbd5e1 transparent;
+        scrollbar-color: var(--color-slate-300) transparent;
       }
       body { min-height: calc(100vh + 1px); }
       html::-webkit-scrollbar,
@@ -24,7 +24,7 @@
       body::-webkit-scrollbar-thumb {
         border: 2px solid transparent;
         border-radius: 9999px;
-        background: #cbd5e1;
+        background: var(--color-slate-300);
         background-clip: content-box;
       }
       html::-webkit-scrollbar-thumb:hover,
@@ -51,8 +51,8 @@
       .sidebar-menu-item-link { color: var(--color-slate-600); transition: background-color 150ms ease, color 150ms ease; }
       .sidebar-menu-item-link:hover { background-color: var(--color-primary-light); }
       .sidebar-menu-item-active { background-color: var(--color-primary-light); color: var(--color-primary); font-weight: 500; }
-      .sidebar-menu-item-disabled { color: #94a3b8; }
-      .sidebar-section-title { margin-bottom: 0.5rem; padding-inline: 0.75rem; color: #94a3b8; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+      .sidebar-menu-item-disabled { color: var(--color-slate-500); }
+      .sidebar-section-title { margin-bottom: 0.5rem; padding-inline: 0.75rem; color: var(--color-slate-500); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
       .sidebar-icon { width: 1rem; height: 1rem; flex: none; }
       .sidebar-focusable:focus { outline: none; }
       .sidebar-focusable:focus-visible { border-radius: 0.5rem; outline: 2px solid color-mix(in srgb, var(--color-primary) 35%, white); outline-offset: 2px; }
