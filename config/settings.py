@@ -53,8 +53,6 @@ INSTALLED_APPS = [
     "core.apps.CoreConfig",
     "partners.apps.PartnersConfig",
     "fleet.apps.FleetConfig",
-    "orders.apps.OrdersConfig",
-    "dispatch.apps.DispatchConfig",
     "documents.apps.DocumentsConfig",
 ]
 
