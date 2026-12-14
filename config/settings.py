@@ -51,8 +51,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "core.apps.CoreConfig",
-    "partners.apps.PartnersConfig",
-    "fleet.apps.FleetConfig",
     "documents.apps.DocumentsConfig",
 ]
 
