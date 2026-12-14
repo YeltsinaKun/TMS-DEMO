@@ -19,9 +19,6 @@ exclude = [
     ".venv",
     "venv",
     "node_modules",
-    # This standalone AI-generated data builder and its samples are outside the Django app.
-    "gen_tms_data.py",
-    "data_small",
 ]
 
 [tool.ruff.lint]
