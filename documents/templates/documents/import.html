@@ -34,9 +34,9 @@
             <input id="workbook-file" name="workbook" type="file" accept=".xlsx"
                    class="block min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:h-10 file:border-0 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-light">
           </label>
-          <p id="import-upload-indicator" class="htmx-indicator mt-2 text-xs text-primary" role="status">Validating workbook…</p>
         </form>
       </div>
+      <p id="import-upload-indicator" class="htmx-indicator mt-2 text-xs text-primary" role="status">Validating workbook…</p>
     </section>
 
     <form id="shipment-import-actions" method="post" action="{% url 'documents:shipment_import' %}"
