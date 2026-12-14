@@ -133,7 +133,7 @@ class TripProfitTests(TestCase):
             self.add_cost(trip, cost_type, 0)
 
     def test_all_eight_golden_cases_match_expected_profit(self):
-        cases_path = Path(__file__).resolve().parents[1] / "data_small" / "golden_cases.json"
+        cases_path = Path(__file__).resolve().parents[1] / "docs" / "deferred" / "golden_cases.json"
         cases = json.loads(cases_path.read_text(encoding="utf-8"))
 
         for case in cases:
