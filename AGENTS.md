@@ -54,4 +54,4 @@
 
 ## Sidebar
 - Chỉ hiện nhóm Documents và các mục con đang hoạt động.
-- Mục chưa xong dùng nhãn "Coming soon", không xóa mục.
+- Sidebar chỉ hiển thị các mục đang hoạt động. Không tạo mục giữ chỗ.

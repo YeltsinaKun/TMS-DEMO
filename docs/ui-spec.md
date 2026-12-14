@@ -28,12 +28,12 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 ## Sidebar điều hướng
 
 **Ngôn ngữ**
-- Nhãn sidebar dùng tiếng Anh (Documents, Shipment, Import, Statement, Coming soon...). Nội dung trong trang vẫn theo ngôn ngữ đã chốt cho từng trang.
+- Nhãn sidebar dùng tiếng Anh (Documents, Shipment, Import, Statement). Nội dung trong trang vẫn theo ngôn ngữ đã chốt cho từng trang.
 
 **Cấu trúc**
 - Mục đơn: liên kết thẳng tới một trang.
 - Nhóm: nút mở/thu gọn, KHÔNG chuyển trang khi bấm. Tối đa 2 cấp lồng nhau.
-- Không tạo mục giữ chỗ trùng ý nghĩa với tính năng đã có. Khi một tính năng thật thay cho mục "Coming soon" thì xóa mục "Coming soon" tương ứng.
+- Chỉ hiển thị các mục đang hoạt động. Không tạo mục giữ chỗ.
 - Nhóm hiện có: Documents > Shipment > Import, Statement.
 
 **Bố cục**
@@ -44,7 +44,6 @@ Các mục đánh dấu **(chờ xác nhận)** là mặc định tạm thời, 
 - Mỗi mục có icon nét mảnh size-4; chiều cao gọn, bo góc rounded-lg, padding ngang px-3, cỡ chữ text-sm.
 - Chữ thường text-slate-600; rê chuột hover:bg-slate-50. Các mục trong nhóm cách nhau gap-1; các section cách nhau gap-4.
 - Mục con thụt lề theo cấp, không dùng đường kẻ dọc; nhóm Documents có Shipment làm mục cha, Import và Statement thụt lề bên dưới.
-- Mục "Coming soon" dùng chữ mờ, không bấm được, có aria-disabled="true".
 
 **Nhóm mở/thu gọn**
 - Dùng nút có aria-expanded phản ánh đúng trạng thái.
