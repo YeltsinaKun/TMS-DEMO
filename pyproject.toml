@@ -1,5 +1,5 @@
 [project]
-name = "tms-demo"
+name = "docs-hub"
 version = "0.1.0"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -19,9 +19,6 @@ exclude = [
     ".venv",
     "venv",
     "node_modules",
-    # This standalone AI-generated data builder and its samples are outside the Django app.
-    "gen_tms_data.py",
-    "data_small",
 ]
 
 [tool.ruff.lint]

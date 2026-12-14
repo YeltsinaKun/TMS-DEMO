@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#DF601B">
     <link rel="icon" type="image/png" href="{% static 'images/brand-logo.png' %}">
-    <title>{% block title %}TMS Demo{% endblock %}</title>
+    <title>{% block title %}Docs Hub{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <style>
       html {
@@ -148,11 +148,11 @@
     {% if user.is_authenticated %}
       <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col overflow-x-hidden overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex" aria-label="Điều hướng chính">
         <div class="sidebar-brand mb-5 flex items-center justify-between gap-3 px-2">
-          <button type="button" class="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light disabled:cursor-default" data-sidebar-logo-toggle data-sidebar-tooltip="TMS Demo" aria-label="TMS Demo" disabled>
+          <button type="button" class="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light disabled:cursor-default" data-sidebar-logo-toggle data-sidebar-tooltip="Docs Hub" aria-label="Docs Hub" disabled>
             <img src="{% static 'images/brand-logo.png' %}" alt="" class="max-h-full max-w-full object-contain">
           </button>
           <span class="min-w-0 flex-1" data-sidebar-label>
-            <span class="block truncate text-sm font-bold tracking-wide text-slate-900">TMS Demo</span>
+            <span class="block truncate text-sm font-bold tracking-wide text-slate-900">Docs Hub</span>
             <span class="block truncate text-[10px] text-slate-500">Transportation workspace</span>
           </span>
           <button type="button" class="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light" data-sidebar-toggle aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
@@ -162,46 +162,6 @@
         </div>
 
         <nav class="flex flex-1 flex-col gap-4" aria-label="Primary navigation">
-          <section aria-labelledby="operations-heading">
-            <h2 id="operations-heading" class="sidebar-section-title" data-sidebar-section>Operations</h2>
-            <div class="flex flex-col gap-1">
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dashboard" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                <span data-sidebar-label>Dashboard</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Orders" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8v8l9 5 9-5V8M12 13v8"/></svg>
-                <span data-sidebar-label>Orders</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Dispatch" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3m9 0h3l3-5h2v5h-2m-4-8h4l3 3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
-                <span data-sidebar-label>Dispatch</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-            </div>
-          </section>
-
-          <section aria-labelledby="master-data-heading">
-            <h2 id="master-data-heading" class="sidebar-section-title" data-sidebar-section>Master data</h2>
-            <div class="flex flex-col gap-1">
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Vehicles" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-                <span data-sidebar-label>Vehicles</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Drivers" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
-                <span data-sidebar-label>Drivers</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Customers" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21a6 6 0 0 0-12 0M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm11 10a6 6 0 0 0-4-5.65M16 3.35a4 4 0 0 1 0 7.3"/></svg>
-                <span data-sidebar-label>Customers</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-              <span class="sidebar-menu-item sidebar-menu-item-disabled relative" data-sidebar-tooltip="Reports" aria-disabled="true">
-                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>
-                <span data-sidebar-label>Reports</span><span class="ml-auto text-[10px]" data-sidebar-badge>Coming soon</span>
-              </span>
-            </div>
-          </section>
-
           <section aria-labelledby="documents-heading">
             <h2 id="documents-heading" class="sidebar-section-title" data-sidebar-section>Documents</h2>
             <div class="sidebar-parent" data-sidebar-parent data-open="{% if request.resolver_match.namespace == 'documents' %}true{% else %}false{% endif %}">
@@ -267,8 +227,8 @@
           toggle.setAttribute("aria-expanded", String(!collapsed));
           toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
           logoToggle.disabled = !collapsed;
-          logoToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "TMS Demo");
-          logoToggle.dataset.sidebarTooltip = collapsed ? "Expand sidebar" : "TMS Demo";
+          logoToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Docs Hub");
+          logoToggle.dataset.sidebarTooltip = collapsed ? "Expand sidebar" : "Docs Hub";
           if (persist) {
             try {
               localStorage.setItem(storageKey, String(collapsed));

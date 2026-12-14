@@ -35,9 +35,8 @@ try {
     Invoke-CheckedCommand $python @("manage.py", "makemigrations", "--check", "--dry-run")
     Invoke-CheckedCommand $python @("manage.py", "test")
 
-    # A fake CI key is only for Django's deploy checks; it is not a real secret.
     $env:DJANGO_DEBUG = "0"
-    $env:DJANGO_SECRET_KEY = "ci-fake-only-for-tests-8xK2-vP7-qR4-mN9-tZ6-dW3-hJ5"
+    $env:DJANGO_SECRET_KEY = (& $python -c "import secrets; print(secrets.token_urlsafe(50))").Trim()
     Invoke-CheckedCommand $python @("manage.py", "check", "--deploy")
 }
 catch {

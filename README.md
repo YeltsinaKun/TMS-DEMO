@@ -1,6 +1,6 @@
-# TMS Demo
+# Docs Hub
 
-Khung MVP cho ứng dụng quản lý vận tải: Django, SQLite, HTMX và Tailwind CSS. Dashboard yêu cầu đăng nhập; số liệu và hoạt động trên trang là dữ liệu minh họa.
+Ứng dụng nội bộ xử lý chứng từ kho vận: import file đơn hàng, tô màu PO/BB, lập bảng kê giao hàng theo tuyến. Dùng Django, SQLite, HTMX và Tailwind CSS.
 
 ## Yêu cầu
 
@@ -24,7 +24,7 @@ npm run assets:build
 .\.venv\Scripts\python.exe manage.py runserver
 ~~~
 
-Tạo tài khoản ở bước createsuperuser. Khi server báo đang chạy, mở http://127.0.0.1:8000 và đăng nhập. Database SQLite được tạo tự động thành db.sqlite3 trong thư mục dự án.
+Tạo tài khoản ở bước createsuperuser. Khi server báo đang chạy, mở http://127.0.0.1:8000 và đăng nhập. Database SQLite được tạo tự động thành `db.sqlite3` trong thư mục dự án.
 
 Để chạy lại lần sau, chỉ cần:
 
@@ -35,10 +35,10 @@ Tạo tài khoản ở bước createsuperuser. Khi server báo đang chạy, m�
 ## Test và lint
 
 ~~~powershell
-.\.venv\Scripts\python.exe manage.py test
-.\.venv\Scripts\ruff.exe check .
-.\.venv\Scripts\ruff.exe format --check .
+.\check.ps1
 ~~~
+
+Script này chạy lint, kiểm tra format, test và kiểm tra cấu hình deploy.
 
 ## Build lại Tailwind
 
@@ -49,3 +49,9 @@ npm run assets:build
 ~~~
 
 HTMX được đóng gói local; app không cần tải HTMX từ CDN khi chạy.
+
+## Tài liệu
+
+- `docs/documents-spec.md`: tổng quan app Documents và luồng xử lý.
+- `docs/documents-import-spec.md`, `docs/documents-statement-spec.md`, `docs/documents-po-bb-spec.md`, `docs/documents-manual-checklist.md`: các spec chi tiết.
+- `docs/ui-spec.md`: giao diện và quy tắc kỹ thuật.

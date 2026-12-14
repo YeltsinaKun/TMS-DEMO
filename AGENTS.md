@@ -1,39 +1,57 @@
 # Quy ước dự án
 
+## Nguồn sự thật
+- Nghiệp vụ app Documents: `docs/documents-spec.md`, và các spec con cùng thư mục `docs/`.
+- Giao diện, sidebar và quy tắc kỹ thuật: `docs/ui-spec.md`.
+- Nội dung đã hoãn (Orders, Dispatch, lãi/lỗ): `docs/deferred/`. Không đọc, không sửa, trừ khi được yêu cầu.
+- Nếu tài liệu mâu thuẫn, spec trong `docs/` thắng.
+
+## Cổng kiểm tra
+- Trước khi báo hoàn thành, chạy `.\check.ps1` và báo kết quả. Không báo xong khi check chưa qua.
+- Thay đổi giao diện: chụp ảnh ở 1920, 1366 và 390 px vào `docs/screenshots/<tên-màn>/`.
+
+## Mục "chờ xác nhận"
+- Dùng mặc định trong spec và ghi rõ trong phần tóm tắt.
+- Không tự đổi quy tắc nghiệp vụ.
+
 ## Stack
-- Python 3.13, Django 5.2, SQLite trong db.sqlite3.
-- Django templates, HTMX 2 và Tailwind CSS 4 CLI; app chính là core.
+- Python 3.13, Django 5.2, SQLite trong `db.sqlite3`.
+- Django templates, HTMX 2 và Tailwind CSS 4 CLI. App chính là `documents`.
 - Node.js 22 dùng để biên dịch Tailwind và đóng gói HTMX local.
 
 ## Lệnh
-- Cài Python dependencies: python -m pip install -r requirements.txt
-- Cài và build frontend assets: npm install && npm run assets:build
-- Tạo database: python manage.py migrate
-- Chạy ứng dụng: python manage.py runserver
-- Tạo tài khoản đăng nhập: python manage.py createsuperuser
-- Test: python manage.py test
-- Lint: ruff check .
-- Kiểm tra format: ruff format --check .
+- Cài Python dependencies: `python -m pip install -r requirements.txt`
+- Cài và build frontend assets: `npm install && npm run assets:build`
+- Tạo database: `python manage.py migrate`
+- Chạy ứng dụng: `python manage.py runserver`
+- Tạo tài khoản đăng nhập: `python manage.py createsuperuser`
+- Test: `python manage.py test`
+- Lint: `ruff check .`
+- Kiểm tra format: `ruff format --check .`
 
 ## Quy ước
-- Trước khi sửa Orders, Dispatch hoặc phần lãi/lỗ, đọc `docs/ui-spec.md`.
-- Dùng Django templates và views cho giao diện; HTMX gửi/nhận HTML fragment.
-- Bảo vệ trang bằng Django auth; mọi form POST phải có CSRF token.
-- Đặt logic giao diện trong app core; thay đổi schema phải kèm migration.
-- Không commit db.sqlite3, secret hoặc assets build sinh ra.
+- Dùng Django templates và views cho giao diện; HTMX gửi và nhận HTML fragment.
+- Bảo vệ trang bằng Django auth. Mọi form POST phải có CSRF token. Không tắt CSRF.
+- Không dùng `|safe` hay `mark_safe` với dữ liệu người dùng.
+- Xuất Excel: ô văn bản bắt đầu bằng `=`, `+`, `-`, `@` phải được vô hiệu hóa công thức.
+- Thay đổi schema phải kèm migration.
+- Không commit `db.sqlite3`, secret hoặc assets build sinh ra.
+- Không dùng dữ liệu mẫu trong code. Dữ liệu test tạo trong test case.
+- Không đưa thông tin đăng nhập của cổng e-invoice hoặc AEON vào repo.
 
-## Phạm vi MVP
-- Ứng dụng nội bộ cho nhân viên điều phối vận tải: đăng nhập và đăng xuất; không có đăng ký công khai.
-- Tạo, xem, tìm kiếm/lọc và cập nhật vận đơn với thông tin khách hàng, điểm lấy/giao, thời gian dự kiến và trạng thái.
-- Điều phối vận đơn bằng cách gán tài xế và phương tiện; quản lý danh sách tài xế và phương tiện ở mức cơ bản, có thể dùng Django Admin ban đầu.
-- Theo dõi vòng đời vận đơn bằng các trạng thái hợp lệ; thay đổi được lưu bền vững trong SQLite và còn nguyên sau khi tải lại trang.
-- Dashboard hiển thị số liệu và hoạt động gần đây được tính từ dữ liệu đã lưu, không ghi cố định trong template.
-- Các trang và thao tác ghi dữ liệu yêu cầu đăng nhập; dữ liệu đầu vào được kiểm tra và các luồng chính có test.
+## Phạm vi hiện tại
+- Ứng dụng nội bộ cho nhân viên chứng từ kho vận: đăng nhập và đăng xuất, không có đăng ký công khai.
+- Import file đơn hàng Excel đã sơ lý, theo alias cột, bỏ dòng Total, đọc nhiều sheet.
+- Tô màu PO/BB theo quy tắc trong `docs/documents-po-bb-spec.md`.
+- Bảng kê giao hàng theo từng sheet theo `docs/documents-statement-spec.md`.
+- Checklist thủ công theo `docs/documents-manual-checklist.md`. App chỉ nhắc, không tự làm.
+- Mọi trang và thao tác ghi yêu cầu đăng nhập.
 
-## Tạm thời
-- Dashboard hiện còn dùng dữ liệu mẫu khai báo trong core/views.py; một số KPI đang ghi trực tiếp trong template. Đây là trạng thái demo, chưa phải chức năng MVP hoàn tất.
-- Dùng dữ liệu mẫu để phát triển giao diện; khi xây luồng vận đơn thật, thay bằng model/query Django và giữ dữ liệu mẫu trong fixture hoặc công cụ seed riêng.
-- Tracking/carrier API, bản đồ, thanh toán, hóa đơn, đăng ký công khai, phân quyền nhiều vai trò, đa tenant và frontend SPA nằm ngoài MVP ban đầu.
+## Ngoài phạm vi hiện tại
+- Orders, Dispatch, lãi/lỗ, Dashboard, Vehicles, Drivers, Customers, Reports.
+- Phân tuyến HCM/MK tự động (làm thủ công trước).
+- Tracking/carrier API, bản đồ, thanh toán, đăng ký công khai, đa tenant, frontend SPA.
 
-## Không làm trong MVP
-- Không coi cấu hình hiện tại là cấu hình production.
+## Sidebar
+- Chỉ hiện nhóm Documents và các mục con đang hoạt động.
+- Sidebar chỉ hiển thị các mục đang hoạt động. Không tạo mục giữ chỗ.
