@@ -1,7 +1,9 @@
 import hashlib
-from datetime import date
+import re
+from datetime import date, datetime
 from io import BytesIO
 from unittest.mock import patch
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -24,9 +26,25 @@ def workbook_bytes(rows):
     worksheet.title = "Test Sheet"
     for row in rows:
         worksheet.append(row)
+    workbook.properties.created = datetime(2026, 1, 1, 0, 0, 0)
+    workbook.properties.modified = datetime(2026, 1, 1, 0, 0, 0)
     stream = BytesIO()
     workbook.save(stream)
-    return stream.getvalue()
+    stream.seek(0)
+    deterministic = BytesIO()
+    with ZipFile(stream, "r") as src, ZipFile(deterministic, "w", ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            fixed = ZipInfo(info.filename, date_time=(2026, 1, 1, 0, 0, 0))
+            fixed.compress_type = ZIP_DEFLATED
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                data = re.sub(
+                    rb"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z",
+                    b"2026-01-01T00:00:00Z",
+                    data,
+                )
+            dst.writestr(fixed, data)
+    return deterministic.getvalue()
 
 
 def shipment_row(shipment=70001, delivery=71001, material="1030HDC", pc=2, customer="Customer A"):
