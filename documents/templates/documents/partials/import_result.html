@@ -1,3 +1,4 @@
+{% load i18n %}
 {% if error_message %}
   <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
     {{ error_message|truncatechars:240 }}
@@ -28,9 +29,9 @@
         <p>The active batch changed while you were confirming. Review the current batch details below.</p>
       {% endif %}
       {% if duplicate_file %}
-        <p>This file has already been imported for {{ statement_date|date:"d/m/Y" }} (import #{{ active_import_number }}).</p>
+        <p>{% blocktrans with formatted_date=statement_date|date:"d/m/Y" %}This file has already been imported for {{ formatted_date }} (import #{{ active_import_number }}).{% endblocktrans %}</p>
       {% endif %}
-      <p>The file {{ active_batch.source_filename }} was imported for {{ statement_date|date:"d/m/Y" }} at {{ active_batch.imported_at|date:"H:i" }} by {{ active_batch.imported_by.get_username }}. Save the new version and move the previous one to history?</p>
+      <p>{% blocktrans with filename=active_batch.source_filename formatted_date=statement_date|date:"d/m/Y" imported_time=active_batch.imported_at|date:"H:i" username=active_batch.imported_by.get_username %}The file {{ filename }} was imported for {{ formatted_date }} at {{ imported_time }} by {{ username }}. Save the new version and move the previous one to history?{% endblocktrans %}</p>
       <div class="flex flex-wrap gap-2">
         <input type="hidden" name="draft_sha256" value="{{ draft_sha256 }}">
         <input type="hidden" name="confirm_batch_id" value="{{ active_batch.pk }}">
